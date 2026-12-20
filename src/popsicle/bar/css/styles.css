@@ -1,0 +1,650 @@
+/* ======================================================================
+   The four styles (Settings → Bar → Style). Each one restyles the same
+   markup; colors come from the user's --pb-* variables, seeded with the
+   style's own palette (appearance.ts, STYLE_COLORS).
+   ====================================================================== */
+
+/* Common to the flat styles: plain keys, no leftovers from the base look.
+   Cartoon 3D keeps the base keys and restyles them below. */
+.pb-root[data-style]:not(:where([data-style="cartoon"])) .pb-pill::before,
+.pb-root[data-style] .pb-pill::after,
+.pb-root[data-style]:not(:where([data-style="cartoon"]))
+  .pb-btn:not(.pb-mic)
+  .pb-face::after {
+  content: none;
+}
+
+.pb-root[data-style]:not(:where([data-style="cartoon"])) .pb-btn {
+  width: var(--pb-btn-w);
+  height: var(--pb-btn);
+}
+
+.pb-root[data-style]:not(:where([data-style="cartoon"])) .pb-face {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--pb-key-radius);
+  background: none;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.pb-root[data-style]:not(:where([data-style="cartoon"])) .pb-icon {
+  width: calc(var(--pb-s) * 20px);
+  height: calc(var(--pb-s) * 20px);
+}
+
+.pb-line {
+  fill: none;
+  stroke: currentColor;
+  /* --pb-lw: the weight; balanced icons divide it by their scale. */
+  stroke-width: var(--pb-lw, 1.8);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pb-grille,
+.pb-brand {
+  display: none;
+}
+
+/* The two arrows sit inside the bar's padding in every style. */
+.pb-root[data-style] .pb-minibtn,
+.pb-root[data-style] .pb-handle {
+  width: calc(var(--pb-s) * 16px);
+  height: calc(var(--pb-s) * 28px);
+  opacity: 0.45;
+}
+
+.pb-root[data-style] .pb-minibtn {
+  margin: 0 calc(var(--pb-s) * 6px) 0 calc(var(--pb-s) * 2px);
+}
+
+.pb-root[data-style] .pb-handle {
+  margin: 0 0 0 calc(var(--pb-s) * 6px);
+}
+
+.pb-root[data-style] .pb-minibtn:hover,
+.pb-root[data-style] .pb-handle:hover {
+  opacity: 1;
+}
+
+/* ---------- A · Isola: black island, no key chrome ---------- */
+
+/* Keys are capsules, the bar's own shape in small: a key that's on or
+   pressed lights up a little pill, not a circle. */
+.pb-root[data-style="island"] {
+  --pb-btn: calc(var(--pb-s) * 36px);
+  --pb-btn-w: calc(var(--pb-s) * 46px);
+  --pb-key-radius: 999px;
+  --pb-radius: 999px;
+  --pb-gap: calc(var(--pb-s) * 6px);
+  --pb-pad-x: calc(var(--pb-s) * 10px);
+  --pb-pad-y: calc(var(--pb-s) * 6px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-btn));
+}
+
+.pb-root[data-style="island"] .pb-pill {
+  background: var(--pb-bar);
+  border: 0;
+  box-shadow:
+    0 calc(var(--pb-s) * 10px) calc(var(--pb-s) * 30px) rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.pb-root[data-style="island"] {
+  --pb-mat: var(--pb-bar);
+  --pb-mat-top: var(--pb-bar);
+  --pb-mat-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.pb-root[data-style="island"] .pb-face {
+  color: var(--pb-icon);
+}
+
+.pb-root[data-style="island"] .pb-btn[data-hover="true"] .pb-face,
+.pb-root[data-style="island"] .pb-btn[data-ptr="true"] .pb-face {
+  /* Clear enough to read as "this one", with the hand from Rust. */
+  background: color-mix(in srgb, var(--pb-icon) 18%, transparent);
+}
+
+/* On: a soft white, a little into the bar's grey, not the bright one. */
+.pb-root[data-style="island"] .pb-btn[data-on="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-icon) 74%, var(--pb-bar));
+  color: var(--pb-bar);
+}
+
+/* Isola and Vetro: pressed, a key is pushed down into the bar (smaller,
+   darker), never washed out. */
+.pb-root[data-style="island"] .pb-btn[data-pressed="true"] .pb-face,
+.pb-root[data-style="glass"] .pb-btn[data-pressed="true"] .pb-face {
+  transform: scale(0.88) translateY(calc(var(--pb-s) * 1px));
+  box-shadow: inset 0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 4px)
+    rgba(0, 0, 0, 0.28);
+  transition:
+    transform 70ms ease-out,
+    background 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.pb-root[data-style="island"]
+  .pb-btn:not([data-on="true"])[data-pressed="true"]
+  .pb-face {
+  background: color-mix(in srgb, var(--pb-icon) 22%, transparent);
+}
+
+.pb-root[data-style="island"] .pb-mic .pb-face {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+}
+
+.pb-root[data-style="island"] .pb-mic[data-ptr="true"] .pb-face,
+.pb-root[data-style="island"] .pb-mic[data-hover="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 88%, white);
+}
+
+.pb-root[data-style="island"][data-phase="recording"] .pb-mic .pb-face {
+  background: #ff453a;
+  color: #ffffff;
+}
+
+.pb-root[data-style="island"] .pb-minibtn,
+.pb-root[data-style="island"] .pb-handle {
+  color: var(--pb-icon);
+}
+
+/* ---------- B · Vetro: light glass toolbar, macOS 26 ---------- */
+
+.pb-root[data-style="glass"] {
+  --pb-btn: calc(var(--pb-s) * 32px);
+  --pb-btn-w: calc(var(--pb-s) * 44px);
+  --pb-key-radius: 999px;
+  --pb-radius: 999px;
+  --pb-gap: calc(var(--pb-s) * 6px);
+  --pb-pad-x: calc(var(--pb-s) * 8px);
+  --pb-pad-y: calc(var(--pb-s) * 5px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-btn));
+}
+
+/* Over the native glass when there is one; a frosted fill when not. */
+.pb-root[data-style="glass"] .pb-pill {
+  background: color-mix(in srgb, var(--pb-bar) 88%, transparent);
+  border: 0;
+  box-shadow:
+    0 calc(var(--pb-s) * 8px) calc(var(--pb-s) * 28px) rgba(0, 0, 0, 0.14),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.pb-root[data-style="glass"] {
+  --pb-mat: color-mix(in srgb, var(--pb-bar) 92%, transparent);
+  --pb-mat-top: color-mix(in srgb, var(--pb-bar) 92%, transparent);
+  --pb-mat-ring:
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.pb-root[data-style="glass"][data-tone="dark"] {
+  --pb-mat-ring: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+
+.pb-root[data-style="glass"][data-glass="true"] .pb-pill {
+  background: transparent;
+}
+
+.pb-root[data-style="glass"] .pb-face {
+  color: var(--pb-icon);
+}
+
+.pb-root[data-style="glass"] .pb-btn[data-hover="true"] .pb-face,
+.pb-root[data-style="glass"] .pb-btn[data-ptr="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-button) 7%, transparent);
+}
+
+.pb-root[data-style="glass"] .pb-btn[data-pressed="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-button) 12%, transparent);
+}
+
+.pb-root[data-style="glass"] .pb-btn[data-on="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 16%, transparent);
+  color: color-mix(in srgb, var(--pb-mascot-bg) 82%, black);
+}
+
+.pb-root[data-style="glass"] .pb-mic {
+  width: calc(var(--pb-s) * 36px);
+}
+
+.pb-root[data-style="glass"] .pb-mic .pb-face {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+}
+
+.pb-root[data-style="glass"] .pb-mic[data-ptr="true"] .pb-face,
+.pb-root[data-style="glass"] .pb-mic[data-hover="true"] .pb-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 85%, white);
+}
+
+.pb-root[data-style="glass"][data-phase="recording"] .pb-mic .pb-face {
+  background: #ff3b30;
+  color: #ffffff;
+}
+
+.pb-root[data-style="glass"] .pb-minibtn,
+.pb-root[data-style="glass"] .pb-handle {
+  color: var(--pb-icon);
+  opacity: 0.7;
+}
+
+/* Legible on any background: thicker strokes, and a soft halo of the bar's
+   own color around each icon, so it never sits straight on what shows
+   through the glass. */
+.pb-root[data-style="glass"] .pb-line {
+  --pb-lw: 2.1;
+  stroke-width: var(--pb-lw);
+}
+
+.pb-root[data-style="glass"] .pb-btn:not(.pb-mic) .pb-icon,
+.pb-root[data-style="glass"] .pb-arrow-icon {
+  filter: drop-shadow(0 0 calc(var(--pb-s) * 1.5px) var(--pb-bar))
+    drop-shadow(
+      0 0 calc(var(--pb-s) * 3px)
+        color-mix(in srgb, var(--pb-bar) 70%, transparent)
+    );
+}
+
+/* Dark glass: a light rim instead of the dark one, no white top shine. */
+.pb-root[data-style="glass"][data-tone="dark"] .pb-pill {
+  box-shadow:
+    0 calc(var(--pb-s) * 8px) calc(var(--pb-s) * 28px) rgba(0, 0, 0, 0.4),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.pb-root[data-style="glass"][data-tone="dark"]
+  .pb-btn[data-on="true"]
+  .pb-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 30%, transparent);
+  color: color-mix(in srgb, var(--pb-mascot-bg) 55%, white);
+}
+
+/* ---------- C · Hardware: ivory plastic, real keys, one orange button ---------- */
+
+.pb-root[data-style="hardware"] {
+  --pb-btn: calc(var(--pb-s) * 36px);
+  --pb-btn-w: calc(var(--pb-s) * 40px);
+  --pb-key-radius: calc(var(--pb-s) * 9px);
+  --pb-radius: 50%;
+  --pb-gap: calc(var(--pb-s) * 8px);
+  --pb-pad-x: calc(var(--pb-s) * 10px);
+  --pb-pad-y: calc(var(--pb-s) * 8px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-s) * 40px);
+}
+
+.pb-root[data-style="hardware"] .pb-pill {
+  border: 0;
+  border-radius: calc(var(--pb-s) * 18px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-bar) 70%, white),
+    color-mix(in srgb, var(--pb-bar) 96%, black)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 calc(var(--pb-s) * 10px) calc(var(--pb-s) * 24px) rgba(60, 50, 30, 0.18),
+    0 0 0 1px color-mix(in srgb, var(--pb-bar) 80%, black);
+}
+
+.pb-root[data-style="hardware"] {
+  --pb-mat: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-bar) 70%, white),
+    color-mix(in srgb, var(--pb-bar) 96%, black)
+  );
+  --pb-mat-top: color-mix(in srgb, var(--pb-bar) 70%, white);
+  --pb-mat-ring:
+    0 0 0 1px color-mix(in srgb, var(--pb-bar) 80%, black),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --pb-mat-below: 1px;
+}
+
+.pb-root[data-style="hardware"] .pb-face {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-button) 50%, white),
+    var(--pb-button)
+  );
+  color: var(--pb-icon);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-button) 78%, black),
+    0 calc(var(--pb-s) * 2px) 0 color-mix(in srgb, var(--pb-button) 74%, black),
+    0 calc(var(--pb-s) * 3px) calc(var(--pb-s) * 6px) rgba(60, 50, 30, 0.12);
+}
+
+.pb-root[data-style="hardware"] .pb-btn[data-pressed="true"] .pb-face {
+  transform: translateY(calc(var(--pb-s) * 2px));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-button) 74%, black),
+    inset 0 1px 3px rgba(60, 50, 30, 0.18);
+}
+
+/* The LED of a key that's on: in the key's corner, where it can be seen. */
+.pb-root[data-style="hardware"] .pb-btn[data-on="true"] .pb-face::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--pb-s) * 4px);
+  right: calc(var(--pb-s) * 5px);
+  width: calc(var(--pb-s) * 6px);
+  height: calc(var(--pb-s) * 6px);
+  border-radius: 50%;
+  background: var(--pb-mascot-bg);
+  box-shadow: 0 0 calc(var(--pb-s) * 6px) var(--pb-mascot-bg);
+}
+
+.pb-root[data-style="hardware"] .pb-mic {
+  width: calc(var(--pb-s) * 40px);
+  height: calc(var(--pb-s) * 40px);
+}
+
+.pb-root[data-style="hardware"] .pb-mic .pb-face {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 30%,
+    color-mix(in srgb, var(--pb-mascot-bg) 65%, white),
+    var(--pb-mascot-bg) 60%,
+    color-mix(in srgb, var(--pb-mascot-bg) 85%, black)
+  );
+  color: var(--pb-mascot);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-mascot-bg) 80%, black),
+    0 calc(var(--pb-s) * 3px) 0
+      color-mix(in srgb, var(--pb-mascot-bg) 72%, black),
+    0 calc(var(--pb-s) * 5px) calc(var(--pb-s) * 10px)
+      color-mix(in srgb, var(--pb-mascot-bg) 30%, transparent);
+}
+
+.pb-root[data-style="hardware"] .pb-mic[data-pressed="true"] .pb-face {
+  transform: translateY(calc(var(--pb-s) * 2px));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-mascot-bg) 80%, black),
+    0 calc(var(--pb-s) * 1px) 0
+      color-mix(in srgb, var(--pb-mascot-bg) 72%, black);
+}
+
+.pb-root[data-style="hardware"] .pb-grille {
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--pb-s) * 3px));
+  gap: calc(var(--pb-s) * 3px);
+  margin: 0 calc(var(--pb-s) * 8px) 0 calc(var(--pb-s) * 2px);
+}
+
+.pb-root[data-style="hardware"] .pb-grille i {
+  width: calc(var(--pb-s) * 3px);
+  height: calc(var(--pb-s) * 3px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pb-bar) 72%, black);
+}
+
+.pb-root[data-style="hardware"] .pb-brand {
+  display: block;
+  margin-left: calc(var(--pb-s) * 8px);
+  font:
+    600 calc(var(--pb-s) * 9px) / 1 ui-monospace,
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pb-bar) 50%, black);
+}
+
+.pb-root[data-style="hardware"] .pb-minibtn,
+.pb-root[data-style="hardware"] .pb-handle {
+  color: color-mix(in srgb, var(--pb-bar) 45%, black);
+}
+
+/* ---------- D · Giocosa: chunky colored keys, white bar ---------- */
+
+.pb-root[data-style="playful"] {
+  --pb-btn: calc(var(--pb-s) * 40px);
+  --pb-btn-w: calc(var(--pb-s) * 44px);
+  --pb-key-radius: calc(var(--pb-s) * 13px);
+  --pb-radius: calc(var(--pb-s) * 13px);
+  --pb-gap: calc(var(--pb-s) * 8px);
+  --pb-pad-x: calc(var(--pb-s) * 10px);
+  --pb-pad-y: calc(var(--pb-s) * 8px);
+  --pb-lip: calc(var(--pb-s) * 4px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-btn) + var(--pb-lip));
+}
+
+.pb-root[data-style="playful"] .pb-pill {
+  border: 0;
+  border-radius: calc(var(--pb-s) * 20px);
+  background: var(--pb-bar);
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 2px) color-mix(in srgb, var(--pb-bar) 90%, black),
+    0 calc(var(--pb-s) * 4px) 0 color-mix(in srgb, var(--pb-bar) 90%, black);
+}
+
+.pb-root[data-style="playful"] {
+  --pb-mat: var(--pb-bar);
+  --pb-mat-top: var(--pb-bar);
+  --pb-mat-ring: 0 0 0 calc(var(--pb-s) * 2px)
+    color-mix(in srgb, var(--pb-bar) 90%, black);
+  /* The pill's thick lip hangs below it. */
+  --pb-mat-below: calc(var(--pb-s) * 4px);
+}
+
+.pb-root[data-style="playful"] .pb-btn {
+  --key: var(--pb-button);
+  --key-lip: color-mix(in srgb, var(--pb-button) 90%, black);
+  height: calc(var(--pb-btn) + var(--pb-lip));
+}
+
+.pb-root[data-style="playful"] .pb-slot[data-id="bullets"] .pb-btn {
+  --key: #14a660;
+  --key-lip: #0c7a46;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="map"] .pb-btn {
+  --key: #1f7ae0;
+  --key-lip: #155aa8;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="clean"] .pb-btn {
+  --key: #e86f00;
+  --key-lip: #b35500;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="summary"] .pb-btn {
+  --key: #8346f0;
+  --key-lip: #6131bd;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="folder"] .pb-btn {
+  --key: #e0457a;
+  --key-lip: #b02e5b;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="history"] .pb-btn {
+  --key: #0e9399;
+  --key-lip: #096c70;
+}
+/* While recording: amber pause, dark stop. */
+.pb-root[data-style="playful"] .pb-btn.pb-pausebtn {
+  --key: #f5b400;
+  --key-lip: #c48f00;
+}
+.pb-root[data-style="playful"] .pb-btn.pb-stopbtn {
+  --key: #4b4b4b;
+  --key-lip: #2d2d2d;
+}
+/* Cancel: a white key with a ring, like settings. */
+.pb-root[data-style="playful"] .pb-btn.pb-cancelbtn .pb-face {
+  color: var(--pb-icon);
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 2px) var(--key-lip),
+    0 var(--pb-lip) 0 var(--key-lip);
+}
+
+.pb-root[data-style="playful"] .pb-face {
+  height: var(--pb-btn);
+  background: var(--key);
+  color: #ffffff;
+  box-shadow: 0 var(--pb-lip) 0 var(--key-lip);
+}
+
+/* White keys (settings, and any the user leaves white) get a ring. */
+.pb-root[data-style="playful"] .pb-slot[data-id="settings"] .pb-face {
+  color: var(--pb-icon);
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 2px) var(--key-lip),
+    0 var(--pb-lip) 0 var(--key-lip);
+}
+
+.pb-root[data-style="playful"] .pb-btn[data-ptr="true"] .pb-face,
+.pb-root[data-style="playful"] .pb-btn[data-hover="true"] .pb-face {
+  filter: brightness(1.05);
+}
+
+.pb-root[data-style="playful"] .pb-btn[data-pressed="true"] .pb-face {
+  transform: translateY(var(--pb-lip));
+  box-shadow: 0 0 0 transparent;
+}
+
+.pb-root[data-style="playful"]
+  .pb-slot[data-id="settings"]
+  .pb-btn[data-pressed="true"]
+  .pb-face {
+  box-shadow: 0 0 0 calc(var(--pb-s) * 2px) var(--key-lip);
+}
+
+.pb-root[data-style="playful"] .pb-mic {
+  --key: var(--pb-mascot-bg);
+  --key-lip: var(--pb-mascot-edge);
+  width: calc(var(--pb-s) * 48px);
+}
+
+.pb-root[data-style="playful"] .pb-mic .pb-face {
+  color: var(--pb-mascot);
+}
+
+.pb-root[data-style="playful"] .pb-minibtn,
+.pb-root[data-style="playful"] .pb-handle {
+  color: color-mix(in srgb, var(--pb-bar) 35%, black);
+  opacity: 0.7;
+}
+
+/* Thicker strokes: white lines on colored keys need the weight. */
+.pb-root[data-style="playful"] .pb-line {
+  --pb-lw: 2.3;
+  stroke-width: var(--pb-lw);
+}
+
+/* ---------- mic with a face (Settings → Bar, every style) ----------
+   A touch bigger than the other icons, so the eyes read; the head is
+   allowed to sway past the icon's box. */
+
+.pb-root[data-style] .pb-icon.pb-micface {
+  width: calc(var(--pb-s) * 25px);
+  height: calc(var(--pb-s) * 25px);
+  overflow: visible;
+}
+
+/* ---------- E · Cartoon 3D: the first Popsicle look ----------
+   Square Duolingo-style keys standing on a thick lip, a glossy streak on
+   each, a soft drop shadow, a convex bar with a glare band, and the mascot
+   on the mic. Uses the base key markup, with these values. */
+
+.pb-root[data-style="cartoon"] {
+  --pb-btn: calc(var(--pb-s) * 40px);
+  --pb-btn-w: var(--pb-btn);
+  --pb-radius: calc(var(--pb-s) * 12px);
+  --pb-gap: calc(var(--pb-s) * 30px);
+  --pb-pad-x: calc(var(--pb-s) * 26px);
+  --pb-pad-y: calc(var(--pb-s) * 6px);
+  --pb-lip: calc(var(--pb-s) * 4px);
+  --pb-lip-x: 0px;
+  --pb-edge-w: calc(var(--pb-s) * 2px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-btn) + var(--pb-lip));
+}
+
+.pb-root[data-style="cartoon"] .pb-face {
+  border: var(--pb-edge-w) solid var(--edge);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--face) 86%, white) 0%,
+    var(--face) 55%
+  );
+  box-shadow:
+    0 var(--pb-lip) 0 var(--edge),
+    0 calc(var(--pb-lip) + var(--pb-s) * 3px) calc(var(--pb-s) * 6px)
+      rgba(0, 0, 0, 0.28),
+    inset 0 calc(var(--pb-s) * 2px) 0 rgba(255, 255, 255, 0.28);
+  transition:
+    transform 240ms var(--pb-spring),
+    box-shadow 140ms ease-out,
+    background 160ms ease;
+}
+
+/* The glossy streak on the top-left of each key (not the mic's: it would
+   cross the mascot's face, and the mic uses ::after for its halo). */
+.pb-root[data-style="cartoon"] .pb-btn:not(.pb-mic) .pb-face::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 22%;
+  height: 11%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+/* Hover: the key pops out of the bar and bounces into place. */
+.pb-root[data-style="cartoon"] .pb-btn[data-hover="true"] .pb-face,
+.pb-root[data-style="cartoon"] .pb-btn[data-ptr="true"] .pb-face {
+  transform: translateY(calc(var(--pb-s) * -4px)) scale(1.08);
+  box-shadow:
+    0 var(--pb-lip) 0 var(--edge),
+    0 calc(var(--pb-lip) + var(--pb-s) * 8px) calc(var(--pb-s) * 12px)
+      rgba(0, 0, 0, 0.3),
+    inset 0 calc(var(--pb-s) * 2px) 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Pressed: the face sinks onto its lip, fast, no bounce. */
+.pb-root[data-style="cartoon"] .pb-btn[data-pressed="true"] .pb-face {
+  transform: translateY(var(--pb-lip));
+  box-shadow:
+    0 0 0 var(--edge),
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 calc(var(--pb-s) * 2px) 0 rgba(255, 255, 255, 0.2);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+/* A mode that's on stays held halfway down, in the mic's colors. */
+.pb-root[data-style="cartoon"] .pb-btn[data-on="true"] .pb-face {
+  transform: translateY(calc(var(--pb-lip) * 0.6));
+  box-shadow:
+    0 calc(var(--pb-lip) * 0.4) 0 var(--edge),
+    0 0 0 calc(var(--pb-s) * 3px)
+      color-mix(in oklab, var(--pb-mascot-bg) 35%, transparent),
+    inset 0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 3px) rgba(0, 0, 0, 0.18);
+}
+
+.pb-root[data-style="cartoon"] .pb-icon {
+  width: 44%;
+  height: 44%;
+}
+
+.pb-root[data-style="cartoon"] .pb-mascot {
+  width: 82%;
+  height: 82%;
+}
+
+.pb-root[data-style="cartoon"] .pb-minibtn,
+.pb-root[data-style="cartoon"] .pb-handle {
+  color: var(--pb-icon);
+}

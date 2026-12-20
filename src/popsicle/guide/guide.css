@@ -1,0 +1,696 @@
+/* The guide on the bar (main.ts): a bubble of paper beside the bar's mic,
+   the "Carta" of Settings and of the opening's sheet. The window is
+   transparent; clicks reach the bubble only (guide.rs). */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#bubble {
+  --paper: #f8f6f2;
+  --ink: #1e1e1e;
+  --text: #1d1f24;
+  --muted: #7d818b;
+  --edge: #ebe7df;
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 330px;
+  padding: 15px 16px 14px;
+  display: grid;
+  gap: 10px;
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 56px -18px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  font:
+    13.5px/1.45 -apple-system,
+    system-ui,
+    sans-serif;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#bubble[data-on="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Once placed, it glides when the bar moves or grows, never jumps. */
+#bubble[data-placed="true"] {
+  transition:
+    opacity 0.25s,
+    left 0.45s cubic-bezier(0.25, 0.8, 0.3, 1),
+    top 0.45s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+/* The tail, toward the mic: on the right side (the bubble left of the bar)
+   or on the left (right of it). */
+#bubble::after {
+  content: "";
+  position: absolute;
+  bottom: 16px;
+  border: 11px solid transparent;
+}
+#bubble[data-tail="right"]::after {
+  right: -10px;
+  border-right: 0;
+  border-left-color: var(--paper);
+}
+#bubble[data-tail="left"]::after {
+  left: -10px;
+  border-left: 0;
+  border-right-color: var(--paper);
+}
+#bubble[data-tail="none"]::after {
+  display: none;
+}
+#bubble p {
+  margin: 0;
+  padding-right: 18px;
+}
+#bubble b {
+  font-weight: 650;
+}
+#bubble .small {
+  font-size: 12px;
+  color: var(--muted);
+}
+#bubble .hint {
+  color: #b4530b;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+#bubble button {
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    transform 0.08s;
+}
+#bubble button:active {
+  transform: scale(0.96);
+}
+#bubble .x {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #9a9ca3;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+#bubble .x[data-hover] {
+  background: #ebe8e2;
+  color: var(--ink);
+}
+#bubble .acts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#bubble .aside {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+#bubble .primary {
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 7px 15px;
+}
+#bubble .primary[data-hover] {
+  background: #000;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+}
+#bubble .link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#bubble .link[data-hover] {
+  color: var(--ink);
+}
+
+/* The shortcut as real keys. */
+#bubble .keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: start;
+}
+#bubble .kc {
+  display: inline-grid;
+  place-items: center;
+  min-width: 46px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: linear-gradient(#ffffff, #ececf1);
+  box-shadow:
+    0 3px 0 #bfc3cd,
+    inset 0 0 0 1px #d3d6de;
+  font:
+    600 16px -apple-system,
+    system-ui,
+    sans-serif;
+  color: #222;
+  line-height: 1;
+}
+#bubble .kc.wide {
+  min-width: 110px;
+  font-size: 13px;
+}
+#bubble .kc small {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #70747d;
+  margin-top: 3px;
+}
+#bubble .plus {
+  color: #8a8d94;
+  font-weight: 600;
+}
+#bubble kbd {
+  font:
+    600 12px -apple-system,
+    system-ui,
+    sans-serif;
+  background: #fff;
+  border-radius: 5px;
+  padding: 1px 6px;
+  margin: 0 1px;
+  box-shadow:
+    0 1.5px 0 #c3c6cf,
+    inset 0 0 0 1px #d8dbe2;
+}
+
+#bubble .ways {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+#bubble .ways div {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+  align-items: start;
+}
+#bubble .ways i {
+  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+#bubble .quote {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14.5px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+#bubble .cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#bubble .cmds span {
+  background: #fff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  box-shadow: inset 0 0 0 1px #e3dfd6;
+}
+#bubble .lockline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: #4b4f58;
+  background: #efece6;
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+#bubble .lockline svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#bubble .row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 9px 11px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+#bubble .sw {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: #d4d0c8;
+}
+#bubble .sw::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+#bubble .sw[aria-checked="true"] {
+  background: var(--ink);
+}
+#bubble .sw[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+#bubble .sw[data-hover] {
+  box-shadow: 0 0 0 3px rgba(30, 30, 30, 0.14);
+}
+
+/* The last touches: one row each, the two to see first tagged. */
+#bubble .hub {
+  display: grid;
+  gap: 6px;
+}
+#bubble .pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  padding: 8px 11px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+#bubble .pick small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+#bubble .pick em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #b4530b;
+  background: #fbecd9;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
+#bubble .pick .go {
+  color: var(--muted);
+  font-size: 18px;
+}
+#bubble .pick .ok {
+  color: #2f8f4e;
+  font-weight: 700;
+}
+#bubble .pick[data-hover] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 4px 12px -6px rgba(0, 0, 0, 0.35);
+}
+#bubble .ghost {
+  border: 0;
+  border-radius: 999px;
+  background: #ebe8e2;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 7px 15px;
+}
+#bubble .ghost[data-hover] {
+  background: #dfdbd3;
+}
+
+/* ---------- the pretend call: drawn here, nothing recorded ---------- */
+
+#callwin,
+#banner,
+#callnote {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+  font:
+    13px/1.4 -apple-system,
+    system-ui,
+    sans-serif;
+}
+#callwin[data-on="true"],
+#banner[data-on="true"],
+#callnote[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+#banner[data-on="true"],
+#callnote[data-on="true"] {
+  pointer-events: auto;
+}
+
+/* A video call, in a window of its own. */
+#callwin {
+  left: 50%;
+  top: 22%;
+  width: 520px;
+  margin-left: -260px;
+  transform: scale(0.94);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1c1d21;
+  color: #e9eaee;
+  box-shadow:
+    0 30px 70px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+#callwin .cw-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: #26272c;
+  font-size: 12px;
+  color: #b9bbc3;
+}
+#callwin .cw-top i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+#callwin .cw-top span {
+  margin-left: 8px;
+}
+#callwin em,
+#callnote em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #1e1e1e;
+  background: #ffd23f;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+#callwin .cw-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+}
+#callwin .cw-tile {
+  position: relative;
+  height: 120px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 0 #4ade80;
+  transition: box-shadow 0.3s;
+}
+#callwin .cw-tile.talk {
+  box-shadow: inset 0 0 0 3px #4ade80;
+}
+#callwin .cw-tile b {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+#callwin .cw-tile small {
+  position: absolute;
+  left: 9px;
+  bottom: 7px;
+  font-size: 11.5px;
+  color: #fff;
+}
+#callwin .cw-tile.empty {
+  background: #2a2b30;
+  color: #8b8d96;
+}
+#callwin .cw-tile.empty small {
+  position: static;
+  color: #8b8d96;
+}
+#callwin .cw-bar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 4px 0 12px;
+}
+#callwin .cw-bar i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #3a3b41;
+}
+#callwin .cw-bar i.end {
+  width: 50px;
+  border-radius: 999px;
+  background: #e5484d;
+}
+
+/* The capsule at the top of the screen, as Popsicle's real banners. */
+#banner {
+  left: 50%;
+  top: 10px;
+  transform: translate(-50%, -16px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+  background: #1e1e1e;
+  color: #f2f2f4;
+  white-space: nowrap;
+  box-shadow:
+    0 12px 30px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+#banner[data-on="true"] {
+  transform: translate(-50%, 0);
+}
+#banner .av {
+  width: 15px;
+  height: 20px;
+  flex: none;
+}
+#banner button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+#banner button.yes {
+  background: #fff;
+  color: #1e1e1e;
+}
+#banner button[data-hover] {
+  background: rgba(255, 255, 255, 0.24);
+}
+#banner button.yes[data-hover] {
+  background: #e6e6ea;
+}
+#banner .rdot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff453a;
+  animation: guide-rec 1.2s ease-in-out infinite;
+}
+#banner #cTime {
+  font-variant-numeric: tabular-nums;
+  color: #b9bbc3;
+}
+#banner .bprog {
+  width: 120px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+#banner .bprog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+  border-radius: inherit;
+}
+@keyframes guide-rec {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The call's note, on the bar, like the notepad opens it. */
+#callnote {
+  height: 392px;
+  transform: translateY(14px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  border-radius: 16px;
+  background: #fff;
+  color: #1d1f24;
+  overflow: hidden;
+  box-shadow:
+    0 24px 56px -18px rgba(0, 0, 0, 0.5),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1);
+}
+#callnote .n-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 0;
+  background: #f1efea;
+}
+#callnote .n-tab {
+  background: #fff;
+  border-radius: 9px 9px 0 0;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+#callnote .n-tabs em {
+  margin-bottom: 4px;
+}
+#callnote .n-page {
+  padding: 14px 18px;
+  overflow: auto;
+  font-size: 13.5px;
+}
+#callnote .n-page p {
+  margin: 0 0 8px;
+}
+#callnote h6 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b6f78;
+}
+#callnote ul {
+  margin: 0;
+  padding-left: 18px;
+}
+#callnote ul.todo {
+  list-style: none;
+  padding-left: 0;
+}
+#callnote ul.todo li::before {
+  content: "☐ ";
+  color: #8b8d96;
+}
+#callnote .tline b {
+  font-variant-numeric: tabular-nums;
+  color: #6b6f78;
+  font-weight: 600;
+}
+#callnote .n-bottom {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-top: 1px solid #efece6;
+}
+#callnote .tr {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: #f1efea;
+  color: #1e1e1e;
+  cursor: pointer;
+}
+#callnote .tr[aria-pressed="true"] {
+  background: #1e1e1e;
+  color: #fff;
+}
+#callnote .tr[data-hover] {
+  box-shadow: 0 0 0 2px rgba(30, 30, 30, 0.18);
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#confetti i {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bubble,
+  #bubble *,
+  #callwin,
+  #banner,
+  #callnote,
+  #banner * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

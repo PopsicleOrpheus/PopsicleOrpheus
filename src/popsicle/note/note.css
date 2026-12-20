@@ -1,0 +1,1432 @@
+/*
+ * Popsicle notepad: a page under the bar, in the bar's style (the end of
+ * this file) or the white sheet. The white sheet stays white in dark
+ * mode (it's paper); the keys borrow the bar's 3D look, and the accent is the
+ * mic's color (--pb-mascot-bg, set by appearance.ts).
+ */
+:root {
+  --pn-paper: #ffffff;
+  --pn-ink: #1f2229;
+  --pn-ink-2: #5d6370;
+  --pn-ink-3: #9aa0ab;
+  --pn-line: #eceef2;
+  --pn-key: #f5f6f9;
+  --pn-key-edge: #d3d7df;
+  --pn-accent: var(--pb-mascot-bg, #34373f);
+  --pn-accent-edge: var(--pb-mascot-edge, #5c5f65);
+  --pn-accent-ink: var(--pb-mascot, #f4f4f6);
+  --pn-ok: #1f9d55;
+  --pn-error: #d4373c;
+  --pn-spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--pn-ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The window is a little bigger than the page, for its shadow, and taller
+   under it for the words tab (PAGE_PAD_BOTTOM in popsicle/notepad.rs). */
+.pn-root {
+  position: relative;
+  height: 100%;
+  padding: 6px 12px 30px;
+}
+
+.pn-page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  background: var(--pn-paper);
+  border: 1px solid rgba(20, 24, 35, 0.12);
+  /* Inside the window's margins (6 px over, 12 at the sides, 30 under,
+     see .pn-root): any wider and the window cut it off with a hard edge. */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 9px 15px -4px rgba(20, 26, 50, 0.3),
+    0 2px 5px rgba(20, 26, 50, 0.12);
+  overflow: hidden;
+  animation: pn-drop 260ms var(--pn-spring) both;
+  transform-origin: 50% 0;
+}
+
+/* ---------- tabs: the open notes, like a browser's ---------- */
+
+/* A strip a shade darker than the page; the page's tab is the page's
+   color and flows into it with two small curves. */
+.pn-tabs {
+  --pn-strip: color-mix(in srgb, var(--pn-ink) 6%, var(--pn-paper));
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  height: 40px;
+  padding: 0 6px 0 10px;
+  background: var(--pn-strip);
+}
+
+.pn-tablist {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.pn-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 168px;
+  min-width: 48px;
+  height: 32px;
+  padding: 0 5px 0 12px;
+  border-radius: 10px 10px 0 0;
+  color: var(--pn-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pn-tab:not([data-on="true"]):hover {
+  background: color-mix(in srgb, var(--pn-ink) 6%, var(--pn-strip));
+}
+
+/* A thin line between two tabs, not next to the page's. */
+.pn-tab:not([data-on="true"]) + .pn-tab:not([data-on="true"])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: color-mix(in srgb, var(--pn-ink) 16%, var(--pn-strip));
+}
+
+.pn-tab[data-on="true"] {
+  /* Squeezed last, so the page's title shows the most. */
+  flex-shrink: 0.4;
+  z-index: 1;
+  background: var(--pn-paper);
+  color: var(--pn-ink);
+}
+
+.pn-tab-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pn-tab-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  color: var(--pn-ink);
+}
+
+.pn-tab-name::placeholder {
+  color: var(--pn-ink-3);
+}
+
+/* The open note's pencil, right after its title: small, lit while the
+   title is being typed. */
+.pn-tab-pen {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--pn-ink-3);
+  cursor: pointer;
+  outline: none;
+}
+
+.pn-tab-pen:hover,
+.pn-tab-pen[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--pn-ink) 10%, transparent);
+  color: var(--pn-ink);
+}
+
+/* The ✕ on the page's tab and the one under the pointer, at the far end. */
+.pn-tab-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pn-ink-3);
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+}
+
+.pn-tab[data-on="true"] .pn-tab-x,
+.pn-tab:hover .pn-tab-x {
+  opacity: 1;
+}
+
+.pn-tab-x:hover {
+  background: color-mix(in srgb, var(--pn-ink) 10%, transparent);
+  color: var(--pn-ink);
+}
+
+.pn-tab-flare {
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+
+.pn-tab-flare[data-side="l"] {
+  left: -10px;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 9.5px,
+    var(--pn-paper) 10px
+  );
+}
+
+.pn-tab-flare[data-side="r"] {
+  right: -10px;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 9.5px,
+    var(--pn-paper) 10px
+  );
+}
+
+.pn-tab-new {
+  flex: none;
+  align-self: center;
+  margin: 4px 0 0 8px;
+}
+
+.pn-tabs > .pn-icon {
+  flex: none;
+  align-self: center;
+  margin-top: 4px;
+}
+
+/* Under the tabs the page starts right away, no line. */
+.pn-tabs + .pn-body {
+  border-top: 0;
+}
+
+.pn-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pn-ink-2);
+  cursor: pointer;
+  outline: none;
+}
+
+.pn-icon:hover {
+  background: var(--pn-key);
+  color: var(--pn-ink);
+}
+
+/* ---------- the page ---------- */
+
+.pn-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 6px;
+  border-top: 1px solid var(--pn-line);
+}
+
+.pn-text {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 16px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: none;
+  font: inherit;
+  font-size: var(--pn-text-size, 14px);
+  line-height: 1.55;
+  color: var(--pn-ink);
+  caret-color: var(--pn-caret, var(--pn-ink));
+}
+
+.pn-text::placeholder {
+  color: var(--pn-ink-3);
+}
+
+.pn-page[data-busy="true"] .pn-text {
+  opacity: 0.35;
+  transition: opacity 200ms ease;
+}
+
+/* While the model rewrites the text, the mascot thinks on the page. */
+.pn-thinking {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.pn-thinking .pb-mascot {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  --pb-mascot: var(--pn-accent);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+}
+
+.pn-thinking .pb-head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pn-think 700ms ease-in-out infinite alternate;
+}
+
+.pn-thinking .pb-head rect:first-child {
+  stroke: var(--pn-accent);
+  stroke-width: 2.4px;
+}
+
+.pn-thinking .pb-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 35%;
+  transform: scale(0.9, 0.28);
+}
+
+/* ---------- history pop-up ---------- */
+
+.pn-pop {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  max-height: 78%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--pn-paper);
+  border: 1px solid var(--pn-line);
+  box-shadow: 0 10px 26px rgba(20, 26, 50, 0.2);
+  overflow: hidden;
+  animation: pn-rise 200ms var(--pn-spring) both;
+  transform-origin: 50% 100%;
+}
+
+.pn-pop-head {
+  padding: 10px 14px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pn-ink-3);
+}
+
+.pn-pop ul {
+  margin: 0;
+  padding: 0 6px 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+/* Each past dictation: when, the start of it, and where it goes (in at
+   the caret, or as a new note). */
+.pn-pop li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--pn-ink);
+}
+
+.pn-pop li:hover {
+  background: var(--pn-key);
+}
+
+.pn-pick {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pn-pick button {
+  padding: 3px 8px;
+  border: 1px solid var(--pn-line);
+  border-radius: 999px;
+  background: var(--pn-paper);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pn-ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pn-pick button:hover {
+  border-color: var(--pn-key-edge);
+  color: var(--pn-ink);
+}
+
+.pn-when {
+  flex: none;
+  min-width: 44px;
+  white-space: nowrap;
+  color: var(--pn-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* A call's transcript: its two keys in the heading, every line whole. */
+.pn-transcript .pn-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pn-transcript .pn-pick button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pn-transcript li {
+  align-items: baseline;
+}
+
+.pn-transcript li:hover {
+  background: none;
+}
+
+.pn-said {
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.pn-said b {
+  font-weight: 650;
+}
+
+.pn-pop-empty {
+  margin: 0;
+  padding: 6px 14px 14px;
+  font-size: 13px;
+  color: var(--pn-ink-3);
+}
+
+/* ---------- footer: status line and keys ---------- */
+
+.pn-foot {
+  padding: 4px 12px 12px;
+  border-top: 1px solid var(--pn-line);
+  margin: 0 6px;
+}
+
+.pn-status {
+  height: 22px;
+  padding: 3px 4px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--pn-ink-3);
+}
+
+.pn-status [data-tone="ok"] {
+  color: var(--pn-ok);
+}
+
+.pn-status [data-tone="error"] {
+  color: var(--pn-error);
+}
+
+.pn-link {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pn-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pn-rec::before,
+.pn-busy::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: #ef3e3e;
+  animation: pn-blink 1s ease-in-out infinite;
+}
+
+.pn-busy::before {
+  background: var(--pn-accent);
+}
+
+.pn-keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pn-group {
+  display: flex;
+  gap: 8px;
+}
+
+.pn-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--pn-line);
+}
+
+/* Small keys with a lip, like the bar's. */
+.pn-key {
+  --face: var(--pn-key);
+  --edge: var(--pn-key-edge);
+  --ink: var(--pn-ink-2);
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.pn-key-face {
+  position: absolute;
+  inset: 0 0 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--edge);
+  background: linear-gradient(180deg, #ffffff 0%, var(--face) 60%);
+  box-shadow: 0 3px 0 var(--edge);
+  color: var(--ink);
+  transition:
+    transform 260ms var(--pn-spring),
+    box-shadow 120ms ease-out;
+}
+
+.pn-key:hover:not(:disabled) .pn-key-face {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--edge);
+  color: var(--pn-ink);
+}
+
+.pn-key:active:not(:disabled) .pn-key-face {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
+  transition-duration: 80ms;
+}
+
+/* Save, when there's something new to save. */
+.pn-key[data-accent="true"],
+.pn-key[data-active="true"] {
+  --face: var(--pn-accent);
+  --edge: var(--pn-accent-edge);
+  --ink: var(--pn-accent-ink);
+}
+
+.pn-key[data-accent="true"] .pn-key-face,
+.pn-key[data-active="true"] .pn-key-face {
+  background: var(--face);
+}
+
+.pn-key[data-accent="true"]:hover .pn-key-face {
+  color: var(--ink);
+}
+
+.pn-key[data-active="true"] .pn-key-face {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+
+.pn-key:disabled:not([data-active="true"]) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes pn-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pn-think {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes pn-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-page,
+  .pn-pop,
+  .pn-thinking .pb-head,
+  .pn-rec::before,
+  .pn-busy::before {
+    animation: none !important;
+  }
+}
+
+/* A rewrite was saved as a new note: offer to put it over the old one. */
+.pn-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0 12px 8px;
+  padding: 8px 30px 8px 12px;
+  position: relative;
+  border-radius: 10px;
+  background: var(--pn-key);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pn-ink-2);
+  animation: pn-rise 200ms var(--pn-spring) both;
+}
+
+.pn-banner > span {
+  flex-basis: 100%;
+}
+
+.pn-banner .pn-link {
+  margin-left: 0;
+}
+
+.pn-banner-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--pn-ink-3);
+  cursor: pointer;
+}
+
+.pn-banner-x:hover {
+  background: var(--pn-line);
+  color: var(--pn-ink);
+}
+
+/* Over selected text: copy just that part, or reorganize just that part. */
+.pn-selmenu {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  translate: -50% calc(-100% - 10px);
+  border-radius: 12px;
+  background: var(--pn-ink);
+  box-shadow: 0 8px 22px rgba(20, 26, 50, 0.28);
+  animation: pn-rise 160ms var(--pn-spring) both;
+  white-space: nowrap;
+}
+
+.pn-selmenu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pn-selmenu button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pn-selmenu button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pn-selmenu[data-below="true"] {
+  translate: -50% 18px;
+}
+
+.pn-selmenu-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Live text while dictating with a streaming model. */
+.pn-live {
+  color: var(--pn-ink-2);
+}
+
+.pn-live-tentative {
+  opacity: 0.55;
+}
+
+/* ---------- words to recognize: a tab under the page ---------- */
+
+/* Behind the page, bottom right; only its lower end shows, in the mic's
+   color, and it comes out a little under the pointer. */
+.pn-wordstab {
+  position: absolute;
+  z-index: 0;
+  right: 34px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  height: 44px;
+  padding: 0 12px 5px;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--pn-strong, var(--pn-ink));
+  color: var(--pn-strong-ink, #ffffff);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(20, 26, 50, 0.22);
+  cursor: pointer;
+  animation: pn-tab-in 320ms var(--pn-spring) 220ms both;
+  transition: translate 180ms var(--pn-spring);
+}
+
+.pn-wordstab:hover,
+.pn-wordstab[aria-expanded="true"] {
+  translate: 0 4px;
+}
+
+@keyframes pn-tab-in {
+  from {
+    translate: 0 -22px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+.pn-words {
+  padding-bottom: 12px;
+}
+
+/* The first opening: what the notepad is for, in four lines. */
+.pn-welcome {
+  padding-bottom: 12px;
+}
+.pn-welcome .pn-pop-head {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.pn-welcome-list {
+  margin: 0 14px 10px;
+  padding-left: 16px;
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--pn-ink);
+  overflow: auto;
+}
+.pn-welcome-list li::marker {
+  color: var(--pn-ink-2);
+}
+.pn-welcome-ok {
+  align-self: flex-start;
+  margin: 0 14px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pn-ink);
+  color: var(--pn-paper);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pn-welcome-ok:hover {
+  opacity: 0.88;
+}
+
+/* Its title, and the ✕ at the right that closes it. */
+.pn-words .pn-pop-head {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+
+.pn-pop-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -4px 0 -4px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pn-ink-2);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.pn-pop-x:hover {
+  background: var(--pn-key);
+  color: var(--pn-ink);
+}
+
+.pn-words-hint {
+  margin: -2px 14px 8px;
+  font-size: 12px;
+  color: var(--pn-ink-2);
+}
+
+/* Under the hint: all the words, in Settings, to see and remove. */
+.pn-words-settings {
+  display: block;
+  margin: -4px 14px 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pn-ink);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pn-words-settings:hover {
+  color: var(--pn-strong, var(--pn-ink));
+}
+
+.pn-words-added {
+  height: 16px;
+  margin: 4px 14px 0;
+  font-size: 11.5px;
+  color: var(--pn-ok);
+}
+
+.pn-words-add {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px;
+}
+
+.pn-words-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--pn-key-edge);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--pn-ink);
+  outline: none;
+}
+
+.pn-words-add input:focus {
+  border-color: var(--pn-strong, var(--pn-ink));
+}
+
+.pn-words-add > button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pn-strong, var(--pn-ink));
+  color: var(--pn-strong-ink, #ffffff);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pn-words-add > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pn-words-english {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 14px 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--pn-line);
+  font-size: 12px;
+  color: var(--pn-ink-2);
+}
+
+.pn-switch {
+  flex: none;
+  position: relative;
+  width: 30px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pn-key-edge);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.pn-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: translate 160ms var(--pn-spring);
+}
+
+.pn-switch[aria-checked="true"] {
+  background: var(--pn-strong, var(--pn-ink));
+}
+
+.pn-switch[aria-checked="true"]::after {
+  translate: 12px 0;
+}
+
+/* ==========================================================================
+   The page in the bar's style (Settings → Bar → "Notepad in the bar's
+   style"; Note.tsx sets data-note-style). "paper" is the white sheet above.
+   Each style only swaps the tokens, and the keys' shape where it differs.
+   ========================================================================== */
+
+/* ---------- Isola: a white page with a thin black edge, flat keys ---------- */
+:root[data-note-style="island"] {
+  --pn-ink: #141519;
+  --pn-ink-2: #4b4f59;
+  --pn-ink-3: #9b9fa8;
+  --pn-line: #ececef;
+  --pn-key: #f1f1f3;
+  --pn-key-edge: #d6d7dc;
+}
+:root[data-note-style="island"] .pn-page {
+  border: 1.5px solid #141519;
+  border-radius: 20px;
+  box-shadow:
+    0 12px 22px -10px rgba(0, 0, 0, 0.35),
+    0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Vetro scuro: a dark page ---------- */
+:root[data-note-style="glass-dark"] {
+  --pn-paper: #17181c;
+  --pn-ink: #eef0f4;
+  --pn-ink-2: #a9afbb;
+  --pn-ink-3: #6f7581;
+  --pn-line: #2a2c33;
+  --pn-key: #25272d;
+  --pn-key-edge: #1b1c21;
+  color-scheme: dark;
+}
+:root[data-note-style="glass-dark"] .pn-page {
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 9px 15px -4px rgba(0, 0, 0, 0.5),
+    0 2px 5px rgba(0, 0, 0, 0.3);
+}
+:root[data-note-style="glass-dark"] .pn-selmenu {
+  background: #f2f3f6;
+}
+:root[data-note-style="glass-dark"] .pn-selmenu button {
+  color: #1f2229;
+}
+
+/* Flat keys without a lip: Isola and dark glass. */
+:root[data-note-style="island"] .pn-key-face,
+:root[data-note-style="glass-dark"] .pn-key-face {
+  inset: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--face);
+  box-shadow: none;
+}
+:root[data-note-style="island"] .pn-key:hover:not(:disabled) .pn-key-face,
+:root[data-note-style="glass-dark"] .pn-key:hover:not(:disabled) .pn-key-face {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--face) 82%, #ffffff);
+}
+:root[data-note-style="island"] .pn-key:hover:not(:disabled) .pn-key-face {
+  background: color-mix(in srgb, var(--face) 90%, #000000);
+}
+:root[data-note-style="island"] .pn-key:active:not(:disabled) .pn-key-face,
+:root[data-note-style="glass-dark"] .pn-key:active:not(:disabled) .pn-key-face {
+  transform: scale(0.94);
+}
+
+/* ---------- Vetro: frosted light glass, soft pill keys ---------- */
+:root[data-note-style="glass"] {
+  --pn-paper: rgba(250, 250, 252, 0.9);
+  --pn-line: rgba(20, 24, 35, 0.08);
+  --pn-key: rgba(255, 255, 255, 0.7);
+  --pn-key-edge: rgba(20, 24, 35, 0.1);
+}
+:root[data-note-style="glass-dark"] {
+  --pn-paper: rgba(30, 31, 36, 0.9);
+  --pn-key: rgba(255, 255, 255, 0.08);
+}
+:root[data-note-style="glass"] .pn-page,
+:root[data-note-style="glass-dark"] .pn-page {
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  border-radius: 22px;
+}
+:root[data-note-style="glass"] .pn-page {
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 0 0 0.5px rgba(20, 24, 35, 0.12),
+    0 9px 15px -4px rgba(20, 26, 50, 0.22);
+}
+:root[data-note-style="glass"] .pn-key-face {
+  inset: 0;
+  border: 0.5px solid var(--edge);
+  border-radius: 12px;
+  background: var(--face);
+  box-shadow: 0 1px 2px rgba(20, 24, 35, 0.06);
+}
+:root[data-note-style="glass"] .pn-key:hover:not(:disabled) .pn-key-face {
+  transform: none;
+  box-shadow: 0 2px 6px rgba(20, 24, 35, 0.1);
+  background: #ffffff;
+}
+
+/* Popups over the text (history, words): frosted, not see-through, or
+   the note showed through them. */
+:root[data-note-style="glass"] .pn-pop,
+:root[data-note-style="glass-dark"] .pn-pop {
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+:root[data-note-style="glass"] .pn-pop {
+  background: rgba(252, 252, 254, 0.96);
+}
+:root[data-note-style="glass-dark"] .pn-pop {
+  background: rgba(34, 35, 41, 0.96);
+}
+
+/* ---------- Hardware: ivory, square-ish physical keys ---------- */
+:root[data-note-style="hardware"] {
+  --pn-paper: #f3efe6;
+  --pn-ink: #2b2a27;
+  --pn-ink-2: #6b665c;
+  --pn-ink-3: #a39d90;
+  --pn-line: #e0d9cb;
+  --pn-key: #fbf8f1;
+  --pn-key-edge: #c9c0ae;
+}
+:root[data-note-style="hardware"] .pn-page {
+  border-radius: 10px;
+  border-color: #d8d0c0;
+  box-shadow:
+    0 1px 0 #ffffff inset,
+    0 -1px 0 rgba(120, 100, 60, 0.12) inset,
+    0 9px 15px -4px rgba(60, 50, 30, 0.28);
+}
+:root[data-note-style="hardware"] .pn-key-face {
+  border-radius: 6px;
+  border-width: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--face) 70%);
+  box-shadow:
+    0 3px 0 var(--edge),
+    0 4px 4px rgba(60, 50, 30, 0.18);
+}
+:root[data-note-style="hardware"] .pn-text {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+  font-size: var(--pn-text-size, 14px);
+}
+
+/* ---------- Giocosa: a white page, chunky grey-lipped keys ---------- */
+:root[data-note-style="playful"] {
+  --pn-line: #ececec;
+  --pn-key: #ffffff;
+  --pn-key-edge: #e5e5e5;
+}
+:root[data-note-style="playful"] .pn-page {
+  border: 2px solid #e5e5e5;
+  border-radius: 20px;
+  box-shadow:
+    0 4px 0 #e5e5e5,
+    0 12px 18px -6px rgba(20, 26, 50, 0.2);
+}
+:root[data-note-style="playful"] .pn-key-face {
+  inset: 0 0 4px;
+  border-width: 2px;
+  border-radius: 12px;
+  background: var(--face);
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+/* ---------- Cartoon 3D: a navy outline, chunky keys with a lip ---------- */
+:root[data-note-style="cartoon"] {
+  --pn-ink: #1d2740;
+  --pn-line: #e3e7f0;
+  --pn-key: #ffffff;
+  --pn-key-edge: #1d2740;
+}
+:root[data-note-style="cartoon"] .pn-page {
+  border: 2.5px solid #1d2740;
+  border-radius: 22px;
+  box-shadow:
+    0 5px 0 #1d2740,
+    0 14px 20px -8px rgba(20, 26, 50, 0.35);
+}
+:root[data-note-style="cartoon"] .pn-key-face {
+  inset: 0 0 4px;
+  border-width: 2px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, var(--face) 70%);
+  box-shadow:
+    0 4px 0 var(--edge),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* ======================================================================
+   Sleeker (18 nov, Paolo: less room around it, cleaner). The page comes
+   right down to the bar (ABOVE_GAP and PAGE_PAD_BOTTOM in notepad.rs),
+   tighter tabs and margins, softer edge and shadow, and the keys at the
+   bottom are a quiet toolbar of icons. Hardware, Giocosa and Cartoon keep
+   their physical keys; the spacing applies to every style.
+   ====================================================================== */
+
+html:root .pn-root {
+  padding: 4px 10px 20px;
+}
+
+html:root:not([data-note-style="hardware"]) .pn-page {
+  border-radius: 16px;
+}
+
+html:root:is(
+    [data-note-style="paper"],
+    [data-note-style="island"],
+    :not([data-note-style])
+  )
+  .pn-page {
+  border: 1px solid rgba(20, 22, 30, 0.1);
+  box-shadow:
+    0 16px 36px -14px rgba(10, 14, 30, 0.42),
+    0 2px 6px rgba(10, 14, 30, 0.08);
+}
+
+/* Isola keeps its dark edge, thinner. */
+html:root[data-note-style="island"] .pn-page {
+  border: 1px solid rgba(20, 21, 25, 0.85);
+}
+
+/* Tabs: a slim strip, the page's tab barely raised. */
+html:root .pn-tabs {
+  --pn-strip: color-mix(in srgb, var(--pn-ink) 4%, var(--pn-paper));
+  height: 34px;
+  padding: 0 4px 0 8px;
+}
+
+html:root .pn-tab {
+  height: 27px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px 8px 0 0;
+  font-size: 11.5px;
+}
+
+html:root .pn-tabs .pn-icon,
+html:root .pn-tab-new {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+html:root .pn-tab-new {
+  margin: 3px 0 0 4px;
+}
+
+html:root .pn-tabs > .pn-icon {
+  margin-top: 3px;
+}
+
+/* The page. */
+html:root .pn-body {
+  margin: 0 4px;
+}
+
+html:root .pn-text {
+  padding: 12px 12px 10px;
+  font-size: var(--pn-text-size, 14px);
+  line-height: 1.6;
+}
+
+/* The bottom: one quiet line of status, then the keys. */
+html:root .pn-foot {
+  margin: 0 4px;
+  padding: 0 6px 6px;
+  border-top: 1px solid var(--pn-line);
+}
+
+html:root .pn-status {
+  height: 20px;
+  padding: 3px 4px 0;
+  font-size: 11px;
+}
+
+html:root .pn-group {
+  gap: 2px;
+}
+
+/* The two groups already sit at the two ends: no line between them. */
+html:root .pn-sep {
+  display: none;
+}
+
+html:root:not([data-note-style="hardware"]):not(
+    [data-note-style="playful"]
+  ):not([data-note-style="cartoon"])
+  .pn-key {
+  width: 30px;
+  height: 30px;
+}
+
+html:root:not([data-note-style="hardware"]):not(
+    [data-note-style="playful"]
+  ):not([data-note-style="cartoon"])
+  .pn-key-face {
+  inset: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pn-ink-2);
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 90ms ease;
+}
+
+html:root:not([data-note-style="hardware"]):not(
+    [data-note-style="playful"]
+  ):not([data-note-style="cartoon"])
+  .pn-key:hover:not(:disabled)
+  .pn-key-face {
+  transform: none;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--pn-ink) 7%, transparent);
+  color: var(--pn-ink);
+}
+
+html:root:not([data-note-style="hardware"]):not(
+    [data-note-style="playful"]
+  ):not([data-note-style="cartoon"])
+  .pn-key:active:not(:disabled)
+  .pn-key-face {
+  transform: scale(0.9);
+  background: color-mix(in srgb, var(--pn-ink) 12%, transparent);
+}
+
+/* Working, or Save with something new: the mic's color. */
+html:root:not([data-note-style="hardware"]):not(
+    [data-note-style="playful"]
+  ):not([data-note-style="cartoon"])
+  .pn-key:is([data-accent="true"], [data-active="true"])
+  .pn-key-face {
+  transform: none;
+  background: var(--pn-strong, var(--pn-ink));
+  color: var(--pn-strong-ink, #fff);
+}
+
+html:root .pn-key svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The words: a small key in the tabs' row instead of a tab hanging under
+   the page (it hung over the bar now that the page sits on it). */
+html:root .pn-root > .pn-wordstab {
+  display: none;
+}
+
+html:root .pn-wordskey {
+  display: block;
+  flex: none;
+  align-self: center;
+  position: static;
+  height: 22px;
+  margin: 3px 2px 0 6px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pn-ink) 7%, transparent);
+  color: var(--pn-ink-2);
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 600;
+  animation: none;
+  translate: none;
+}
+
+html:root .pn-wordskey:hover,
+html:root .pn-wordskey[aria-expanded="true"] {
+  translate: none;
+  background: color-mix(in srgb, var(--pn-ink) 13%, transparent);
+  color: var(--pn-ink);
+}
+
+/* ======================================================================
+   Resting on the bar (notepad.rs, docs/mockups/note-larghe.html A): the
+   page is exactly as wide as the bar's pill and sits on it, flat at the
+   bottom, while the pill squares its top corners: one block, page over bar.
+   It grows up out of the bar when it opens. The window's sides are the
+   shadow's room (ATTACH_SIDE); there's nothing under the page.
+   ====================================================================== */
+
+/* Room all around for the shadow (the sides are ATTACH_SIDE in
+   notepad.rs): at 10 the window cut it off with a hard edge. */
+html:root[data-dock="bar"] .pn-root {
+  padding: 22px 24px 0;
+}
+
+/* (Stronger than "Sleeker" above and the styles' own pages.) */
+html:root[data-dock="bar"][data-dock] .pn-page {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow:
+    0 -4px 18px -6px rgba(10, 14, 30, 0.3),
+    0 0 0 0.5px rgba(10, 14, 30, 0.08);
+  transform-origin: 50% 100%;
+  animation: pn-from-bar 360ms cubic-bezier(0.3, 1.15, 0.5, 1) both;
+}
+
+@keyframes pn-from-bar {
+  from {
+    clip-path: inset(100% 0 0 0 round 16px 16px 0 0);
+  }
+  to {
+    clip-path: inset(-30px -30px 0 -30px round 0);
+  }
+}
+
+/* The tabs' free space carries page and bar together. */
+html:root[data-dock="bar"] .pn-tabs {
+  cursor: grab;
+}
+
+html:root[data-dock="bar"] .pn-tabs:active {
+  cursor: grabbing;
+}
+
+html:root[data-dock="bar"] .pn-tab {
+  cursor: default;
+}
+
+/* Vetro resting on the bar: no frosting. WebKit drew a frosted page that
+   grows out of the bar (clip-path, above) as the blurred backdrop alone,
+   without its paper, tabs or text. The page is solid here, glass-light. */
+html:root[data-dock="bar"][data-note-style="glass"] .pn-page,
+html:root[data-dock="bar"][data-note-style="glass-dark"] .pn-page {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html:root[data-dock="bar"][data-note-style="glass"] {
+  --pn-paper: #f7f7f9;
+}
+
+html:root[data-dock="bar"][data-note-style="glass-dark"] {
+  --pn-paper: #1e1f24;
+}

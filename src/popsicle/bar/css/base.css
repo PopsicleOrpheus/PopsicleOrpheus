@@ -1,0 +1,1491 @@
+/*
+ * Popsicle bar. Every color and size comes from the --pb-* variables that
+ * appearance.ts sets from the user's settings; shades are derived here.
+ */
+:root {
+  --pb-bar: #0f1013;
+  --pb-button: #eceef2;
+  --pb-icon: #262a32;
+  --pb-mascot: #ffffff;
+  --pb-mascot-bg: #ff6a57;
+  /* Border + 3D lip of buttons, derived from the face in appearance.ts. */
+  --pb-button-edge: #535559;
+  --pb-mascot-edge: #5c5f65;
+  --pb-s: 1;
+
+  /* 100% size: low and long (about 70% of the first version's height). */
+  /* Keys are flat capsules, wider than tall, following the bar's shape;
+     --pb-btn is their height. */
+  --pb-btn: calc(var(--pb-s) * 36px);
+  --pb-btn-w: calc(var(--pb-s) * 50px);
+  --pb-radius: calc(var(--pb-s) * 14px);
+  --pb-gap: calc(var(--pb-s) * 30px);
+  --pb-pad-x: calc(var(--pb-s) * 30px);
+  --pb-pad-y: calc(var(--pb-s) * 6px);
+  /* The thick bottom edge that makes buttons look pressable (Duolingo). */
+  --pb-lip: calc(var(--pb-s) * 4px);
+  --pb-edge-w: calc(var(--pb-s) * 2px);
+  /* The lip leans right: shadow at the bottom-right, not straight down. */
+  --pb-lip-x: calc(var(--pb-s) * 2px);
+  --pb-pill-h: calc(var(--pb-pad-y) * 2 + var(--pb-btn) + var(--pb-lip));
+
+  /* Room around the pill for its shadow and for buttons popping out on
+     hover; the window is exactly this big. */
+  /* Also holds the grip and the hover bubbles above the pill: two of them
+     stacked over Pulisci (its tone, then what it does). */
+  --pb-tip-gap: calc(var(--pb-s) * 18px);
+  --pb-tone-h: calc(var(--pb-s) * 26px);
+  --pb-m-top: calc(var(--pb-s) * 84px);
+  --pb-m-x: calc(var(--pb-s) * 22px);
+  /* Also holds the notepad tab under the pill. */
+  --pb-m-bottom: calc(var(--pb-s) * 40px);
+
+  /* Must match TAB_STRIP / TAB_WIDTH / TAB_WIDTH_HOVER in
+     src-tauri/src/popsicle/mod.rs. */
+  --pb-tab-strip: 60px;
+  --pb-tab-w: 22px;
+  --pb-tab-w-near: 44px;
+  --pb-tab-h: calc(var(--pb-s) * 46px);
+
+  --pb-fast: 90ms;
+  /* Overshoots, then settles: the bounce. */
+  --pb-spring: cubic-bezier(0.34, 1.7, 0.5, 1);
+  --pb-shade: #6b75a0;
+  /* Outline around the pill; only the adaptive flavor draws one. */
+  --pb-ring: 0 0 0 0 transparent;
+
+  /* The bar's material, for the pieces that stick out of it (the grip on
+     top, the tab when it's hidden): its fill, the color along its top
+     edge, its outline, and how far that outline (or a lip) reaches beyond
+     the pill above and below. Each style sets its own. */
+  --pb-mat: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-bar) 75%, white),
+    var(--pb-bar) 60%
+  );
+  --pb-mat-top: color-mix(in oklab, var(--pb-bar) 75%, white);
+  --pb-mat-ring: 0 0 0 1px
+    color-mix(in oklab, var(--pb-bar) 80%, var(--pb-shade));
+  --pb-mat-above: 0px;
+  --pb-mat-below: 0px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.pb-root {
+  position: relative;
+  display: inline-block;
+  /* As wide as the bar, never squeezed by its window: Rust sizes the window
+     from this box, so a bar that got wider (another style, a key added)
+     must make it wider. Squeezed, the keys spilled out of the pill. */
+  width: max-content;
+  /* --pb-tip-room: room on the right for the hover bubbles (the mini bar). */
+  padding: var(--pb-m-top) calc(var(--pb-m-x) + var(--pb-tip-room, 0px))
+    var(--pb-m-bottom) var(--pb-m-x);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* ---------- pill: a convex lens ---------- */
+
+.pb-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Spacing lives on the mic, the mini toggle and .pb-rest, so the mini
+     bar can drop it as the other buttons are eaten. */
+  gap: 0;
+  height: var(--pb-pill-h);
+  padding: 0 var(--pb-pad-x);
+  border-radius: 999px;
+  background:
+    /* light caught by the dome's upper half */
+    radial-gradient(
+      120% 90% at 50% -10%,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.5) 42%,
+      rgba(255, 255, 255, 0) 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--pb-bar) 75%, white) 0%,
+      var(--pb-bar) 50%,
+      color-mix(in oklab, var(--pb-bar) 88%, var(--pb-shade)) 100%
+    );
+  border: 1px solid color-mix(in oklab, var(--pb-bar) 80%, var(--pb-shade));
+  box-shadow:
+    /* rim highlight on top, curved shade underneath: reads as bulging */
+    inset 0 calc(var(--pb-s) * 1.5px) 0 rgba(255, 255, 255, 0.95),
+    inset 0 calc(var(--pb-s) * -7px) calc(var(--pb-s) * 12px)
+      color-mix(in oklab, transparent 82%, var(--pb-shade)),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 calc(var(--pb-s) * 9px) calc(var(--pb-s) * 18px) rgba(55, 65, 125, 0.17),
+    0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 4px) rgba(55, 65, 125, 0.1),
+    var(--pb-ring);
+  cursor: grab;
+  transition:
+    opacity 120ms ease,
+    transform 160ms ease-out,
+    outline-color 160ms ease;
+}
+
+/* A thin glare band, like light across a magnifying glass. */
+.pb-pill::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: calc(var(--pb-s) * 3px);
+  height: 34%;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+}
+
+/* Bulge: lighter rim along the bottom and up the rounded ends, a slightly
+   darker band above it, lighter again toward the top. Subtle. */
+.pb-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(0, 0, 0, 0.14) 56%,
+    rgba(0, 0, 0, 0.05) 80%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  box-shadow:
+    inset 0 calc(var(--pb-s) * -1.5px) 0 rgba(255, 255, 255, 0.16),
+    inset 0 calc(var(--pb-s) * -4px) calc(var(--pb-s) * 6px)
+      rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.pb-root[data-collapsed="true"] .pb-pill {
+  opacity: 0;
+  transform: translateX(calc(var(--pb-s) * 18px));
+  pointer-events: none;
+}
+
+.pb-root[data-collapsed="true"][data-side="left"] .pb-pill {
+  transform: translateX(calc(var(--pb-s) * -18px));
+}
+
+/* ---------- buttons ---------- */
+
+.pb-btn {
+  --face: var(--pb-button);
+  --edge: var(--pb-button-edge);
+  --ink: var(--pb-icon);
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: calc(var(--pb-btn-w) + var(--pb-lip-x));
+  height: calc(var(--pb-btn) + var(--pb-lip));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Built like the notepad's keys: a thin edge all round and a thick, solid
+   one underneath (the Duolingo "lip"), so the shadow is all on one side. */
+.pb-face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--pb-btn-w);
+  height: var(--pb-btn);
+  border-radius: var(--pb-radius);
+  color: var(--ink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--face) 70%, white) 0%,
+    var(--face) 60%
+  );
+  border: calc(var(--pb-s) * 1.5px) solid var(--edge);
+  box-shadow: var(--pb-lip-x) var(--pb-lip) 0 var(--edge);
+  transition:
+    transform 190ms var(--pb-spring),
+    box-shadow 90ms ease-out,
+    background 160ms ease;
+}
+
+/* No glossy streak: the notepad keys don't have one either. */
+.pb-face::after {
+  content: none;
+}
+
+/* Hover: the button pops out of the bar and bounces into place. */
+.pb-btn[data-hover="true"] .pb-face,
+.pb-btn[data-ptr="true"] .pb-face {
+  transform: translate(calc(var(--pb-s) * -1px), calc(var(--pb-s) * -3px));
+  box-shadow: calc(var(--pb-lip-x) + var(--pb-s) * 1px)
+    calc(var(--pb-lip) + var(--pb-s) * 2px) 0 var(--edge);
+}
+
+/* Pressed: the face sinks onto its lip, fast, no bounce. */
+.pb-btn[data-pressed="true"] .pb-face {
+  transform: translate(var(--pb-lip-x), var(--pb-lip));
+  box-shadow: 0 0 0 var(--edge);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.pb-icon {
+  width: 54%;
+  height: 54%;
+}
+
+/* Drop-in SVGs from public/popsicle-assets/icons/ fill their slot. */
+.pb-svg {
+  display: grid;
+  place-items: center;
+}
+
+.pb-svg > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pb-png {
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ---------- mic + mascot ---------- */
+
+.pb-mic {
+  --face: var(--pb-mascot-bg);
+  --edge: var(--pb-mascot-edge);
+}
+
+/* The mascot fills the key; the streak would cross its face. */
+.pb-mic .pb-face::after {
+  display: none;
+}
+
+.pb-mascot {
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+  /* Bobs up a little on loud syllables. */
+  translate: 0 calc(var(--pb-voice, 0) * var(--pb-s) * -1.5px);
+  transition: translate 90ms ease-out;
+}
+
+.pb-head {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.pb-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pb-blink 4.5s infinite;
+}
+
+/* Closed, the mouth is a small dash; it opens with the voice. */
+.pb-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 35%;
+  transform: scale(0.9, 0.28);
+  transition: transform 90ms ease-out;
+}
+
+.pb-root[data-phase="processing"] .pb-head {
+  animation: pb-think 700ms ease-in-out infinite alternate;
+}
+
+/* ---------- recording: only the mascot stays in the spotlight ---------- */
+
+/* Talks and sways gently from side to side. */
+.pb-root[data-phase="recording"] .pb-head {
+  animation: pb-sing 1.1s ease-in-out infinite alternate;
+}
+
+.pb-root[data-phase="recording"] .pb-mouth {
+  transform: scale(
+    calc(0.85 + var(--pb-voice, 0) * 0.25),
+    calc(0.3 + var(--pb-voice, 0) * 0.95)
+  );
+}
+
+.pb-root[data-phase="recording"] .pb-mic {
+  scale: 1.06;
+  transition: scale 200ms var(--pb-spring);
+}
+
+/* A glow around the key that swells with the voice... */
+.pb-mic .pb-face::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pb-edge-w) * -1);
+  border-radius: var(--pb-radius);
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 90ms ease-out;
+  pointer-events: none;
+}
+
+.pb-root[data-phase="recording"] .pb-mic .pb-face::before {
+  box-shadow: 0 0 0 calc(var(--pb-voice, 0) * var(--pb-s) * 6px)
+    color-mix(in oklab, var(--pb-mascot-bg) 55%, transparent);
+}
+
+/* ...and a ring that keeps rippling out, so it reads as "on air". */
+.pb-root[data-phase="recording"] .pb-mic .pb-face::after {
+  display: block;
+  inset: calc(var(--pb-edge-w) * -1 - var(--pb-s) * 2px);
+  left: calc(var(--pb-edge-w) * -1 - var(--pb-s) * 2px);
+  top: calc(var(--pb-edge-w) * -1 - var(--pb-s) * 2px);
+  width: auto;
+  height: auto;
+  border-radius: calc(var(--pb-radius) + var(--pb-s) * 2px);
+  background: none;
+  border: calc(var(--pb-s) * 2px) solid var(--pb-mascot-bg);
+  animation: pb-halo 1.4s ease-out infinite;
+}
+
+/* Everything else fades back while recording; it still works, and comes
+   forward again under the pointer. */
+.pb-btn:not(.pb-mic),
+.pb-divider {
+  transition:
+    opacity 220ms ease,
+    filter 220ms ease;
+}
+
+.pb-root[data-phase="recording"] .pb-btn:not(.pb-mic),
+.pb-root[data-phase="recording"] .pb-divider,
+.pb-root[data-phase="recording"] .pb-handle,
+.pb-root[data-phase="recording"] .pb-minibtn {
+  opacity: 0.2;
+  filter: saturate(0.3);
+}
+
+.pb-root[data-phase="recording"] .pb-btn:not(.pb-mic)[data-hover="true"],
+.pb-root[data-phase="recording"] .pb-handle:hover,
+.pb-root[data-phase="recording"] .pb-minibtn:hover {
+  opacity: 0.85;
+  filter: none;
+}
+
+/* ---------- while recording: pause and stop, next to the mic ---------- */
+
+.pb-recctl {
+  display: none;
+  align-items: center;
+  gap: var(--pb-gap);
+  margin-right: calc(var(--pb-gap) / 2);
+}
+
+.pb-root[data-phase="recording"] .pb-recctl {
+  display: flex;
+}
+
+.pb-root[data-mini="true"] .pb-recctl {
+  margin-left: calc(var(--pb-gap) / 2);
+  margin-right: 0;
+}
+
+.pb-recctl .pb-btn {
+  animation: pb-arrive 230ms var(--pb-spring) both;
+}
+
+/* Unlike the other keys, these don't fade back while recording. */
+.pb-root[data-phase="recording"] .pb-btn.pb-recbtn {
+  opacity: 1;
+  filter: none;
+}
+
+/* Cancel throws the dictation away: a little quieter than the other two. */
+.pb-root[data-phase="recording"] .pb-btn.pb-cancelbtn {
+  opacity: 0.7;
+}
+
+.pb-root[data-phase="recording"] .pb-btn.pb-cancelbtn[data-hover="true"] {
+  opacity: 1;
+}
+
+/* Paused: the mic stops glowing, the tab's red dot stops pulsing. */
+.pb-root[data-paused="true"] .pb-mic {
+  filter: saturate(0.35);
+}
+
+.pb-root[data-paused="true"] .pb-tab-rec {
+  animation: none !important;
+  opacity: 0.6;
+}
+
+/* ---------- mini mode: only the mic ---------- */
+
+.pb-mic {
+  z-index: 3;
+  margin-right: calc(var(--pb-gap) / 2);
+  transform-origin: 50% 100%;
+}
+
+/* Mini bar: just the mic, centered between the pill's ends. */
+.pb-root[data-mini="true"]:not([data-mini-anim]) .pb-mic {
+  margin-right: 0;
+}
+
+/* Minimal arrows at the far ends of the bar: left shrinks it to just the
+   mic (or brings the buttons back), right hides it at the screen edge.
+   No chrome, just the chevron, with a generous hit area. */
+.pb-minibtn,
+.pb-handle {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 18px);
+  height: calc(var(--pb-s) * 34px);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in oklab, var(--pb-icon) 55%, var(--pb-bar));
+  opacity: 0.6;
+  cursor: pointer;
+  outline: none;
+  transition:
+    opacity 120ms ease,
+    color 120ms ease,
+    transform 120ms ease-out,
+    filter 220ms ease;
+}
+
+/* The bar's icons are dark on light keys; on the bar itself the arrows
+   need the opposite of the bar. */
+.pb-root[data-tone="dark"] .pb-minibtn,
+.pb-root[data-tone="dark"] .pb-handle {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pb-minibtn {
+  margin: 0 calc(var(--pb-s) * 6px) 0 calc(var(--pb-s) * -18px);
+}
+
+.pb-handle {
+  margin: 0 calc(var(--pb-s) * -18px) 0 calc(var(--pb-s) * 6px);
+}
+
+.pb-root[data-bar-hover="true"] .pb-minibtn,
+.pb-root[data-bar-hover="true"] .pb-handle {
+  opacity: 0.9;
+}
+
+.pb-minibtn:hover {
+  opacity: 1;
+  transform: translateX(calc(var(--pb-s) * -1px));
+}
+
+.pb-handle:hover {
+  opacity: 1;
+  transform: translateX(calc(var(--pb-s) * 1px));
+}
+
+.pb-arrow-icon {
+  width: calc(var(--pb-s) * 6px);
+  height: calc(var(--pb-s) * 10px);
+}
+
+.pb-arrow-icon path {
+  stroke-width: 2;
+}
+
+/* Folder, history, settings and hide. Its width goes to 0 in mini mode. */
+.pb-rest {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--pb-gap);
+  margin-left: calc(var(--pb-gap) / 2);
+}
+
+.pb-root[data-mini="true"] .pb-rest {
+  margin-left: 0;
+  pointer-events: none;
+}
+
+.pb-root[data-mini="true"]:not([data-mini-anim]) .pb-rest > * {
+  visibility: hidden;
+}
+
+/* Eat: the row closes in while the buttons are sucked under the mic. */
+.pb-root[data-mini-anim="eat"] .pb-rest {
+  transition:
+    width 210ms cubic-bezier(0.5, 0, 0.75, 0) 40ms,
+    margin-left 210ms cubic-bezier(0.5, 0, 0.75, 0) 40ms;
+}
+
+.pb-root[data-mini-anim="eat"] .pb-rest > * {
+  animation: pb-eaten 340ms linear both;
+}
+
+.pb-root[data-mini-anim="eat"] .pb-mic {
+  animation: pb-hop 340ms ease-in-out both;
+}
+
+.pb-root[data-mini-anim="eat"] .pb-mouth {
+  animation: pb-chomp 340ms ease-in-out both;
+}
+
+/* Spit: a small hop, then the buttons pop back out one after another. */
+.pb-root[data-mini-anim="spit"] .pb-rest {
+  transition:
+    width 310ms cubic-bezier(0.2, 0.8, 0.3, 1) 40ms,
+    margin-left 310ms cubic-bezier(0.2, 0.8, 0.3, 1) 40ms;
+}
+
+.pb-root[data-mini-anim="spit"] .pb-rest > * {
+  animation: pb-spat 340ms both;
+}
+.pb-root[data-mini-anim="spit"] .pb-rest > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.pb-root[data-mini-anim="spit"] .pb-rest > :nth-child(3) {
+  animation-delay: 55ms;
+}
+.pb-root[data-mini-anim="spit"] .pb-rest > :nth-child(n + 4) {
+  animation-delay: 85ms;
+}
+
+.pb-root[data-mini-anim="spit"] .pb-mic {
+  animation: pb-spit-hop 360ms ease-out both;
+}
+
+.pb-root[data-mini-anim="spit"] .pb-mouth {
+  animation: pb-spit-mouth 290ms ease-out both;
+}
+
+/* ---------- note modes: bullet points, concept map ---------- */
+
+/* On: the key stays held down and takes the mic's colors, so it reads as
+   "the next dictation comes out like this". */
+.pb-btn[data-on="true"] {
+  --face: var(--pb-mascot-bg);
+  --edge: var(--pb-mascot-edge);
+  --ink: var(--pb-mascot);
+}
+
+.pb-btn[data-on="true"] .pb-face {
+  transform: translateY(calc(var(--pb-lip) * 0.6));
+  box-shadow:
+    0 calc(var(--pb-lip) * 0.4) 0 var(--edge),
+    0 0 0 calc(var(--pb-s) * 3px)
+      color-mix(in oklab, var(--pb-mascot-bg) 35%, transparent),
+    inset 0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 3px) rgba(0, 0, 0, 0.18);
+}
+
+.pb-btn[data-on="true"][data-pressed="true"] .pb-face {
+  transform: translateY(var(--pb-lip));
+  box-shadow: 0 0 0 var(--edge);
+}
+
+/* The one that's on stays in sight while recording... */
+.pb-root[data-phase="recording"] .pb-btn[data-on="true"] {
+  opacity: 1;
+  filter: none;
+}
+
+/* ...and glows while the model writes the notes. */
+.pb-root[data-phase="processing"] .pb-btn[data-on="true"] .pb-face {
+  animation: pb-working 800ms ease-in-out infinite alternate;
+}
+
+/* Mini mode hides the note buttons: a small badge on the mic says which
+   one is on. */
+/* ---------- edit mode: move, remove and add buttons ---------- */
+
+.pb-slot {
+  position: relative;
+  flex: none;
+  display: grid;
+  touch-action: none;
+  transition:
+    translate 220ms cubic-bezier(0.2, 0.8, 0.3, 1),
+    scale 160ms var(--pb-spring);
+}
+
+/* Like app icons on the iPhone home screen. */
+.pb-root[data-editing="true"] .pb-slot:not(.pb-ghost) {
+  animation: pb-jiggle 260ms ease-in-out infinite alternate;
+  cursor: grab;
+}
+
+.pb-root[data-editing="true"] .pb-btn {
+  cursor: grab;
+}
+
+/* No hover pop while jiggling. */
+.pb-root[data-editing="true"] .pb-slot .pb-btn[data-hover="true"] .pb-face,
+.pb-root[data-editing="true"] .pb-slot .pb-btn[data-pressed="true"] .pb-face {
+  transform: none;
+}
+
+/* Picked up: bigger, above the others, following the pointer. */
+.pb-slot[data-lifted="true"] {
+  z-index: 5;
+  scale: 1.14;
+  transition: scale 160ms var(--pb-spring);
+  animation: none !important;
+  cursor: grabbing;
+}
+
+.pb-slot[data-lifted="true"] .pb-face {
+  box-shadow:
+    0 var(--pb-lip) 0 var(--edge),
+    0 calc(var(--pb-lip) + var(--pb-s) * 10px) calc(var(--pb-s) * 14px)
+      rgba(0, 0, 0, 0.38);
+}
+
+.pb-root[data-settling="true"] .pb-slot {
+  transition: none;
+}
+
+/* Removed: shrinks away while the gap closes. */
+.pb-slot[data-leaving="true"] {
+  animation: pb-poof 160ms ease-in forwards !important;
+  pointer-events: none;
+}
+
+.pb-slot[data-arrived="true"] {
+  animation: pb-arrive 280ms var(--pb-spring) both !important;
+}
+
+/* Added or taken away in Settings → Buttons (Bar.tsx), a show you can
+   see: the room opens along the row and the key pops in, jumping, with a
+   ring and sparks; or it hops, spins and goes up in a puff while the row
+   closes. The slot moves the room, the key inside it does the show. */
+.pb-slot[data-arrived="true"][data-from-settings="true"] {
+  animation: pb-room-open 760ms cubic-bezier(0.2, 0.8, 0.3, 1) both !important;
+}
+
+.pb-slot[data-arrived="true"][data-from-settings="true"] > .pb-btn {
+  animation: pb-key-pop 760ms linear both;
+}
+
+.pb-slot[data-leaving="true"][data-from-settings="true"] {
+  animation: pb-room-close 520ms cubic-bezier(0.5, 0, 0.3, 1) both !important;
+  pointer-events: none;
+}
+
+.pb-slot[data-leaving="true"][data-from-settings="true"] > .pb-btn {
+  animation: pb-key-puff 520ms linear both;
+}
+
+.pb-keyburst {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The ring, in the mic's color. */
+.pb-keyburst::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(var(--pb-s) * 3px) solid var(--pb-mascot-bg, #2f7bff);
+  opacity: 0;
+}
+
+.pb-keyburst[data-kind="in"]::before {
+  animation: pb-ring 760ms ease-out both;
+}
+
+.pb-keyburst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pb-s) * 6px);
+  height: calc(var(--pb-s) * 6px);
+  border-radius: 50%;
+  background: var(--pb-mascot-bg, #2f7bff);
+  opacity: 0;
+}
+
+.pb-keyburst i:nth-child(1) {
+  --pb-a: -90deg;
+}
+.pb-keyburst i:nth-child(2) {
+  --pb-a: -30deg;
+}
+.pb-keyburst i:nth-child(3) {
+  --pb-a: 30deg;
+}
+.pb-keyburst i:nth-child(4) {
+  --pb-a: 90deg;
+}
+.pb-keyburst i:nth-child(5) {
+  --pb-a: 150deg;
+}
+.pb-keyburst i:nth-child(6) {
+  --pb-a: 210deg;
+}
+
+.pb-keyburst[data-kind="in"] i {
+  animation: pb-keyspark 760ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* The puff: soft dots of the icons' color, drifting out. */
+.pb-keyburst[data-kind="out"] i {
+  width: calc(var(--pb-s) * 9px);
+  height: calc(var(--pb-s) * 9px);
+  background: var(--pb-icon, #ffffff);
+  animation: pb-smoke 520ms ease-out both;
+}
+
+/* The round × / + in the corner. */
+.pb-badge {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--pb-s) * -7px);
+  left: calc(var(--pb-s) * -7px);
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 19px);
+  height: calc(var(--pb-s) * 19px);
+  padding: 0;
+  border: calc(var(--pb-s) * 1.5px) solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  outline: none;
+  animation: pb-badge-in 160ms var(--pb-spring) both;
+}
+
+.pb-badge-remove {
+  background: #4a4d55;
+}
+
+.pb-badge-remove:hover {
+  background: #e5484d;
+}
+
+.pb-badge-add {
+  background: #2fb35a;
+  pointer-events: none;
+}
+
+.pb-badge-icon {
+  width: 64%;
+  height: 64%;
+}
+
+/* A button that isn't on the bar: a dashed outline waiting to be added. */
+.pb-ghost {
+  width: calc(var(--pb-btn-w) + var(--pb-lip-x));
+  height: calc(var(--pb-btn) + var(--pb-lip));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  animation: pb-arrive 230ms var(--pb-spring) both;
+}
+
+.pb-ghost .pb-face {
+  background: color-mix(in oklab, var(--pb-icon) 6%, transparent);
+  border: var(--pb-edge-w) dashed
+    color-mix(in oklab, var(--pb-icon) 45%, transparent);
+  box-shadow: none;
+  color: color-mix(in oklab, var(--pb-icon) 60%, transparent);
+  transition:
+    background 150ms ease,
+    transform 200ms var(--pb-spring);
+}
+
+.pb-ghost .pb-face::after {
+  display: none;
+}
+
+.pb-ghost:hover .pb-face {
+  background: color-mix(in oklab, var(--pb-icon) 14%, transparent);
+  transform: translateY(calc(var(--pb-s) * -2px));
+}
+
+/* Ends edit mode. */
+.pb-done {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 30px);
+  height: calc(var(--pb-s) * 30px);
+  margin: 0 calc(var(--pb-gap) * -0.3);
+  padding: 0;
+  border: var(--pb-edge-w) solid var(--pb-mascot-edge);
+  border-radius: 50%;
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow:
+    0 calc(var(--pb-s) * 3px) 0 var(--pb-mascot-edge),
+    0 calc(var(--pb-s) * 5px) calc(var(--pb-s) * 6px) rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  outline: none;
+  animation: pb-arrive 230ms var(--pb-spring) both;
+  transition:
+    transform var(--pb-fast) ease-out,
+    box-shadow var(--pb-fast) ease-out;
+}
+
+.pb-done:active {
+  transform: translateY(calc(var(--pb-s) * 3px));
+  box-shadow: 0 0 0 var(--pb-mascot-edge);
+}
+
+.pb-done .pb-badge-icon {
+  width: 58%;
+  height: 58%;
+}
+
+.pb-root[data-editing="true"] .pb-minibtn {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ---------- edit mode in each style ----------
+   The × / + in a key's corner and the ✓ that ends edit mode take the
+   style's look. Cartoon 3D keeps the round 3D ones above. */
+
+/* Isola: black and white, flat; a ring of the bar's color cuts the badge
+   out of the key. */
+.pb-root[data-style="island"] .pb-badge {
+  border: 0;
+  background: var(--pb-icon);
+  color: var(--pb-bar);
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 2px) var(--pb-bar),
+    0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.pb-root[data-style="island"] .pb-badge-remove:hover {
+  background: #ff453a;
+  color: #ffffff;
+}
+
+.pb-root[data-style="island"] .pb-done {
+  border: 0;
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow: none;
+}
+
+/* Vetro: frosted badges, the system blue for adding and done. */
+.pb-root[data-style="glass"] .pb-badge {
+  border: 0;
+  background: color-mix(in srgb, var(--pb-bar) 92%, transparent);
+  color: var(--pb-icon);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.15),
+    0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+.pb-root[data-style="glass"] .pb-badge-remove:hover {
+  background: #ff3b30;
+  color: #ffffff;
+}
+
+.pb-root[data-style="glass"] .pb-badge-add,
+.pb-root[data-style="glass"] .pb-done {
+  border: 0;
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+}
+
+.pb-root[data-style="glass"] .pb-done {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Flat styles press by shrinking a little, not by sinking. */
+.pb-root[data-style="island"] .pb-done:active,
+.pb-root[data-style="glass"] .pb-done:active {
+  transform: scale(0.92);
+  box-shadow: none;
+}
+
+/* Hardware: small ivory keys; the ✓ is an orange key like the mic. */
+.pb-root[data-style="hardware"] .pb-badge {
+  border: 0;
+  border-radius: calc(var(--pb-s) * 5px);
+  background: var(--pb-button);
+  color: var(--pb-icon);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-button) 78%, black),
+    0 calc(var(--pb-s) * 1.5px) 0
+      color-mix(in srgb, var(--pb-button) 70%, black);
+}
+
+.pb-root[data-style="hardware"] .pb-badge-remove:hover {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+}
+
+.pb-root[data-style="hardware"] .pb-done {
+  border: 0;
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-mascot-bg) 75%, black),
+    0 calc(var(--pb-s) * 2px) 0
+      color-mix(in srgb, var(--pb-mascot-bg) 65%, black),
+    0 calc(var(--pb-s) * 3px) calc(var(--pb-s) * 6px) rgba(60, 50, 30, 0.2);
+}
+
+.pb-root[data-style="hardware"] .pb-done:active {
+  transform: translateY(calc(var(--pb-s) * 2px));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pb-mascot-bg) 75%, black);
+}
+
+/* Giocosa: chunky, with a thick lip; green to add and to finish. */
+.pb-root[data-style="playful"] .pb-badge {
+  border: calc(var(--pb-s) * 2px) solid
+    color-mix(in srgb, var(--pb-bar) 88%, black);
+  background: var(--pb-bar);
+  color: var(--pb-icon);
+  box-shadow: 0 calc(var(--pb-s) * 2px) 0
+    color-mix(in srgb, var(--pb-bar) 82%, black);
+}
+
+.pb-root[data-style="playful"] .pb-badge-remove:hover {
+  border-color: #ea2b2b;
+  background: #ff4b4b;
+  color: #ffffff;
+  box-shadow: 0 calc(var(--pb-s) * 2px) 0 #c92020;
+}
+
+.pb-root[data-style="playful"] .pb-badge-add,
+.pb-root[data-style="playful"] .pb-done {
+  border-color: #58a700;
+  background: #58cc02;
+  color: #ffffff;
+  box-shadow: 0 calc(var(--pb-s) * 2px) 0 #4a8f00;
+}
+
+.pb-root[data-style="playful"] .pb-done {
+  border-radius: calc(var(--pb-s) * 9px);
+  box-shadow: 0 calc(var(--pb-s) * 3px) 0 #4a8f00;
+}
+
+.pb-root[data-style="playful"] .pb-done:active {
+  transform: translateY(calc(var(--pb-s) * 3px));
+  box-shadow: 0 0 0 #4a8f00;
+}
+
+/* Keys waiting to be added look the same in every style, a dashed outline:
+   each style's own key face would hide them (white on white in Giocosa). */
+.pb-root[data-style] .pb-ghost .pb-face {
+  border: var(--pb-edge-w) dashed
+    color-mix(in oklab, var(--pb-icon) 45%, transparent);
+  background: color-mix(in oklab, var(--pb-icon) 6%, transparent);
+  box-shadow: none;
+  color: color-mix(in oklab, var(--pb-icon) 60%, transparent);
+}
+
+.pb-root[data-style] .pb-ghost:hover .pb-face {
+  background: color-mix(in oklab, var(--pb-icon) 14%, transparent);
+}
+
+/* ---------- grip: a small tab on top of the pill, for dragging ---------- */
+
+/* ---------- grip: the bar's right end is its handle ----------
+   A piece of the bar itself, after the arrow that hides it: the same
+   material a shade lighter (darker on light bars), parted by a hairline,
+   with three grooves, like the grip of a tool. It reaches the pill's
+   rounded end, so it follows its shape in every style. Under the pointer it
+   lights up a little more, the hover bubble says what it does and Rust
+   shows the hand. */
+
+/* The pill's own corner, where it isn't a full capsule. */
+
+/* ---------- notepad key: the one key with its name on it ---------- */
+
+.pb-notetab {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  align-self: center;
+  max-width: calc(var(--pb-s) * 120px);
+  height: var(--pb-btn);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pb-icon);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  transition:
+    max-width 260ms ease,
+    margin 260ms ease,
+    opacity 160ms ease;
+}
+
+.pb-notetab-face {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pb-s) * 5px);
+  height: 100%;
+  padding: 0 calc(var(--pb-s) * 12px) 0 calc(var(--pb-s) * 9px);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 calc(var(--pb-s) * 1.5px)
+    color-mix(in srgb, var(--pb-icon) 32%, transparent);
+  font-size: calc(var(--pb-s) * 12.5px);
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 160ms var(--pb-spring),
+    box-shadow 120ms ease;
+}
+
+.pb-notetab .pb-icon {
+  width: calc(var(--pb-s) * 17px);
+  height: calc(var(--pb-s) * 17px);
+}
+
+.pb-notetab:hover .pb-notetab-face {
+  background: color-mix(in srgb, var(--pb-icon) 10%, transparent);
+}
+
+/* Pressed: it's pushed down, never washed out. */
+.pb-notetab:active .pb-notetab-face {
+  transform: scale(0.9) translateY(calc(var(--pb-s) * 1px));
+  background: color-mix(in srgb, var(--pb-icon) 18%, transparent);
+  transition:
+    transform 70ms ease-out,
+    background 70ms ease-out;
+}
+
+/* Open: it takes the mic's colors, like a note mode that's on. */
+.pb-root[data-notepad="true"] .pb-notetab-face {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow: none;
+}
+
+/* It sits in the keys row, so the mini bar eats it with the others; while
+   the keys are being arranged it steps out of the way. */
+.pb-root[data-editing="true"] .pb-notetab {
+  display: none;
+}
+
+.pb-root[data-collapsed="true"] .pb-notetab {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- moving the bar from its free background ----------
+   The pointer on the bar but not on a key: the bar's edge lights up and the
+   hand shows (Bar.tsx, markBackground). */
+.pb-pill {
+  outline: calc(var(--pb-s) * 1.5px) solid transparent;
+  outline-offset: calc(var(--pb-s) * 2px);
+}
+
+.pb-root[data-bg-hover] .pb-pill {
+  cursor: grab;
+  outline-color: color-mix(in srgb, var(--pb-icon) 38%, transparent);
+}
+
+.pb-root[data-bg-hover] .pb-pill:active {
+  cursor: grabbing;
+}
+
+/* Vetro: the mic's ink (#232323 on light glass), the one solid thing on
+   the glass with the mic. */
+.pb-root[data-style="glass"] .pb-notetab-face {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow: 0 calc(var(--pb-s) * 1px) calc(var(--pb-s) * 3px)
+    rgba(0, 0, 0, 0.18);
+}
+
+.pb-root[data-style="glass"] .pb-notetab:hover .pb-notetab-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 88%, var(--pb-bar));
+}
+
+.pb-root[data-style="glass"] .pb-notetab:active .pb-notetab-face {
+  background: color-mix(in srgb, var(--pb-mascot-bg) 80%, var(--pb-bar));
+}
+
+/* Hardware: a physical key like the others. */
+.pb-root[data-style="hardware"] .pb-notetab-face {
+  border-radius: calc(var(--pb-s) * 8px);
+  background: var(--pb-button);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-button) 74%, black),
+    0 calc(var(--pb-s) * 2px) 0 color-mix(in srgb, var(--pb-button) 70%, black),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.pb-root[data-style="hardware"] .pb-notetab:active .pb-notetab-face {
+  transform: translateY(calc(var(--pb-s) * 2px));
+  background: var(--pb-button);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--pb-button) 74%, black),
+    inset 0 1px 3px rgba(60, 50, 30, 0.18);
+}
+
+/* Giocosa and Cartoon 3D: a thick key with a lip that sinks when pressed. */
+.pb-root[data-style="playful"] .pb-notetab-face,
+.pb-root[data-style="cartoon"] .pb-notetab-face {
+  border-radius: calc(var(--pb-s) * 12px);
+  background: #ff9600;
+  color: #ffffff;
+  box-shadow: 0 calc(var(--pb-s) * 3px) 0 #c87500;
+}
+
+.pb-root[data-style="cartoon"] .pb-notetab-face {
+  background: linear-gradient(180deg, #34363d, #26282e);
+  color: var(--pb-icon);
+  box-shadow:
+    0 calc(var(--pb-s) * 4px) 0 #08080a,
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.pb-root[data-style="playful"] .pb-notetab:active .pb-notetab-face,
+.pb-root[data-style="cartoon"] .pb-notetab:active .pb-notetab-face {
+  transform: translateY(calc(var(--pb-s) * 3px));
+  box-shadow: 0 0 0 transparent;
+}
+
+.pb-root[data-style="playful"][data-notepad="true"] .pb-notetab-face,
+.pb-root[data-style="cartoon"][data-notepad="true"] .pb-notetab-face {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+  box-shadow: 0 calc(var(--pb-s) * 3px) 0 var(--pb-mascot-edge);
+}
+
+/* ---------- hide button ---------- */
+
+.pb-divider {
+  display: none;
+}
+
+.pb-chevron {
+  width: calc(var(--pb-s) * 10px);
+  height: calc(var(--pb-s) * 16px);
+}
+
+/* ---------- tab (collapsed) ---------- */
+
+/* Collapsed, the window is just this strip at the screen edge. The tab is
+   pinned to the screen edge inside it and sticks out a little under the
+   pointer, with no animation; the empty rest lets clicks through (Rust only
+   takes clicks on the tab itself). */
+.pb-tabstrip {
+  position: fixed;
+  left: 0;
+  top: calc(var(--pb-m-top) + var(--pb-pill-h) / 2 - var(--pb-tab-h) / 2);
+  display: flex;
+  justify-content: flex-end;
+  width: var(--pb-tab-strip);
+  height: var(--pb-tab-h);
+  pointer-events: none;
+}
+
+.pb-root[data-side="left"] .pb-tabstrip {
+  left: auto;
+  right: 0;
+  justify-content: flex-start;
+}
+
+.pb-tab {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--pb-tab-w);
+  height: 100%;
+  padding: 0 0 0 calc(var(--pb-s) * 2px);
+  border: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--pb-mat);
+  box-shadow:
+    var(--pb-mat-ring),
+    -2px 3px 10px rgba(0, 0, 0, 0.22);
+  color: var(--pb-icon);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 120ms ease;
+}
+
+/* The grip, the arrow and the red dot sit on top of each other; one shows. */
+.pb-tab > * {
+  grid-area: 1 / 1;
+  transition: opacity 120ms ease;
+}
+
+.pb-root[data-side="left"] .pb-tab {
+  padding: 0 calc(var(--pb-s) * 2px) 0 0;
+  border-radius: 0 999px 999px 0;
+  box-shadow:
+    var(--pb-mat-ring),
+    2px 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.pb-root[data-collapsed="true"] .pb-tab {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pb-tab-grip {
+  display: grid;
+  gap: calc(var(--pb-s) * 3px);
+}
+
+.pb-tab-grip i {
+  width: calc(var(--pb-s) * 3px);
+  height: calc(var(--pb-s) * 3px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.pb-tab .pb-chevron,
+.pb-tab-rec {
+  opacity: 0;
+}
+
+/* Under the pointer: the tab sticks out a little and shows the arrow. */
+.pb-root[data-near="true"] .pb-tab {
+  width: var(--pb-tab-w-near);
+}
+
+.pb-root[data-near="true"] .pb-tab-grip,
+.pb-root[data-phase="recording"] .pb-tab-grip,
+.pb-root[data-call-rec="true"] .pb-tab-grip {
+  opacity: 0;
+}
+
+.pb-root[data-near="true"] .pb-tab .pb-chevron {
+  opacity: 1;
+}
+
+/* Recording with the bar away (a dictation, or a call: the bar often
+   steps aside for it): a red dot that pulses. */
+.pb-tab-rec {
+  width: calc(var(--pb-s) * 9px);
+  height: calc(var(--pb-s) * 9px);
+  border-radius: 50%;
+  background: #ff3b30;
+}
+
+.pb-root[data-phase="recording"]:not([data-near="true"]) .pb-tab-rec,
+.pb-root[data-call-rec="true"]:not([data-near="true"]) .pb-tab-rec {
+  opacity: 1;
+  animation: pb-rec-dot 1.1s ease-out infinite;
+}
+
+@keyframes pb-rec-dot {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 calc(var(--pb-s) * 8px) rgba(255, 59, 48, 0);
+  }
+}
+
+/* ---------- Liquid Glass (macOS 26+) ----------
+   AppKit draws real glass behind the pill (it bends and magnifies what is
+   underneath); the webview only draws the buttons, solid on top of it. */
+
+.pb-root[data-glass="true"] .pb-pill {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: var(--pb-ring);
+}
+
+.pb-root[data-glass="true"] .pb-pill::before {
+  display: none;
+}
+
+/* ---------- Adaptive flavor ----------
+   A double outline, one dark and one light line, stands out on any
+   background; the outer one is the opposite of the bar's own tone. */
+
+.pb-root[data-adaptive="true"][data-tone="dark"] {
+  --pb-ring:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 0 calc(1px + var(--pb-s) * 1.5px) rgba(255, 255, 255, 0.7),
+    0 calc(var(--pb-s) * 6px) calc(var(--pb-s) * 16px) rgba(0, 0, 0, 0.4);
+}
+
+.pb-root[data-adaptive="true"][data-tone="light"] {
+  --pb-ring:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 0 calc(1px + var(--pb-s) * 1.5px) rgba(0, 0, 0, 0.55),
+    0 calc(var(--pb-s) * 6px) calc(var(--pb-s) * 16px) rgba(0, 0, 0, 0.5);
+}
+
+/* Without native glass the CSS pill's white glare would wash out a dark
+   adaptive bar. */
+.pb-root[data-adaptive="true"][data-tone="dark"] .pb-pill {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-bar) 82%, white) 0%,
+    var(--pb-bar) 55%
+  );
+  border-color: transparent;
+}
+
+.pb-root[data-adaptive="true"][data-tone="dark"] .pb-pill::before {
+  opacity: 0.18;
+}
+
+.pb-root[data-glass="true"][data-adaptive="true"] .pb-pill {
+  background: transparent;
+}
+
+/* ---------- hover bubble ----------
+   One line above the bar: what the button under the pointer does, how to
+   use it, and its shortcut. */
+
+/* Made of the bar's own material (each style's --pb-mat-*), with the
+   icons' color for the text: a black bubble on Isola, frosted on Vetro,
+   ivory on Hardware... It sits above the grip. */
+/* The mini bar is too narrow for most bubbles: its window keeps this much
+   room on the right. It changes only together with the mini bar, while the
+   window holds its left edge, so nothing on screen moves. */
+.pb-root[data-mini="true"] {
+  --pb-tip-room: calc(var(--pb-s) * 160px);
+}
+
+.pb-tip {
+  position: absolute;
+  /* Bar.tsx slides it to stay inside the window. */
+  left: 0;
+  bottom: calc(100% + var(--pb-tip-gap));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% + var(--pb-m-x) * 2 + var(--pb-tip-room, 0px) - 8px);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--pb-mat);
+  color: var(--pb-icon);
+  font-size: calc(var(--pb-s) * 12px);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow:
+    var(--pb-mat-ring),
+    0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease,
+    bottom 160ms var(--pb-spring);
+}
+
+/* Pulisci's tone bubble takes the bubble's place: this one goes on top. */
+
+.pb-tip[data-show="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Live text from a streaming model: the words still settling are lighter. */
+.pb-tip[data-live="true"] {
+  font-weight: 500;
+}
+
+.pb-live-tentative {
+  opacity: 0.55;
+}
+
+/* The no-field notice stays until its × (or the next dictation). */
+
+.pb-tip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keys inside a bubble (a call: yes, always, no, stop). */
+.pb-tip-btn {
+  flex: none;
+  padding: 2px calc(var(--pb-s) * 9px);
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pb-tip-btn:hover {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.pb-tip-btn[data-primary="true"] {
+  background: var(--pb-mascot-bg);
+  color: var(--pb-mascot);
+}
+
+/* Recording a call: a red dot that breathes, and the clock. */
+.pb-rec-dot {
+  flex: none;
+  width: calc(var(--pb-s) * 8px);
+  height: calc(var(--pb-s) * 8px);
+  border-radius: 50%;
+  background: #ef3e3e;
+  box-shadow: 0 0 0 0 rgba(239, 62, 62, 0.6);
+  animation: pb-rec-breathe 1.6s ease-in-out infinite;
+}
+
+.pb-call-clock {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+@keyframes pb-rec-breathe {
+  50% {
+    box-shadow: 0 0 0 calc(var(--pb-s) * 4px) rgba(239, 62, 62, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-cape {
+    animation: none !important;
+  }
+  .pb-rec-dot {
+    animation: none;
+  }
+}

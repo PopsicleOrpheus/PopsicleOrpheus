@@ -1,0 +1,196 @@
+/* The bar in onboarding's demo laptop, in the Isola style. */
+.db {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  background: #0f1013;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 20px -8px rgba(0, 0, 0, 0.55);
+  color: #eceef2;
+}
+.db-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #2f7bff;
+  color: #fff;
+  transition: background-color 220ms ease;
+}
+.db-mic svg {
+  width: 18px;
+  height: 18px;
+}
+.db[data-state="rec"] .db-mic {
+  background: #ff3b4f;
+}
+.db-mic {
+  overflow: visible;
+}
+/* Speaking: a soft ring breathes around the red mic. */
+.db[data-state="rec"] .db-mic::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 59, 79, 0.55);
+  animation: db-ring 1.2s ease-out infinite;
+}
+/* Writing: a ring spins around the mic. */
+.db[data-state="work"] .db-mic::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  border-top-color: #8fb6ff;
+  border-right-color: #8fb6ff;
+  animation: db-spin 0.8s linear infinite;
+}
+.db-stage {
+  position: relative;
+  display: grid;
+  width: 78px;
+  height: 22px;
+}
+.db-layer {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.db-key {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  transition:
+    background-color 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.db-key svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.85;
+}
+/* The key picked for this take: in the mic's color, popped up. */
+.db-key[data-lit] {
+  background: #2f7bff;
+  color: #fff;
+  transform: scale(1.12);
+}
+.db-key[data-lit] svg {
+  opacity: 1;
+}
+/* While you speak, what you say floats above the bar. */
+.db-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.db-said {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  max-width: 300px;
+  width: max-content;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d2740;
+  font-size: 11px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.db-said[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.db-said::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: #fff;
+}
+.db[data-state="hidden"] .db-keys,
+.db[data-state="rec"] .db-level,
+.db[data-state="work"] .db-dots {
+  opacity: 1;
+  transform: none;
+}
+.db-level i {
+  width: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff;
+  transition: height 80ms linear;
+}
+.db-dots {
+  justify-content: center;
+  gap: 6px;
+}
+.db-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #8fb6ff;
+  animation: db-dot 0.9s ease-in-out infinite;
+}
+.db-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.db-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes db-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes db-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes db-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-mic::after,
+  .db-dots i {
+    animation: none !important;
+  }
+}

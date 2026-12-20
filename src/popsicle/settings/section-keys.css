@@ -1,0 +1,520 @@
+/*
+ * Settings' sections as keys of the bar (SectionKeys.tsx): a row in the
+ * frame's top edge, or a band along the window's top without a frame. The
+ * keys are the bar's own (bar.css: .pb-btn, .pb-face, data-on, data-hover),
+ * so each style brings its shapes and colors; this file only lays them out
+ * and adds what the bar doesn't have (names under the keys, the search
+ * field, the mascot's dot and wiggle).
+ */
+
+.pb-root.ps-keys {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  flex: none;
+  height: 58px;
+  padding: 0 4px 2px;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --pb-s: 0.94;
+}
+
+/* No frame: a band of the bar's material over the page. */
+.pb-root.ps-keys[data-framed="false"] {
+  height: 62px;
+  padding: 0 12px 2px;
+  background: var(--pb-mat);
+  box-shadow: var(--pb-mat-ring);
+}
+
+.ps-keys-row,
+.ps-keys-start,
+.ps-keys-end {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pb-s) * 6px);
+  min-width: 0;
+}
+
+.ps-keys-row {
+  gap: calc(var(--pb-s) * 7px);
+}
+
+.ps-keys-end {
+  justify-content: flex-end;
+}
+
+/* Searching: the field needs the room; the keys move over to make it. */
+.pb-root.ps-keys[data-searching="true"] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.pb-root.ps-keys[data-searching="true"] .ps-keys-row {
+  justify-content: center;
+}
+
+.ps-keys .pb-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* The mic's room on the bar isn't needed here. */
+.ps-keys .pb-mic {
+  margin-right: 0;
+}
+
+.ps-keys .pb-btn {
+  cursor: pointer;
+}
+
+/* ---------- each section's color in Giocosa ---------- */
+
+.ps-keys[data-style="playful"] [data-section="dictate"] .pb-btn {
+  --key: #14a660;
+  --key-lip: #0c7a46;
+}
+.ps-keys[data-style="playful"] [data-section="look"] .pb-btn {
+  --key: #1f7ae0;
+  --key-lip: #155aa8;
+}
+.ps-keys[data-style="playful"] [data-section="text"] .pb-btn {
+  --key: #e86f00;
+  --key-lip: #b35500;
+}
+.ps-keys[data-style="playful"] [data-section="archive"] .pb-btn {
+  --key: #0e9399;
+  --key-lip: #096c70;
+}
+.ps-keys[data-style="playful"] [data-section="models"] .pb-btn {
+  --key: #8346f0;
+  --key-lip: #6131bd;
+}
+
+/* ---------- names under the keys ---------- */
+
+.ps-key-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 8;
+  width: max-content;
+  max-width: 220px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pb-mat);
+  color: var(--pb-icon);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow:
+    var(--pb-mat-ring),
+    0 4px 14px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  translate: -50% -3px;
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    translate 140ms ease;
+}
+
+.ps-key-tip-end {
+  left: auto;
+  right: 0;
+  translate: 0 -3px;
+}
+
+.pb-slot:has(> .pb-btn[data-hover="true"]) > .ps-key-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.pb-slot:has(> .pb-btn[data-hover="true"]) > .ps-key-tip-end {
+  translate: 0 0;
+}
+
+/* The mascot's bubble, when something isn't ready: what, in its words. */
+.ps-key-say {
+  left: -6px;
+  width: 250px;
+  max-width: none;
+  padding: 8px 12px;
+  border-radius: 14px;
+  white-space: normal;
+  font-weight: 500;
+  font-size: 12px;
+  translate: 0 -3px;
+}
+
+.ps-key-say::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 20px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.pb-slot:has(> .pb-btn[data-hover="true"]) > .ps-key-say,
+.pb-slot[data-telling] > .ps-key-say {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- the mascot ---------- */
+
+.ps-key-hop {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  animation: ps-key-hop 420ms var(--pb-spring);
+}
+
+.ps-key-hop > svg {
+  width: 62%;
+  height: 62%;
+}
+
+@keyframes ps-key-hop {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -4px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* Something isn't ready: a dot, and now and then it shakes its head. */
+.ps-key-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  z-index: 4;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff9f0a;
+  box-shadow: 0 0 0 2px var(--pb-bar);
+  pointer-events: none;
+}
+
+.pb-slot[data-trouble] > .pb-btn {
+  transform-origin: 50% 100%;
+  animation: ps-key-worry 2.4s ease-in-out infinite;
+}
+
+@keyframes ps-key-worry {
+  0%,
+  72%,
+  100% {
+    rotate: 0deg;
+  }
+  78% {
+    rotate: -9deg;
+  }
+  86% {
+    rotate: 9deg;
+  }
+  93% {
+    rotate: -4deg;
+  }
+}
+
+/* ---------- search ---------- */
+
+.ps-keys-field {
+  width: 0;
+  min-width: 0;
+  height: calc(var(--pb-btn) - 4px);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  background: color-mix(in srgb, var(--pb-icon) 12%, transparent);
+  color: var(--pb-icon);
+  font: inherit;
+  font-size: 12.5px;
+  opacity: 0;
+  transition:
+    width 220ms var(--pb-spring),
+    opacity 140ms ease,
+    padding 220ms ease;
+}
+
+.ps-keys-field[data-open="true"] {
+  /* Narrower with Settings made small, so the keys still fit. */
+  width: min(190px, max(96px, calc(100vw - 560px)));
+  padding: 0 12px;
+  opacity: 1;
+}
+
+.ps-keys-field:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pb-icon) 45%, transparent);
+}
+
+.ps-keys-field::placeholder {
+  color: color-mix(in srgb, var(--pb-icon) 55%, transparent);
+}
+
+.ps-keys-field::-webkit-search-cancel-button {
+  display: none;
+}
+
+.ps-keys .pb-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pb-icon) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-key-hop,
+  .pb-slot[data-trouble] > .pb-btn {
+    animation: none;
+  }
+  .ps-keys-field {
+    transition: none;
+  }
+}
+
+/* ---------- on paper (the slab over the bar, frame.tsx) ----------
+   docs/mockups/impostazioni-carta.html: quiet line icons, the open section
+   a white capsule that says its name. */
+
+.ps-paper-keys {
+  flex: none;
+  height: 62px;
+  padding: 0 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-family:
+    ui-rounded,
+    "SF Pro Rounded",
+    -apple-system,
+    sans-serif;
+  color: #8d867c;
+}
+
+.ps-paper-keys[data-searching="true"] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.ps-paper-start,
+.ps-paper-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ps-paper-end {
+  justify-content: flex-end;
+}
+
+.ps-paper-row {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ps-paper-slot {
+  position: relative;
+  display: flex;
+}
+
+.ps-paper-btn,
+.ps-paper-key {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ps-paper-btn {
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.ps-paper-btn:hover,
+.ps-paper-btn[data-on="true"] {
+  background: rgba(60, 45, 20, 0.06);
+  color: #23211d;
+}
+
+.ps-paper-key {
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    color 200ms ease,
+    background 250ms ease,
+    box-shadow 250ms ease,
+    padding 300ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.ps-paper-key:hover {
+  color: #3b3833;
+  background: rgba(60, 45, 20, 0.05);
+}
+
+.ps-paper-key[data-on="true"] {
+  padding: 0 13px 0 11px;
+  color: #23211d;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.12),
+    0 2px 6px -1px rgba(60, 45, 20, 0.14);
+}
+
+.ps-paper-keys svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.ps-paper-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ps-paper-keys .pb-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ps-paper-keys .ps-key-hop {
+  width: 18px;
+  height: 18px;
+}
+
+.ps-paper-keys .ps-key-hop > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ps-paper-name {
+  overflow: hidden;
+  max-width: 0;
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    max-width 320ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 200ms ease,
+    margin 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.ps-paper-key[data-on="true"] .ps-paper-name {
+  max-width: 150px;
+  margin-left: 7px;
+  opacity: 1;
+}
+
+.ps-paper-keys .ps-keys-field {
+  height: 30px;
+  background: rgba(60, 45, 20, 0.06);
+  color: #23211d;
+}
+
+.ps-paper-keys .ps-keys-field::placeholder {
+  color: #a0988c;
+}
+
+.ps-paper-keys .ps-keys-field:focus-visible {
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--ps-ink, #1e1e1e) 35%, transparent);
+}
+
+.ps-paper-keys .ps-key-dot {
+  top: 3px;
+  right: 3px;
+  box-shadow: 0 0 0 2px var(--ps-paper, #f8f6f2);
+}
+
+.ps-paper-slot[data-trouble] > .ps-paper-key {
+  animation: ps-key-worry 2.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+/* The mascot's word on what isn't ready, under it. */
+.ps-paper-say {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -6px;
+  z-index: 8;
+  width: 250px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: #23211d;
+  font:
+    500 12px/1.35 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.12),
+    0 8px 22px -8px rgba(60, 45, 20, 0.3);
+  opacity: 0;
+  translate: 0 -3px;
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    translate 140ms ease;
+}
+
+.ps-paper-slot:hover > .ps-paper-say,
+.ps-paper-slot[data-telling] > .ps-paper-say {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.ps-paper-keys :focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ps-ink, #1e1e1e) 45%, transparent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-paper-slot[data-trouble] > .ps-paper-key {
+    animation: none;
+  }
+}
+
+/* Its free space carries Settings and the bar (SectionKeys.tsx). */
+.ps-paper-keys {
+  cursor: grab;
+}
+
+.ps-paper-keys:active {
+  cursor: grabbing;
+}
+
+.ps-paper-keys :is(button, input) {
+  cursor: pointer;
+}
+
+.ps-paper-keys input {
+  cursor: text;
+}

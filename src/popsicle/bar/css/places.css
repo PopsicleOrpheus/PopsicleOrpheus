@@ -1,0 +1,247 @@
+/* ---------- the Freezer (popsicle/freezer.rs) ---------- */
+
+/* The mic's mascot (or icon) jumps off into the Freezer, which opens just
+   above the bar; the key stays, empty, and still records. */
+.pb-root[data-freezer="away"]
+  .pb-mic
+  .pb-face
+  > :not(.pb-cancel-mark):not(.pb-clock) {
+  animation: pb-fz-away 380ms cubic-bezier(0.4, 0, 0.7, 0.4) 120ms both;
+}
+
+@keyframes pb-fz-away {
+  35% {
+    translate: 0 calc(var(--pb-s) * 6px);
+    scale: 1.08 0.9;
+  }
+  100% {
+    translate: 0 calc(var(--pb-s) * -46px);
+    scale: 0.8;
+    opacity: 0;
+  }
+}
+
+/* Closed again: it drops back on, with a bounce. */
+.pb-root[data-freezer="back"]
+  .pb-mic
+  .pb-face
+  > :not(.pb-cancel-mark):not(.pb-clock) {
+  animation: pb-fz-back 520ms cubic-bezier(0.3, 0.6, 0.4, 1) 280ms both;
+}
+
+@keyframes pb-fz-back {
+  0% {
+    translate: 0 calc(var(--pb-s) * -46px);
+    scale: 0.8;
+    opacity: 0;
+  }
+  55% {
+    translate: 0 calc(var(--pb-s) * 3px);
+    scale: 1.1 0.88;
+    opacity: 1;
+  }
+  80% {
+    translate: 0 calc(var(--pb-s) * -3px);
+    scale: 0.97 1.04;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Trophies won and not looked at yet: a red dot on the Freezer's key. */
+.pb-slot[data-badge="true"]::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--pb-s) * -2px);
+  right: calc(var(--pb-s) * -2px);
+  width: calc(var(--pb-s) * 9px);
+  height: calc(var(--pb-s) * 9px);
+  border: calc(var(--pb-s) * 2px) solid var(--pb-bar);
+  border-radius: 50%;
+  background: #ff453a;
+  pointer-events: none;
+}
+
+/* The way in (Bar.tsx, fzMove; freezer/film.ts): the whole bar goes into
+   the Freezer key, and stays hidden while a little freezer born there opens
+   into the room; then it comes back out of the key. */
+.pb-root[data-fz-film="hidden"] {
+  visibility: hidden;
+}
+
+.pb-root[data-fz-film] .pb-tip {
+  opacity: 0 !important;
+}
+
+/* The Freezer icon's inside, behind its door (line-icons.tsx). */
+.pb-fz-inside {
+  fill: #d4ecff;
+  stroke: none;
+  opacity: 0;
+}
+
+/* A little puff (the sneeze, extras.tsx). */
+@keyframes pb-fz-puff {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* Settings out of the gear (Bar.tsx, toggleSettings): the gear just turns,
+   in its place, while the bar widens into Settings (or back). */
+.pb-root[data-gear-rise="true"] .pb-slot[data-id="settings"] svg {
+  animation: pb-gear-turn 520ms cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+@keyframes pb-gear-turn {
+  to {
+    rotate: 120deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-root[data-gear-rise="true"] .pb-slot[data-id="settings"] svg {
+    animation: none;
+  }
+}
+
+/* In the Freezer by way of the key: the mic stays empty, no second jump.
+   Hidden for good: the hat's and the cape's own animations end visible. */
+.pb-root[data-freezer="gone"]
+  .pb-mic
+  .pb-face
+  > :not(.pb-cancel-mark):not(.pb-clock) {
+  visibility: hidden;
+  animation: none;
+}
+
+/* ---------- in the Freezer: only the keys, made of ice ---------- */
+
+/* The bar sits in the Freezer's base (freezer.rs): its pill goes, its keys
+   stay and take the Freezer's look; they still work. */
+.pb-root.pb-root[data-in-freezer="true"] .pb-pill {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.pb-root[data-in-freezer="true"] .pb-pill::before,
+.pb-root[data-in-freezer="true"] .pb-pill::after,
+.pb-root[data-in-freezer="true"] .pb-voice-ring,
+.pb-root[data-in-freezer="true"] .pb-minibtn,
+.pb-root[data-in-freezer="true"] .pb-handle,
+.pb-root[data-in-freezer="true"] .pb-brand,
+.pb-root[data-in-freezer="true"] .pb-grille,
+.pb-root[data-in-freezer="true"] .pb-snowcap,
+.pb-root[data-in-freezer="true"] .pb-rest::before {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* The keys sit on the Freezer's dark glass strip (freezer/freezer.css,
+   .fz-base; Paolo's pick A in docs/mockups/freezer-barra.html), the same
+   in every style: light line icons on nothing, a soft light behind the one
+   under the pointer or on, the mic a light capsule (red while recording). */
+.pb-root[data-in-freezer="true"] {
+  --fzk-ink: #f2f2f5;
+}
+
+.pb-root[data-in-freezer="true"] .pb-btn {
+  --face: transparent;
+  --edge: transparent;
+  --ink: var(--fzk-ink);
+}
+
+.pb-root[data-in-freezer="true"] .pb-btn .pb-face {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  color: var(--fzk-ink) !important;
+  transition:
+    background 120ms ease,
+    transform 80ms ease;
+}
+
+.pb-root[data-in-freezer="true"] .pb-btn[data-hover="true"] .pb-face,
+.pb-root[data-in-freezer="true"] .pb-btn[data-ptr="true"] .pb-face {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.pb-root[data-in-freezer="true"] .pb-btn[data-pressed="true"] .pb-face {
+  transform: scale(0.9);
+}
+
+/* A key that's on (a mode, the Freezer's own). */
+.pb-root[data-in-freezer="true"] .pb-btn[data-on="true"] .pb-face {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.pb-root[data-in-freezer="true"] .pb-mic .pb-face {
+  background: #f2f2f5 !important;
+  color: #17181b !important;
+}
+
+.pb-root[data-in-freezer="true"] .pb-mic[data-hover="true"] .pb-face,
+.pb-root[data-in-freezer="true"] .pb-mic[data-ptr="true"] .pb-face {
+  background: #ffffff !important;
+}
+
+/* The mascot is in the room, so the mic shows a mic: a line icon, in the
+   face's color (dark on the light capsule, white on red). */
+.pb-root[data-in-freezer="true"]:is(
+    [data-freezer="away"],
+    [data-freezer="gone"]
+  )
+  .pb-mic
+  .pb-face::after {
+  content: "" !important;
+  display: block !important;
+  animation: none !important;
+  border-radius: 0 !important;
+  position: absolute !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: calc(var(--pb-s) * 18px) !important;
+  height: calc(var(--pb-s) * 18px) !important;
+  background: currentColor !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.pb-root[data-in-freezer="true"][data-phase="recording"] .pb-mic .pb-face {
+  background: #ff453a !important;
+  color: #ffffff !important;
+}
+
+/* The lines between the groups, and the time while recording. */
+.pb-root[data-in-freezer="true"] .pb-divider {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Dictating from the Freezer, the keys that can't be used (dimmed on the
+   bar) step aside: the bar gets no wider with pause, stop and cancel, so
+   the room above it doesn't widen and zoom (Paolo, 25 Nov, a screen
+   recording). The ones that are on stay. */
+.pb-root[data-in-freezer="true"][data-phase="recording"]
+  .pb-slot:not(:has(.pb-btn[data-on="true"])),
+.pb-root[data-in-freezer="true"][data-phase="recording"] .pb-divider {
+  display: none;
+}

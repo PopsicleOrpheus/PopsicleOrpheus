@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>PopsicleOrpheus hears the call app only while you record a call, and transcribes it right on this Mac.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>PopsicleOrpheus listens only while you dictate, and turns your voice into text right on this Mac.</string>
+</dict>
+</plist>

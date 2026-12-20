@@ -1,0 +1,35 @@
+/* The mascot blinks every few seconds. */
+.pm-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-blink 4.6s infinite;
+}
+@keyframes pm-blink {
+  0%,
+  91%,
+  97%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-eyes {
+    animation: none;
+  }
+}
+
+/* The logo is black: on a dark page it gets a thin light rim, like a
+   sticker, so it doesn't sink into the background. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pm-logo {
+    filter: drop-shadow(0 0 0.75px rgb(255 255 255 / 0.45))
+      drop-shadow(0 0 0.75px rgb(255 255 255 / 0.3));
+  }
+}
+:root[data-theme="dark"] .pm-logo {
+  filter: drop-shadow(0 0 0.75px rgb(255 255 255 / 0.45))
+    drop-shadow(0 0 0.75px rgb(255 255 255 / 0.3));
+}

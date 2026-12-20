@@ -1,0 +1,1376 @@
+/*
+ * A thing in the Freezer, up close (closeup.tsx): the room goes out of focus
+ * behind, in its own colors, and the thing fills it. Wood, gold, glass and
+ * cork, as in the rooms' pictures; what little is written is plain and white.
+ * Sizes are in the Freezer's own (cqw, cqh), so they follow its three sizes.
+ */
+
+.cu {
+  --cu-white: #ffffff;
+  --cu-white-2: rgba(255, 255, 255, 0.72);
+  --cu-gold: #f0c765;
+  /* The keys' dark glass (house.css). */
+  --cu-glass: rgba(18, 15, 28, 0.72);
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  color: var(--cu-white);
+  font-family:
+    Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+}
+
+/* The Freezer's ? and ✕ stay over it. */
+.fz-root[data-panel] .fz-header {
+  z-index: 9;
+}
+
+/* Up close, its own header is what you drag (closeup.tsx). */
+.fz-root[data-panel] .fz-drag {
+  display: none;
+}
+
+.cu-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 10, 18, 0.52);
+  backdrop-filter: blur(22px) saturate(1.15);
+  animation: cu-in 260ms ease both;
+}
+
+.cu-head,
+.cu-body {
+  position: relative;
+  pointer-events: none;
+}
+
+.cu-body > * {
+  pointer-events: auto;
+}
+
+.cu-head {
+  pointer-events: auto;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 50px;
+  padding: 0 60px 0 18px;
+  animation: cu-in 260ms ease 80ms both;
+}
+
+.cu-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cu-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px 14px;
+  animation: cu-near 340ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+.cu-body > * {
+  height: 100%;
+}
+
+/* It grows from where the thing is in its room. */
+.cu[data-of="wardrobe"] .cu-body {
+  transform-origin: 24% 55%;
+}
+.cu[data-of="gallery"] .cu-body {
+  transform-origin: 47% 22%;
+}
+.cu[data-of="album"] .cu-body {
+  transform-origin: 45% 40%;
+}
+.cu[data-of="cabinet"] .cu-body {
+  transform-origin: 62% 55%;
+}
+.cu[data-of="sounds"] .cu-body {
+  transform-origin: 80% 60%;
+}
+.cu[data-of="diary"] .cu-body,
+.cu[data-of="year"] .cu-body {
+  transform-origin: 43% 58%;
+}
+
+@keyframes cu-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cu-near {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+}
+
+.fz-root[data-stage="closing"] .cu {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.cu button:focus-visible {
+  outline: 2px solid var(--cu-gold);
+  outline-offset: 2px;
+}
+
+/* ---- what was touched: its name, and what it takes to win ---- */
+
+.cu-about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  min-height: 42px;
+  margin: 0;
+  text-align: center;
+}
+
+.cu-about strong {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cu-about span {
+  max-width: 30ch;
+  color: var(--cu-white-2);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* A tip: plain, on the keys' dark glass. */
+.cu-tip,
+.cu-name {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  border-radius: 9px;
+  background: var(--cu-glass);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+  color: var(--cu-white);
+  font:
+    500 12px/1.35 Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.005em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+/* The one thing to do, when there's one. */
+.cu-do {
+  position: relative;
+  flex: none;
+  padding: 7px 18px 8px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--cu-white);
+  color: #17141f;
+  font:
+    600 13px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+
+.cu-do:hover,
+.cu-do[data-ptr] {
+  background: #ece9f5;
+}
+
+.cu-do:disabled {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--cu-white-2);
+  cursor: default;
+}
+
+.cu-do:active {
+  transform: scale(0.96);
+}
+
+.cu-do[data-new="true"]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff5a4a;
+}
+
+/* ---------------- the wardrobe ---------------- */
+
+.cu-wardrobe {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 33cqw minmax(0, 1fr);
+  gap: 2cqw;
+}
+
+/* Popsicle on its rug, in a pool of light. */
+.cu-stand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+.cu-stand::before {
+  content: "";
+  position: absolute;
+  inset: -6% -4% 22%;
+  background: radial-gradient(
+    50% 52% at 50% 46%,
+    rgba(255, 196, 120, 0.34),
+    transparent
+  );
+}
+
+.cu-stand::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  bottom: 23.5%;
+  left: 50%;
+  width: 62%;
+  height: 9%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #a85a32 0 38%,
+    #c98253 39% 58%,
+    #8e4526 59% 76%,
+    #d39062 77% 93%,
+    transparent 100%
+  );
+}
+
+.cu-stand-pop {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.cu-stand .cu-about {
+  height: 17%;
+}
+
+/* The wardrobe's inside: four wooden shelves. */
+.cu-shelves {
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  padding: 8px 10px 0;
+  border: 7px solid #6d3518;
+  border-image: linear-gradient(160deg, #9a5527, #54270f 70%, #7a3f1c) 7;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.4),
+      transparent 7% 93%,
+      rgba(0, 0, 0, 0.4)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #74401f 0 58px,
+      #5f3217 58px 60px,
+      #7c4522 60px 118px,
+      #5f3217 118px 120px
+    );
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+.cu-thing {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 0;
+  padding: 6px 0 9px;
+  border: 0;
+  cursor: pointer;
+}
+
+/* A warm light under each plank, as in the rooms' cabinet. */
+.cu-thing {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 8, 2, 0.5),
+    rgba(255, 190, 105, 0.2) 16%,
+    transparent 66%
+  );
+}
+
+/* Its bit of plank. */
+.cu-thing::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 0;
+  height: 9px;
+  background: linear-gradient(180deg, #c07a43 0 22%, #8a4c23 24%, #5f2f13);
+  box-shadow: 0 6px 8px -2px rgba(0, 0, 0, 0.55);
+}
+
+.cu-thing img {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  height: 104%;
+  max-width: none;
+  min-height: 0;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5));
+  transition:
+    transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 160ms ease;
+}
+
+.cu-thing:hover img,
+.cu-thing[data-ptr] img {
+  transform: translateY(-4px) scale(1.06);
+}
+
+/* Worn: its place on the shelf is empty. */
+.cu-thing[data-on="true"] img {
+  opacity: 0.16;
+  filter: brightness(0) invert(1);
+  transform: none;
+}
+
+.cu-thing[data-on="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 12% 14% 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 203, 122, 0.4),
+    transparent
+  );
+}
+
+/* Still to win: a dark shape, and its tag on the plank. */
+.cu-thing[data-locked="true"] img {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+
+.cu-tag {
+  position: absolute;
+  z-index: 2;
+  bottom: -4px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  translate: -50% 0;
+  rotate: -2deg;
+  border-radius: 3px;
+  background: #f1ddb6;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  color: #50300f;
+  font:
+    600 10.5px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.cu-tag svg {
+  width: 11px;
+  height: 11px;
+  margin: 1px 0;
+}
+
+/* Its name over it, under the pointer. */
+.cu-name {
+  top: -6px;
+  padding: 4px 9px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.cu-thing:hover .cu-name,
+.cu-thing[data-ptr] .cu-name,
+.cu-thing:focus-visible .cu-name {
+  opacity: 1;
+}
+
+/* ---------------- the paintings ---------------- */
+
+.cu-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqh;
+}
+
+.cu-wall {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+/* The picture light over the one in the middle. */
+.cu-wall::before {
+  content: "";
+  position: absolute;
+  inset: -2% 18% -4%;
+  background: radial-gradient(
+    50% 60% at 50% 30%,
+    rgba(255, 205, 130, 0.42),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.cu-frame {
+  position: relative;
+  flex: none;
+  display: block;
+  height: 100%;
+  aspect-ratio: 0.8;
+  padding: 2.4cqh;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(
+    135deg,
+    #f3d88c,
+    #a87622 30%,
+    #e6c167 52%,
+    #8d5f16 78%,
+    #d9ad4c
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 246, 214, 0.45),
+    inset 0 0 0 1.9cqh rgba(0, 0, 0, 0.05),
+    0 16px 30px -10px rgba(0, 0, 0, 0.75);
+}
+
+.cu-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: radial-gradient(80% 70% at 50% 38%, #fbf3e0, #dfcfae);
+  box-shadow: inset 0 2px 10px rgba(70, 40, 5, 0.55);
+  overflow: hidden;
+}
+
+/* A picture of Popsicle from its waist up: on the frame's bottom. */
+.cu-frame[data-side] .cu-art {
+  place-items: end center;
+}
+
+.cu-art img {
+  width: 112%;
+  max-width: none;
+  justify-self: center;
+}
+
+.cu-frame[data-side] {
+  height: 62%;
+  opacity: 0.42;
+  cursor: pointer;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.cu-frame[data-side]:hover,
+.cu-frame[data-side][data-ptr] {
+  opacity: 0.75;
+  transform: scale(1.03);
+}
+
+.cu-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  translate: 0 -50%;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--cu-white);
+  cursor: pointer;
+}
+
+.cu-arrow[data-side="left"] {
+  left: 0;
+}
+
+.cu-arrow[data-side="right"] {
+  right: 0;
+}
+
+.cu-arrow:hover,
+.cu-arrow[data-ptr] {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.cu-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cu-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: none;
+  min-height: 34px;
+}
+
+.cu-caption strong {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.cu-caption span {
+  color: var(--cu-white-2);
+  font-size: 12.5px;
+}
+
+/* A dab of paint per look. */
+.cu-dabs {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 1cqw;
+}
+
+.cu-dab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.cu-dab:hover,
+.cu-dab[data-ptr] {
+  transform: scale(1.18);
+}
+
+.cu-dab[aria-pressed="true"] {
+  outline: 2px solid var(--cu-white);
+  outline-offset: 2px;
+}
+
+.cu-dab[data-hung="true"]::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 5px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cu-gold);
+}
+
+.cu-dab svg {
+  width: 46%;
+  height: 46%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7));
+}
+
+/* ---------------- the trophy cabinet ---------------- */
+
+/* The kinds, on top: plain words, the one open lit. */
+.cu-kinds {
+  display: flex;
+  gap: 2px;
+}
+
+.cu-kinds button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--cu-white-2);
+  font:
+    600 13px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.cu-kinds button:hover,
+.cu-kinds button[data-ptr] {
+  color: var(--cu-white);
+}
+
+.cu-kinds button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--cu-white);
+}
+
+.cu-cabinet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 7px solid #6d3518;
+  border-image: linear-gradient(160deg, #9a5527, #54270f 70%, #7a3f1c) 7;
+  background: linear-gradient(180deg, #33190c, #1d0e08);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* The first times still to try, on a sheet in the cabinet (firsts.tsx). */
+.cu-todo {
+  padding: 14px;
+  min-height: 0;
+  max-height: 100%;
+}
+
+/* A shelf, lit from its top. */
+.cu-shelf {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  padding: 2.2cqh 16px 7px;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgba(255, 190, 105, 0.4),
+    transparent
+  );
+  border-bottom: 1px solid rgba(190, 225, 255, 0.45);
+  box-shadow: inset 0 -7px 0 rgba(190, 225, 255, 0.1);
+}
+
+.cu-shelf:last-child {
+  border-bottom: 0;
+}
+
+.cu-cup {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  /* As many to a shelf as its kind has (trophyCase.tsx). */
+  flex: 0 0 calc(100% / var(--cu-n));
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cu-cup > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: calc(62cqh / var(--cu-rows));
+  min-height: 0;
+  overflow: visible;
+  transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.cu-cup[data-won="true"] > svg {
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+}
+
+.cu-cup:hover > svg,
+.cu-cup[data-ptr] > svg {
+  transform: translateY(-3px);
+}
+
+/* What it is: over it, under it on the top shelf, inside at the sides. */
+.cu-tip {
+  bottom: calc(100% - 8px);
+  max-width: 210px;
+  padding: 7px 11px 8px;
+  text-align: start;
+}
+
+.cu-tip strong {
+  display: block;
+  font-weight: 650;
+}
+
+.cu-tip[data-down="true"] {
+  top: calc(100% + 2px);
+  bottom: auto;
+}
+
+.cu-tip[data-side="left"] {
+  left: 0;
+  translate: 0 0;
+}
+
+.cu-tip[data-side="right"] {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+
+.cu-cup:hover .cu-tip,
+.cu-cup[data-ptr] .cu-tip,
+.cu-cup:focus-visible .cu-tip,
+.cu-cup[aria-pressed="true"] .cu-tip {
+  opacity: 1;
+}
+
+.cu-cup:is(:hover, [data-ptr], [aria-pressed="true"]) {
+  z-index: 3;
+}
+
+.cu-shelf:has(.cu-cup:is(:hover, [data-ptr], [aria-pressed="true"])) {
+  z-index: 3;
+}
+
+/* New: it twinkles. */
+.cu-cup[data-new="true"]::after {
+  content: "✦";
+  position: absolute;
+  top: 0;
+  right: 22%;
+  color: #fff6cf;
+  font-size: 15px;
+  animation: cu-twinkle 1.4s ease-in-out infinite;
+}
+
+@keyframes cu-twinkle {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(40deg);
+  }
+}
+
+/* Still to win: only its glass. */
+.cu-cup-empty {
+  fill: rgba(200, 225, 255, 0.07);
+  stroke: rgba(215, 232, 255, 0.28);
+  stroke-width: 0.8;
+}
+
+.cu-cup-empty text {
+  fill: rgba(230, 240, 255, 0.6);
+  stroke: none;
+  font:
+    600 11px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+}
+
+/* ---------------- the turntable and its records ---------------- */
+
+.cu-records {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 37cqw minmax(0, 1fr);
+  gap: 4cqw;
+  align-items: center;
+}
+
+.cu-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqh;
+  height: 100%;
+  min-height: 0;
+}
+
+.cu-deck {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.1;
+  padding-right: 9%;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 220, 170, 0.05) 0 3px,
+      rgba(40, 14, 0, 0.07) 3px 9px
+    ),
+    linear-gradient(150deg, #b06a36, #7a3f1c 60%, #5d2d12);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.35),
+    0 20px 36px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* The platter. */
+.cu-deck::before {
+  content: "";
+  position: absolute;
+  left: 4.5%;
+  top: 50%;
+  width: 80%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #3a3a40 60%,
+    #8f8f98 61% 64%,
+    #2b2b30 65%
+  );
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.cu-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    conic-gradient(
+      from 20deg,
+      transparent 0 12%,
+      rgba(255, 255, 255, 0.16) 18%,
+      transparent 24% 62%,
+      rgba(255, 255, 255, 0.11) 68%,
+      transparent 74%
+    ),
+    repeating-radial-gradient(circle, #17161a 0 1.5px, #232128 1.5px 3px);
+}
+
+.cu-disc i {
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #17161a 0 8%,
+    var(--cu-label) 9% 70%,
+    color-mix(in srgb, var(--cu-label) 70%, black) 72%
+  );
+}
+
+.cu-deck > .cu-disc {
+  position: absolute;
+  left: 7.5%;
+  top: 50%;
+  width: 74%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  animation: cu-drop 320ms cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+
+/* The label turns with it: a mark shows it. */
+.cu-deck > .cu-disc i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 3px;
+  height: 8%;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.cu-deck[data-playing="true"] > .cu-disc {
+  animation:
+    cu-drop 320ms cubic-bezier(0.3, 1.2, 0.5, 1) both,
+    cu-turn 1.8s linear 320ms infinite;
+}
+
+@keyframes cu-drop {
+  from {
+    opacity: 0;
+    transform: translate(40%, -30%) scale(1.12);
+  }
+}
+
+@keyframes cu-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cu-arm {
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  width: 3.2%;
+  height: 62%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #f4f1ec, #a9a49c);
+  box-shadow: 3px 4px 5px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 5%;
+  rotate: 4deg;
+  transition: rotate 420ms cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+.cu-arm::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4%;
+  width: 360%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #9c968d);
+}
+
+.cu-arm::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5%;
+  width: 230%;
+  height: 12%;
+  translate: -50% 0;
+  border-radius: 3px;
+  background: #2b2622;
+}
+
+.cu-deck[data-playing="true"] .cu-arm {
+  rotate: 24deg;
+}
+
+.cu-knob {
+  position: absolute;
+  right: 5.5%;
+  bottom: 7%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dd9c, #8a5f17);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.cu-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2cqh 3.4cqw;
+  align-content: center;
+  height: 100%;
+  padding-right: 4cqw;
+}
+
+.cu-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cu-white);
+  font:
+    550 12px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.005em;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cu-cover:last-child {
+  grid-column: 1;
+}
+
+.cu-sleeve {
+  position: relative;
+  width: 100%;
+  max-width: 20cqh;
+  aspect-ratio: 1;
+}
+
+.cu-sleeve > svg:first-of-type {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 6px 12px -3px rgba(0, 0, 0, 0.65);
+}
+
+/* The record, half out of its cover. */
+.cu-sleeve .cu-disc {
+  position: absolute;
+  inset: 4%;
+  transition: transform 260ms cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+
+.cu-cover:hover .cu-disc,
+.cu-cover[data-ptr] .cu-disc {
+  transform: translateX(26%);
+}
+
+/* On the platter: the cover is empty. */
+.cu-cover[data-out="true"] .cu-disc {
+  opacity: 0;
+}
+
+.cu-cover[aria-pressed="true"] .cu-sleeve > svg:first-of-type {
+  outline: 2px solid var(--cu-gold);
+  outline-offset: 3px;
+}
+
+.cu-cover[data-locked="true"] .cu-sleeve > svg:first-of-type {
+  filter: saturate(0.25) brightness(0.5);
+}
+
+.cu-sleeve > svg:nth-of-type(2) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  translate: -50% -50%;
+  color: var(--cu-white);
+}
+
+.cu-cover[data-locked="true"] .cu-cover-name {
+  color: var(--cu-white-2);
+}
+
+/* ---------------- the cork board ---------------- */
+
+.cu-cork {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 4cqh 1.2cqw;
+  padding: 8px 4px;
+  border: 8px solid #7a4320;
+  border-image: linear-gradient(160deg, #a9632f, #5d2d12 70%, #8a4c23) 8;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .15 0 0 0 0 .04 0 0 0 2.6 -1.25'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #c08a55;
+  box-shadow:
+    inset 0 4px 14px rgba(50, 22, 0, 0.6),
+    0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+.cu-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* As big as how few there are allows (album.tsx). */
+  width: calc((100% - 6cqw - 4px) / var(--cu-n));
+  padding: 1cqw 1cqw 0;
+  border: 0;
+  border-radius: 2px;
+  background: #fffdf6;
+  box-shadow: 0 5px 10px -2px rgba(40, 16, 0, 0.6);
+  color: #3a2415;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.cu-photo:nth-child(3n) {
+  rotate: 2.4deg;
+}
+.cu-photo:nth-child(3n + 1) {
+  rotate: -2deg;
+}
+.cu-photo:nth-child(4n) {
+  rotate: 1deg;
+}
+
+/* Its pin. */
+.cu-photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9c8e, #c8281c 60%);
+  box-shadow: 1px 3px 3px rgba(40, 16, 0, 0.55);
+}
+
+.cu-photo:hover,
+.cu-photo[data-ptr] {
+  transform: scale(1.07);
+  z-index: 2;
+}
+
+.cu-print {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    75% 75% at 50% 35%,
+    color-mix(in srgb, var(--cu-photo) 30%, white),
+    var(--cu-photo)
+  );
+  overflow: hidden;
+}
+
+.cu-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cu-print svg {
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  width: 34%;
+  height: 34%;
+  padding: 5%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: color-mix(in srgb, var(--cu-photo) 72%, black);
+}
+
+.cu-written {
+  overflow: hidden;
+  padding: 4px 0 6px;
+  font:
+    600 10.5px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cu-cork p {
+  margin: 0;
+  color: #4a2c10;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+/* ---------------- the diary: an open book ---------------- */
+
+.cu-book {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 1fr 1fr;
+  border-radius: 8px;
+  background: #4d2410;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.85);
+  padding: 7px 9px;
+}
+
+.cu-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(270deg, rgba(90, 50, 10, 0.3), transparent 7%), #fbf2df;
+  color: #3c2a1a;
+  overflow-y: auto;
+}
+
+.cu-page + .cu-page {
+  border-radius: 0 4px 4px 0;
+  background:
+    linear-gradient(90deg, rgba(90, 50, 10, 0.3), transparent 7%), #fbf2df;
+}
+
+.cu-range {
+  font-size: 12px;
+  color: #8b7052;
+  text-align: center;
+}
+
+.cu-page .fz-diary-chart {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+
+.cu-page .fz-diary-bar {
+  background: linear-gradient(180deg, #d9915c, #b8642f);
+}
+
+.cu-page .fz-diary-day[data-best="true"] .fz-diary-bar {
+  background: linear-gradient(180deg, #f3cf6b, #d19a1f);
+}
+
+.cu-page .fz-diary-letter {
+  color: #8b7052;
+  font:
+    600 11px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+}
+
+.cu-page .fz-diary-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cu-page .fz-diary-stats span {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0;
+  background: none;
+  color: #7a6048;
+  font:
+    500 13px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  text-align: start;
+}
+
+.cu-page .fz-diary-stats strong {
+  color: #3c2a1a;
+  font:
+    700 24px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.cu-page .fz-diary-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid #e2d1b0;
+  color: #5c452f;
+  font-size: 12px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.cu-page .fz-diary-empty,
+.cu-page .fz-diary-tip {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #5c452f;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cu-page .fz-diary-tip {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f3e2bd;
+}
+
+.cu-page .cu-do {
+  align-self: center;
+  margin-top: auto;
+  background: #3c2a1a;
+  color: #fbf2df;
+}
+
+.cu-head .fz-diary-week {
+  margin: 0;
+  color: var(--cu-white);
+  font:
+    600 13px Inter,
+    -apple-system,
+    system-ui,
+    sans-serif;
+}
+
+.cu .fz-arrow {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--cu-white);
+}
+
+/* ---------------- the year, a page at a time ---------------- */
+
+.cu-year {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, 100%);
+  margin: 0 auto;
+}
+
+.cu-year footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cu-year .fz-year-dots i {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.cu-year .fz-year-dots i[data-on="true"] {
+  background: var(--cu-white);
+}
+
+.cu-year .fz-year-page {
+  color: #3c2a1a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cu-body,
+  .cu-deck > .cu-disc,
+  .cu-cup[data-new="true"]::after {
+    animation: none;
+  }
+}

@@ -1,0 +1,190 @@
+/*
+ * Popsicle: the recording pill (the overlay at the top of the screen) in
+ * one of the bar's five styles, with that style's colors (--pb-*, set by
+ * pillStyle.ts). data-pill-style on :root: the bar's style, or one picked
+ * for the pill alone in Settings → Bar.
+ */
+
+:root[data-pill-style] {
+  /* The overlay's own tokens (RecordingOverlay.css), from the bar's colors:
+     its surface, the waves, the timer, the spinner, the cancel key. */
+  --s-surface: var(--pb-bar);
+  --s-muted: color-mix(in srgb, var(--pb-icon) 80%, var(--pb-bar));
+  --s-faint: color-mix(in srgb, var(--pb-icon) 55%, var(--pb-bar));
+  --s-accent: var(--pb-mascot-bg);
+  --s-accent-soft: color-mix(in srgb, var(--pb-icon) 16%, transparent);
+  --s-border: color-mix(in srgb, var(--pb-icon) 14%, var(--pb-bar));
+  --s-hair: color-mix(in srgb, var(--pb-icon) 10%, var(--pb-bar));
+  --color-text: var(--pb-icon);
+}
+
+/* The mascot and its waves in the icons' color, so they read on the
+   pill's own color (not the app theme's). */
+:root[data-pill-style] .pv {
+  --pv-ink: var(--pb-icon);
+}
+
+/* Room under a pill at the bottom of the screen for the styles' lips and
+   shadows (at the top there's room already: the window is taller). */
+:root[data-pill-style] .ov-stage:not(.top) {
+  padding-bottom: 6px;
+}
+
+/* ---------- Isola: the black island, keys without a frame ---------- */
+:root[data-pill-style="island"] .scard {
+  border-color: color-mix(in srgb, var(--pb-icon) 9%, transparent);
+  box-shadow: 0 5px 10px -5px rgba(0, 0, 0, 0.5);
+}
+:root[data-pill-style="island"] .sx {
+  background: transparent;
+}
+:root[data-pill-style="island"] .sx:hover {
+  background: color-mix(in srgb, var(--pb-icon) 16%, transparent);
+}
+
+/* ---------- Vetro: frosted glass, light or dark ---------- */
+:root[data-pill-style="glass"] .scard,
+:root[data-pill-style="glass-dark"] .scard {
+  background: color-mix(in srgb, var(--pb-bar) 90%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--pb-icon) 16%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 5px 10px -5px rgba(20, 26, 50, 0.35);
+}
+:root[data-pill-style="glass-dark"] .scard {
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+    0 5px 10px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Hardware: ivory, an orange VU meter, a physical key ---------- */
+:root[data-pill-style="hardware"] .scard {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-bar) 55%, white),
+    var(--pb-bar)
+  );
+  border: 1px solid color-mix(in srgb, var(--pb-bar) 78%, black);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 color-mix(in srgb, var(--pb-bar) 68%, black),
+    0 5px 8px -4px rgba(60, 50, 30, 0.35);
+}
+/* The waves as the LEDs of a level meter, in the big key's orange. */
+:root[data-pill-style="hardware"] .swave.pv-wave.ready i {
+  border-radius: 1px;
+  background: var(--pb-mascot-bg);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--pb-mascot-bg) 55%, transparent);
+}
+:root[data-pill-style="hardware"] .sx {
+  width: 24px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--pb-button) 74%, black);
+  background: linear-gradient(180deg, #ffffff, var(--pb-button));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pb-button) 62%, black);
+  color: var(--pb-icon);
+}
+:root[data-pill-style="hardware"] .sx:hover {
+  background: linear-gradient(180deg, #ffffff, var(--pb-button));
+  transform: translateY(-1px);
+}
+:root[data-pill-style="hardware"] .sx:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 color-mix(in srgb, var(--pb-button) 62%, black);
+}
+:root[data-pill-style="hardware"] .stimer {
+  font-family: "SF Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Giocosa: a thick grey edge and lip, colored waves ---------- */
+:root[data-pill-style="playful"] .scard {
+  border: 2px solid color-mix(in srgb, var(--pb-bar) 88%, black);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--pb-bar) 88%, black);
+}
+/* One color per wave, the mode keys' colors. */
+:root[data-pill-style="playful"] .swave.pv-wave.ready i {
+  border-radius: 3px;
+  background: var(--pv-wave, #14a660);
+}
+:root[data-pill-style="playful"] .swave.pv-wave i:nth-child(6n + 2) {
+  --pv-wave: #1f7ae0;
+}
+:root[data-pill-style="playful"] .swave.pv-wave i:nth-child(6n + 3) {
+  --pv-wave: #e86f00;
+}
+:root[data-pill-style="playful"] .swave.pv-wave i:nth-child(6n + 4) {
+  --pv-wave: #8346f0;
+}
+:root[data-pill-style="playful"] .swave.pv-wave i:nth-child(6n + 5) {
+  --pv-wave: #e0457a;
+}
+:root[data-pill-style="playful"] .swave.pv-wave i:nth-child(6n) {
+  --pv-wave: #0e9399;
+}
+:root[data-pill-style="playful"] .sx {
+  width: 24px;
+  height: 22px;
+  border-radius: 8px;
+  border: 2px solid color-mix(in srgb, var(--pb-button) 88%, black);
+  background: var(--pb-button);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pb-button) 88%, black);
+  color: var(--pb-icon);
+}
+:root[data-pill-style="playful"] .sx:hover {
+  background: var(--pb-button);
+  transform: translateY(-1px);
+}
+:root[data-pill-style="playful"] .sx:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* ---------- Cartoon 3D: convex, an outline and a lip, a glossy key ------- */
+:root[data-pill-style="cartoon"] .scard {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-bar) 84%, white),
+    var(--pb-bar) 60%
+  );
+  border: 2px solid color-mix(in srgb, var(--pb-bar) 55%, black);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 3px 0 color-mix(in srgb, var(--pb-bar) 55%, black);
+}
+:root[data-pill-style="cartoon"] .swave.pv-wave.ready i {
+  border-radius: 3px;
+  background: var(--pb-mascot-bg);
+}
+:root[data-pill-style="cartoon"] .sx {
+  width: 24px;
+  height: 22px;
+  border-radius: 8px;
+  border: 2px solid color-mix(in srgb, var(--pb-button) 50%, black);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-button) 80%, white),
+    var(--pb-button) 60%
+  );
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--pb-button) 50%, black),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: var(--pb-icon);
+}
+:root[data-pill-style="cartoon"] .sx:hover {
+  transform: translateY(-1px);
+}
+:root[data-pill-style="cartoon"] .sx:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Every style: a thin ring in the icons' color, so the capsule stands out
+   on a background of its own color (a dark pill on a dark window, a light
+   one on a white page). */
+:root[data-pill-style] .scard {
+  outline: 1px solid color-mix(in srgb, var(--pb-icon) 22%, transparent);
+  outline-offset: -1px;
+}

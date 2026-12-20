@@ -1,0 +1,1052 @@
+/*
+ * The Freezer as a house (House.tsx): the 16:10 stage covering the room's
+ * area, the three rooms side by side sliding under it, Popsicle's canvas
+ * between their back and front layers; the keys, the music, the balloon,
+ * the tags and the room picker over it. All under .hs-, the drawings' own
+ * classes (scenes.ts, rooms.ts) only inside the stage.
+ */
+
+.hs-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.hs-stage {
+  position: absolute;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hs-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.hs-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 100%;
+  will-change: transform;
+}
+
+.hs-world .hs-room {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 3);
+  height: 100%;
+  display: block;
+  /* The sky and the walls reach past the top, over the room's extra
+     height (House.tsx, fit). */
+  overflow: visible;
+}
+
+.hs-world.hs-front {
+  pointer-events: none;
+}
+
+.hs-world.hs-front .thing {
+  pointer-events: auto;
+}
+
+/* ---- over the stage ---- */
+
+/* The house's keys, few and quiet (Paolo, 22 Nov): round dark glass, a
+   name only under the pointer; they step aside while it's still or away
+   (data-idle, House.tsx). */
+.hs-go,
+.hs-keys,
+.hs-music {
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease;
+}
+
+.hs-wrap[data-idle="true"] :is(.hs-go, .hs-keys, .hs-music:not([data-open])) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hs-wrap[data-idle="true"] .hs-go[data-side="left"] {
+  translate: -8px -50%;
+}
+
+.hs-wrap[data-idle="true"] .hs-go[data-side="right"] {
+  translate: 8px -50%;
+}
+
+.hs-wrap[data-idle="true"] :is(.hs-keys, .hs-music) {
+  translate: 0 8px;
+}
+
+.hs-round,
+.hs-go,
+.hs-music {
+  border: 0;
+  background: rgba(15, 12, 30, 0.5);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.hs-round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hs-round svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hs-round:is(:hover, [data-ptr]),
+.hs-go:is(:hover, [data-ptr]) {
+  background: rgba(15, 12, 30, 0.75);
+}
+
+.hs-round[aria-pressed="true"] {
+  background: #ffffff;
+  color: #15142b;
+}
+
+.hs-round:focus-visible,
+.hs-go:focus-visible {
+  outline: 2px solid #ff6a3d;
+  outline-offset: 2px;
+}
+
+/* A round key's name, over it, under the pointer. */
+.hs-round[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: rgba(15, 12, 30, 0.85);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 3px;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    translate 0.15s ease;
+}
+
+.hs-round[data-tip]:is(:hover, [data-ptr])::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The chat's key, for v2: quieter, with a little "soon" dot. */
+.hs-round[data-soon] {
+  cursor: default;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.hs-round[data-soon]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(15, 12, 30, 0.6);
+}
+
+/* What to do in this room: bottom right, across from the music. */
+.hs-keys {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+/* To the room either side: a round arrow by its door, its name opening
+   inward under the pointer. */
+.hs-go {
+  position: absolute;
+  z-index: 5;
+  top: 56%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 99px;
+  font: 600 12px/1 inherit;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    opacity 0.35s ease,
+    translate 0.35s ease;
+}
+
+.hs-go[data-side="left"] {
+  left: 12px;
+}
+
+.hs-go[data-side="right"] {
+  right: 12px;
+}
+
+.hs-go span {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.25s ease,
+    opacity 0.2s ease,
+    margin 0.25s ease;
+}
+
+.hs-go:is(:hover, [data-ptr]) span,
+.hs-go:focus-visible span {
+  max-width: 180px;
+  opacity: 1;
+}
+
+.hs-go[data-side="left"]:is(:hover, [data-ptr]) span,
+.hs-go[data-side="left"]:focus-visible span {
+  margin: 0 4px 0 4px;
+}
+
+.hs-go[data-side="right"]:is(:hover, [data-ptr]) span,
+.hs-go[data-side="right"]:focus-visible span {
+  margin: 0 4px 0 4px;
+}
+
+.hs-go svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* The games' door, for v2: its name and "coming soon" always written,
+   quieter than a door that opens. */
+.hs-go[data-soon] {
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  cursor: default;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.hs-go[data-soon] span,
+.hs-go[data-soon]:is(:hover, [data-ptr], :focus-visible) span {
+  max-width: none;
+  opacity: 1;
+  margin: 0;
+}
+
+.hs-go[data-soon] em {
+  padding: 3px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* The music: a round key; its name and volume open under the pointer. */
+.hs-music {
+  position: absolute;
+  z-index: 5;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  border-radius: 99px;
+  font-size: 12px;
+}
+
+.hs-music .hs-round {
+  background: transparent;
+  box-shadow: none;
+}
+
+.hs-music[data-on="true"] .hs-round {
+  color: #ffd58a;
+}
+
+.hs-music-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition:
+    max-width 0.3s ease,
+    opacity 0.2s ease,
+    padding 0.3s ease;
+}
+
+.hs-music:is(:hover, [data-ptr]) .hs-music-more,
+.hs-music:focus-within .hs-music-more,
+.hs-music[data-open] .hs-music-more {
+  max-width: 460px;
+  padding-right: 12px;
+  opacity: 1;
+}
+
+/* Back, next, the playlists: small round keys on the dark glass. */
+.hs-music-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.hs-music-key:is(:hover, [data-ptr]),
+.hs-music-key[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hs-music-key svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The track playing: its title, the playlist and who plays it. */
+.hs-music-now {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 190px;
+  line-height: 1.2;
+}
+
+.hs-music-now b,
+.hs-music-now small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-music-now b {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hs-music-now small {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+
+/* The playlists, over the music. */
+.hs-music-lists {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 2px;
+  width: 220px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: rgba(15, 12, 30, 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+.hs-music-lists button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hs-music-lists button:is(:hover, [data-ptr]) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hs-music-lists button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #15142b;
+}
+
+.hs-music-lists small {
+  font-size: 10.5px;
+  opacity: 0.7;
+}
+
+.hs-music input {
+  width: 74px;
+  accent-color: #fff;
+}
+
+.hs-bubble {
+  position: absolute;
+  z-index: 6;
+  transform: translate(-50%, -100%);
+  background: #fff;
+  color: #15142b;
+  border: 2px solid #15142b;
+  border-radius: 14px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 500;
+  /* A long line goes on two (House.tsx keeps it inside the room). */
+  max-width: min(300px, 80%);
+  width: max-content;
+  text-align: center;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.hs-bubble::after {
+  content: "";
+  position: absolute;
+  left: clamp(16px, var(--tail, 50%), calc(100% - 16px));
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-right: 2px solid #15142b;
+  border-bottom: 2px solid #15142b;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.hs-bubble .hs-mini {
+  font: 600 11.5px inherit;
+  font-family: inherit;
+  background: #15142b;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.hs-bubble[hidden],
+.hs-tag[hidden] {
+  display: none;
+}
+
+.hs-tag {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  background: rgba(15, 12, 30, 0.82);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.hs-picker-out {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+}
+
+/* The rooms: a strip of their pictures, of the keys' dark glass. */
+.hs-picker {
+  position: absolute;
+  z-index: 7;
+  left: 12px;
+  right: 12px;
+  bottom: 56px;
+  border-radius: 18px;
+  background: rgba(15, 12, 30, 0.62);
+  color: #ffffff;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 16px 34px -14px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  animation: hs-rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes hs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.hs-rooms {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hs-rooms::-webkit-scrollbar {
+  display: none;
+}
+
+/* A room: its picture, its name, its two versions (A, B). */
+.hs-room-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px 6px;
+  flex: none;
+  width: 148px;
+}
+
+.hs-room-pic {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.5;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.hs-room-pic:is(:hover, [data-ptr]):not(:disabled) {
+  transform: scale(1.03);
+}
+
+.hs-room-pic[aria-pressed="true"] {
+  box-shadow: 0 0 0 2.5px #ffffff;
+}
+
+.hs-room-pic:disabled {
+  cursor: default;
+  filter: brightness(0.45) saturate(0.6);
+}
+
+.hs-room-pic svg {
+  width: 20px;
+  height: 20px;
+  filter: brightness(2.2);
+}
+
+.hs-room-card > b {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-room-card > small {
+  grid-column: 1 / -1;
+  margin-top: -5px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hs-room-card[data-locked="true"] > b {
+  grid-column: 1 / -1;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.hs-versions {
+  display: flex;
+  gap: 1px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hs-versions button {
+  width: 20px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hs-versions button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #15142b;
+}
+
+.hs-picker button:focus-visible {
+  outline: 2px solid #ff6a3d;
+  outline-offset: 2px;
+}
+
+/* ---- the guide: the room dims and every thing says what it is ---- */
+
+.hs-guide {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background: rgba(13, 10, 18, 0.5);
+  cursor: pointer;
+  animation: hs-in 180ms ease both;
+}
+
+.hs-guide span {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 5px 11px 6px;
+  border-radius: 99px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  color: #17141f;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  animation: hs-rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes hs-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The arrows say where they go too. */
+.hs-wrap[data-guide] .hs-go span {
+  max-width: 180px;
+  margin: 0 4px;
+  opacity: 1;
+}
+
+/* ---- frost over the room while its pictures load (House.tsx) ---- */
+
+.hs-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      60% 50% at 50% 45%,
+      rgba(255, 255, 255, 0.55),
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      rgba(226, 240, 252, 0.94),
+      rgba(188, 214, 238, 0.97)
+    );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  /* Melting away slowly; coming quickly. */
+  transition: opacity 0.55s ease;
+}
+
+.hs-wrap[data-loading="true"] .hs-frost {
+  opacity: 1;
+  transition-duration: 0.18s;
+}
+
+.hs-frost svg {
+  width: 46px;
+  height: 46px;
+  color: #ffffff;
+  filter: drop-shadow(0 2px 6px rgba(60, 110, 160, 0.35));
+  animation: hs-frost-turn 3.2s linear infinite;
+}
+
+/* Frost on the edges, like a cold window. */
+.hs-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 70px 24px rgba(255, 255, 255, 0.7);
+}
+
+@keyframes hs-frost-turn {
+  0% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  50% {
+    scale: 1.12;
+  }
+  100% {
+    rotate: 360deg;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-frost svg {
+    animation: none;
+  }
+}
+
+/* ---- what moves in the drawings ---- */
+
+.hs-stage .thing {
+  transition: filter 0.15s;
+}
+/* What's touched in a room made of a picture: a box over it, lit under
+   the pointer (scenes.ts, `hit`). */
+.hs-stage .hit {
+  fill: #ffffff;
+  fill-opacity: 0;
+  stroke: #ffffff;
+  stroke-opacity: 0;
+  stroke-width: 2;
+  transition:
+    fill-opacity 0.15s,
+    stroke-opacity 0.15s;
+}
+.hs-stage .thing.hot .hit {
+  fill-opacity: 0.1;
+  stroke-opacity: 0.45;
+}
+.hs-stage .thing.hot {
+  filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+}
+.hs-stage .thing[data-thing="window"].hot,
+.hs-stage .thing[data-thing="seat"].hot {
+  filter: brightness(1.12);
+}
+.hs-stage .twinkle {
+  animation: hs-twinkle 4s ease-in-out infinite;
+}
+.hs-stage .drift {
+  animation: hs-drift 120s ease-in-out infinite alternate;
+}
+.hs-stage .shimmer {
+  animation: hs-shimmer 2.6s ease-in-out infinite;
+}
+.hs-stage .steam {
+  animation: hs-steam 3.4s ease-in-out infinite;
+}
+.hs-stage .sway {
+  animation: hs-sway 7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: top;
+}
+.hs-stage .sway.slow {
+  animation-duration: 9s;
+}
+.hs-stage .leaf {
+  animation: hs-leaf 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom left;
+}
+.hs-stage .frond {
+  animation: hs-leaf 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: left;
+}
+.hs-stage .flicker {
+  animation: hs-flicker 7s linear infinite;
+}
+.hs-stage .flicker.slow {
+  animation-duration: 11s;
+}
+.hs-stage .blink {
+  animation: hs-blink 1.6s steps(2) infinite;
+}
+.hs-stage .shoot {
+  animation: hs-shoot 9s ease-in infinite;
+}
+.hs-stage .holo {
+  animation: hs-holo 5s linear infinite;
+}
+.hs-stage .fly {
+  animation: hs-fly 16s linear infinite;
+}
+.hs-stage .fly.back {
+  animation-direction: reverse;
+}
+.hs-stage .rain {
+  animation: hs-rain 1s linear infinite;
+}
+.hs-stage .slide {
+  animation: hs-slide 12s ease-in infinite;
+}
+.hs-stage .pulse {
+  animation: hs-pulse 3s ease-in-out infinite;
+}
+.hs-stage .dust {
+  animation: hs-dust 12s ease-in-out infinite;
+}
+/* The record turns while the music plays; notes rise from it. */
+.hs-stage .spin {
+  transform-origin: 0 0;
+  animation: hs-spin 1.8s linear infinite;
+  animation-play-state: paused;
+}
+.hs-wrap[data-music="on"] .spin {
+  animation-play-state: running;
+}
+.hs-stage .notes .note {
+  opacity: 0;
+}
+.hs-wrap[data-music="on"] .notes .note {
+  animation: hs-note 2.4s ease-out infinite;
+}
+/* The bed's blankets over Popsicle, only while it's in them. */
+.hs-stage .sink {
+  transition: opacity 120ms ease;
+}
+.hs-stage[data-sits="0"] .sink {
+  opacity: 0;
+}
+.hs-stage .rainy {
+  display: none;
+}
+.hs-wrap[data-rain="on"] .rainy {
+  display: inline;
+}
+.hs-stage[data-puff] .steam {
+  animation-duration: 0.9s;
+  stroke-width: 3.4;
+}
+
+@keyframes hs-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes hs-drift {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes hs-shimmer {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateX(-4px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(4px);
+  }
+}
+@keyframes hs-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes hs-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  50% {
+    transform: skewX(1.4deg);
+  }
+}
+@keyframes hs-leaf {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes hs-flicker {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.2;
+  }
+  95% {
+    opacity: 0.9;
+  }
+  96% {
+    opacity: 0.3;
+  }
+}
+@keyframes hs-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes hs-shoot {
+  0%,
+  88% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(220px, 70px);
+  }
+}
+@keyframes hs-holo {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 0.7;
+  }
+  47% {
+    opacity: 0.2;
+  }
+  49% {
+    opacity: 0.65;
+  }
+}
+@keyframes hs-fly {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1040px);
+  }
+}
+@keyframes hs-rain {
+  from {
+    transform: translate(0, -40px);
+  }
+  to {
+    transform: translate(-12px, 40px);
+  }
+}
+@keyframes hs-slide {
+  0%,
+  70% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes hs-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes hs-dust {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(8px, -10px);
+  }
+}
+@keyframes hs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hs-note {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-stage * {
+    animation: none !important;
+  }
+}
+
+/* The chat opens on the left: Popsicle stands on the right of its rooms. */
+.fz-art > .cz-card.cz-chat {
+  left: 14px;
+  right: auto;
+}

@@ -1,0 +1,10 @@
+[build]
+
+[env]
+# Native deps built with CMake (ggml/whisper inside transcribe-cpp) declare an
+# old cmake_minimum_required, which CMake 4+ rejects unless this is set.
+# Harmless on older CMake. Cargo passes it to every build script.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"
+# No system BLAS runtime dependency (libopenblas) on Linux; measured no significant
+# speedup. transcribe-cpp defaults this OFF after 0.4.2; remove once we upgrade.
+TRANSCRIBE_CMAKE_ARGS = "-DTRANSCRIBE_USE_SYSTEM_BLAS=OFF"

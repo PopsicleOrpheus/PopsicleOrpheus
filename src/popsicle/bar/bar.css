@@ -1,0 +1,20 @@
+/*
+ * Popsicle bar. Every color and size comes from the --pb-* variables that
+ * appearance.ts sets from the user's settings; shades are derived here.
+ *
+ * Split by subject, in this order (later files restyle earlier ones):
+ * - css/base.css: The bar itself: the pill, its keys, the mic, recording, mini mode, edit mode, the notepad key, moving it, the tab, Liquid Glass and the bubble.
+ * - css/styles.css: The five styles (Isola, Vetro, Hardware, Giocosa, Cartoon 3D) and the mic with a face.
+ * - css/mascot.css: The mascot on the mic: its life, hats and seasons on its head, recording by touch, the opening and the tour.
+ * - css/motion.css: Motion: mini mode eating and spitting the keys, and the other moves.
+ * - css/places.css: Where the bar goes: standing up beside Settings, the Freezer, and in the Freezer as keys of ice.
+ * - css/extras.css: Rewards: gestures, surprises and the season's effects.
+ * - css/frames.css: In Settings' frame, the slab, the name on the key that's on, and the bar becoming Popsicle.
+ */
+@import "./css/base.css";
+@import "./css/styles.css";
+@import "./css/mascot.css";
+@import "./css/motion.css";
+@import "./css/places.css";
+@import "./css/extras.css";
+@import "./css/frames.css";

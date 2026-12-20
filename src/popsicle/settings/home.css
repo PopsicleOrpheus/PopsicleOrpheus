@@ -1,0 +1,66 @@
+/*
+ * Settings → Home (HomeSettings.tsx): the mascot beside its bubble, which
+ * points at it; worried, it shakes its head now and then.
+ */
+
+.ps-home-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  bottom: 16px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-left: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  transform: rotate(45deg);
+}
+
+[dir="rtl"] .ps-home-bubble::before {
+  left: auto;
+  right: -7px;
+  transform: rotate(-135deg);
+}
+
+.ps-home-mascot {
+  transform-origin: 50% 100%;
+  animation: ps-home-bob 2.8s ease-in-out infinite;
+}
+
+.ps-home-worried {
+  animation: ps-home-shake 2.2s ease-in-out infinite;
+}
+
+@keyframes ps-home-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.5deg);
+  }
+}
+
+@keyframes ps-home-shake {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-6deg);
+  }
+  84% {
+    transform: rotate(6deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-home-mascot,
+  .ps-home-worried {
+    animation: none;
+  }
+}

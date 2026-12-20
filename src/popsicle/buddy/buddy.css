@@ -1,0 +1,211 @@
+/*
+ * Popsicle on the screen (Buddy.tsx): a small clear panel around it, moved
+ * by Rust as it's carried and falls. The 3D drawing fills the panel; over it
+ * the spot that takes clicks and its balloon.
+ */
+.bd-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.bd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bd-hit {
+  position: absolute;
+  cursor: grab;
+  border-radius: 40% 40% 30% 30%;
+}
+
+.bd-hit:active {
+  cursor: grabbing;
+}
+
+/* Its balloon: white, a dark line, a tail toward it (as on the screen's
+   edge before, and in the mockups). */
+.bd-say {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(220px, var(--bd-room, 220px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1a1d26;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow:
+    0 0 0 1.5px #121214,
+    0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  translate: -50% -100%;
+  opacity: 0;
+  scale: 0.85;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    scale 0.22s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
+
+.bd-say::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--bd-tail, 0px));
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  translate: -50% 0;
+  rotate: 45deg;
+  box-shadow: 1.5px 1.5px 0 #121214;
+}
+
+.bd-say[data-show="true"] {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+
+.bd-say button {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+  border: 0;
+  border-radius: 99px;
+  padding: 4px 11px;
+  background: #121214;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.bd-say button:hover {
+  background: #2a2a2e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-say {
+    transition: opacity 0.16s ease;
+  }
+}
+
+/* ---------- the fan of keys (a touch opens it) ---------- */
+
+/* Black keys like the bar's in Isola, white lines; the mode that's on is
+   white. Closed, they wait small inside Popsicle. */
+.bd-key {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #121214;
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  opacity: 0;
+  translate: var(--bd-from-x) var(--bd-from-y);
+  scale: 0.2;
+  pointer-events: none;
+  transition:
+    translate 0.34s cubic-bezier(0.34, 1.5, 0.5, 1),
+    scale 0.34s cubic-bezier(0.34, 1.5, 0.5, 1),
+    opacity 0.18s ease,
+    background 0.12s ease;
+}
+
+.bd-key[data-open="true"] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  pointer-events: auto;
+}
+
+.bd-key[data-hot="true"] {
+  background: #2c2c31;
+}
+
+.bd-key[data-on="true"] {
+  background: #ffffff;
+  color: #121214;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 1.5px #121214;
+}
+
+.bd-key svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Its name, over the key the pointer is on. */
+.bd-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #121214;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+/* Only groups the fan's keys (Buddy.tsx measures their names). */
+.bd-fan {
+  display: contents;
+}
+.bd-key[data-hot="true"] .bd-tip {
+  opacity: 1;
+}
+
+/* With choices, a wider balloon: the keys side by side. */
+.bd-say:has(.bd-acts) {
+  width: min(214px, var(--bd-room, 214px));
+  box-sizing: border-box;
+}
+
+/* Choices in its balloon ("Copy", "Clean", …). */
+.bd-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-key {
+    transition:
+      opacity 0.18s ease,
+      background 0.12s ease;
+  }
+}

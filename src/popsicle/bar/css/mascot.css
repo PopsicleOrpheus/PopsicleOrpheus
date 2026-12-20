@@ -1,0 +1,1426 @@
+/* ---------- mascot life (bar/mascot.tsx) ----------
+   Reactions and moods on the mic, through the mascot's own classes, so the
+   Cartoon 3D mascot and the "face on the mic" of the other styles both
+   play them. The whole drawing (first child of the key) hops and nods; the
+   eyes and mouth make the face. */
+
+/* Eyes on the pointer: --pb-gaze-x/y (-1..1) are set on the root. Each
+   drawing has its own scale (its viewBox units). */
+.pb-mascot {
+  --pb-gaze-k: 2.2;
+}
+
+.pb-micface {
+  --pb-gaze-k: 0.8;
+}
+
+.pb-eye {
+  translate: calc(var(--pb-gaze-x, 0) * var(--pb-gaze-k, 1) * 1px)
+    calc(var(--pb-gaze-y, 0) * var(--pb-gaze-k, 1) * 0.7px);
+  transition: translate 160ms ease-out;
+}
+
+.pb-mic .pb-face > :first-child {
+  transform-origin: 50% 90%;
+}
+
+/* The text went in: a double nod. */
+.pb-root[data-mood="nod"] .pb-mic .pb-face > :first-child {
+  animation: pb-nod 1100ms ease-in-out;
+}
+
+/* Heard nothing: head tilted, one eye squinting, a flat mouth, a "?". */
+.pb-root[data-mood="confused"] .pb-mic .pb-face > :first-child {
+  animation: pb-tilt 2400ms ease-in-out;
+}
+
+.pb-root[data-mood="confused"] .pb-eye:nth-of-type(1) {
+  scale: 1 0.5;
+}
+
+.pb-root[data-mood="confused"] .pb-mouth {
+  transform: scale(0.9, 0.22) rotate(-16deg);
+}
+
+/* First saved note: hops twice, beaming, sparkles all round. */
+.pb-root[data-mood="cheer"] .pb-mic .pb-face > :first-child {
+  animation: pb-cheer 1200ms ease-in-out 2;
+}
+
+.pb-root[data-mood="cheer"] .pb-mouth {
+  transform: scale(1.15, 1.25);
+}
+
+.pb-root[data-mood="cheer"] .pb-eye {
+  scale: 1 0.55;
+}
+
+/* Very long dictation: squinting with the effort, a drop running down. */
+.pb-root[data-mood="sweat"] .pb-eye {
+  scale: 1 0.75;
+}
+
+/* Asleep after an hour unused: eyes shut, slow breathing, z's. */
+.pb-root[data-mood="asleep"] .pb-eye {
+  animation: none;
+  transform: scaleY(0.12);
+}
+
+.pb-root[data-mood="asleep"] .pb-mic .pb-face > :first-child {
+  animation: pb-breathe 3.4s ease-in-out infinite;
+}
+
+.pb-root[data-mood="asleep"] .pb-mouth {
+  transform: scale(0.7, 0.3);
+}
+
+/* The pointer came near: eyes wide, a little jump. */
+.pb-root[data-mood="wake"] .pb-mic .pb-face > :first-child {
+  animation: pb-wake 600ms var(--pb-spring);
+}
+
+.pb-root[data-mood="wake"] .pb-eye {
+  scale: 1.2;
+}
+
+/* The signs next to the head. */
+.pb-mark {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pb-mark-q {
+  top: calc(var(--pb-s) * -9px);
+  right: calc(var(--pb-s) * -7px);
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 17px);
+  height: calc(var(--pb-s) * 17px);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 1.5px) #1d2740,
+    0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 4px) rgba(0, 0, 0, 0.3);
+  color: #1d2740;
+  font:
+    800 calc(var(--pb-s) * 12px) / 1 ui-rounded,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  animation: pb-mark-pop 2400ms var(--pb-spring) both;
+}
+
+.pb-mark-ok {
+  top: calc(var(--pb-s) * -9px);
+  right: calc(var(--pb-s) * -7px);
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 17px);
+  height: calc(var(--pb-s) * 17px);
+  border-radius: 50%;
+  background: #22b35e;
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 1.5px) #ffffff,
+    0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 4px) rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font:
+    900 calc(var(--pb-s) * 11px) / 1 ui-rounded,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  animation: pb-mark-pop 1600ms var(--pb-spring) both;
+}
+
+.pb-mark-z {
+  top: calc(var(--pb-s) * -6px);
+  right: calc(var(--pb-s) * -4px);
+  width: calc(var(--pb-s) * 14px);
+  height: calc(var(--pb-s) * 14px);
+}
+
+.pb-mark-z i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  color: color-mix(in srgb, var(--pb-icon) 85%, transparent);
+  font:
+    800 calc(var(--pb-s) * 10px) / 1 ui-rounded,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  opacity: 0;
+  animation: pb-z 2.8s ease-out infinite;
+}
+
+.pb-mark-z i:nth-child(2) {
+  animation-delay: 1.4s;
+}
+
+.pb-mark-sweat {
+  inset: 0;
+}
+
+/* Drops on the temples (where the head is: --pb-head-top, with the hats),
+   one side then the other: each swells, hangs a moment, then runs down the
+   cheek, faster as it goes, and fades. Pointed up, with a glint. */
+.pb-mark-sweat i {
+  --dir: 1;
+  position: absolute;
+  top: calc(
+    var(--pb-s) * (var(--pb-head-top) + var(--pb-head-shift) + 2.5) * 1px
+  );
+  left: calc(50% + var(--pb-s) * 5.5px);
+  width: calc(var(--pb-s) * 4.6px);
+  height: calc(var(--pb-s) * 4.6px);
+  border-radius: 50% 0 50% 50%;
+  rotate: -45deg;
+  background:
+    radial-gradient(circle at 38% 62%, #ffffff 0 16%, transparent 24%),
+    linear-gradient(225deg, #d4f0ff, #3a9ff0);
+  box-shadow: 0 0 0 calc(var(--pb-s) * 0.5px) rgba(0, 60, 120, 0.35);
+  opacity: 0;
+  animation: pb-sweat 2.4s cubic-bezier(0.55, 0, 0.85, 0.45) infinite;
+}
+
+.pb-mark-sweat i:nth-child(2) {
+  --dir: -1;
+  left: calc(50% - var(--pb-s) * 10.1px);
+  animation-delay: 1.2s;
+}
+
+@keyframes pb-sweat {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.2;
+  }
+  16% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1.05;
+  }
+  42% {
+    opacity: 1;
+    translate: 0 calc(var(--pb-s) * 0.8px);
+    scale: 1;
+  }
+  88% {
+    opacity: 1;
+    translate: calc(var(--dir) * var(--pb-s) * 2px) calc(var(--pb-s) * 13px);
+    scale: 0.9;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--dir) * var(--pb-s) * 2.4px) calc(var(--pb-s) * 16px);
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-mark-sweat i {
+    animation: none;
+    opacity: 1;
+  }
+  .pb-mark-sweat i:nth-child(2) {
+    display: none;
+  }
+}
+
+.pb-mark-cheer {
+  inset: 50% auto auto 50%;
+}
+
+.pb-mark-cheer i {
+  position: absolute;
+  left: calc(var(--pb-s) * -2.5px);
+  top: calc(var(--pb-s) * -2.5px);
+  width: calc(var(--pb-s) * 5px);
+  height: calc(var(--pb-s) * 5px);
+  border-radius: 50%;
+  background: hsl(calc(var(--i) * 51deg + 10deg) 95% 60%);
+  rotate: calc(var(--i) * 51.4deg);
+  animation: pb-spark 1100ms cubic-bezier(0.2, 0.8, 0.3, 1) 2 both;
+}
+
+/* ---------- rewards: hats and the season (extras.tsx) ---------- */
+
+/* On the mic's head, whatever the style; it moves with the mascot. */
+/* Worn, not perched: the hat's band covers the top quarter of the head.
+   Where the head is, in px from the top of the mic key (scale 1), differs
+   by style and with or without the face; measured, not guessed. */
+.pb-root {
+  --pb-head-top: 8.4;
+  --pb-head-shift: 0;
+}
+.pb-root[data-style="glass"] {
+  --pb-head-top: 5.4;
+}
+.pb-root[data-style="hardware"],
+.pb-root[data-style="playful"] {
+  --pb-head-top: 9.4;
+}
+.pb-root[data-style="cartoon"] {
+  --pb-head-top: 8.9;
+}
+/* The plain mic's capsule sits a little lower than the face's head. */
+.pb-root[data-face="false"]:not([data-style="cartoon"]) {
+  --pb-head-shift: 3;
+}
+
+.pb-hat {
+  /* How far down the hat its band is (px at scale 1, for 15 px high). */
+  --pb-hat-band: 12.75;
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(
+    var(--pb-s) *
+      (var(--pb-head-top) + var(--pb-head-shift) + 3.9 - var(--pb-hat-band)) *
+      1px
+  );
+  width: calc(var(--pb-s) * 21px);
+  height: calc(var(--pb-s) * 15px);
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 160%;
+  filter: drop-shadow(
+    0 calc(var(--pb-s) * 1px) calc(var(--pb-s) * 1.5px) rgba(0, 0, 0, 0.3)
+  );
+  animation: pb-hat-on 420ms var(--pb-spring) both;
+}
+
+.pb-hat[data-kind="party"],
+.pb-hat[data-kind="crown"] {
+  --pb-hat-band: 13.5;
+}
+
+/* Fitted to the head as measured on the key (extras.tsx, fitHat): the hat
+   is as wide as the head plus its brim, its band (--pb-hat-band of its 15
+   units of height) sits a little way down the dome of the head. */
+.pb-face[style*="--pb-head-w"] .pb-hat {
+  --pb-hat-w: calc(var(--pb-head-w) * 1.85 * var(--pb-hat-k, 1));
+  --pb-hat-h: calc(var(--pb-hat-w) * 0.714);
+  left: var(--pb-head-x);
+  top: calc(
+    var(--pb-head-y) + var(--pb-head-w) * 0.32 - var(--pb-hat-h) *
+      var(--pb-hat-band) / 15
+  );
+  width: var(--pb-hat-w);
+  height: var(--pb-hat-h);
+}
+
+/* Over the head, the cups halfway down it. */
+.pb-face[style*="--pb-head-w"]
+  .pb-hat:is([data-kind="headphones"], [data-kind="operator"]) {
+  --pb-hat-k: 1.12;
+  top: calc(var(--pb-head-y) + var(--pb-head-h) * 0.5 - var(--pb-hat-h) * 0.76);
+}
+
+.pb-face[style*="--pb-head-w"] .pb-hat[data-kind="bolt"] {
+  --pb-hat-k: 1.12;
+}
+
+/* Pushed up on the forehead, not over the eyes. */
+.pb-face[style*="--pb-head-w"]
+  .pb-hat:is([data-kind="goggles"], [data-kind="shades"]) {
+  --pb-hat-band: 15.8;
+}
+
+.pb-face[style*="--pb-head-w"] .pb-hat[data-kind="quill"] {
+  --pb-hat-band: 15.2;
+}
+
+.pb-face[style*="--pb-head-w"] .pb-hat[data-kind="pencil"] {
+  --pb-hat-band: 14.8;
+}
+
+/* The cape hangs from the shoulders: just under the head. */
+.pb-face[style*="--pb-head-w"] .pb-cape {
+  left: var(--pb-head-x);
+  top: calc(var(--pb-head-y) + var(--pb-head-h) * 0.78);
+  width: calc(var(--pb-head-w) * 2.1);
+  height: calc(var(--pb-head-w) * 1.5);
+}
+
+.pb-hat[data-kind="witch"] {
+  --pb-hat-band: 12.9;
+}
+
+/* Over the head, the ear cups at its middle. */
+.pb-hat[data-kind="headphones"] {
+  top: calc(
+    var(--pb-s) * (var(--pb-head-top) + var(--pb-head-shift) - 7.5) * 1px
+  );
+  width: calc(var(--pb-s) * 26px);
+  height: calc(var(--pb-s) * 19px);
+}
+
+.pb-root[data-mood="nod"] .pb-hat {
+  animation: pb-nod 1100ms ease-in-out;
+}
+.pb-root[data-mood="confused"] .pb-hat {
+  animation: pb-tilt 2400ms ease-in-out;
+}
+.pb-root[data-mood="cheer"] .pb-hat {
+  animation: pb-cheer 1200ms ease-in-out 2;
+}
+.pb-root[data-mood="asleep"] .pb-hat {
+  animation: pb-breathe 3.4s ease-in-out infinite;
+}
+.pb-root[data-mood="quiet"] .pb-hat {
+  animation: pb-listen 1.4s ease-in-out infinite alternate;
+}
+.pb-root[data-phase="recording"] .pb-hat {
+  animation: pb-sing 1.1s ease-in-out infinite alternate;
+}
+
+/* Superhero hats: the cowl and the tiara sit like the others; the helmet's
+   wings stick out a little. */
+.pb-hat[data-kind="bat"] {
+  --pb-hat-band: 13.4;
+}
+.pb-hat[data-kind="hero"] {
+  --pb-hat-band: 13.6;
+}
+.pb-hat[data-kind="bolt"] {
+  --pb-hat-band: 13.4;
+  width: calc(var(--pb-s) * 24px);
+}
+
+/* The cape (bat, hero): behind the mascot from its shoulders down, waving.
+   Inside the key's face, above its color, under the drawing. */
+.pb-cape {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: calc(
+    var(--pb-s) * (var(--pb-head-top) + var(--pb-head-shift) + 8) * 1px
+  );
+  width: calc(var(--pb-s) * 30px);
+  height: calc(var(--pb-s) * 22px);
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation:
+    pb-hat-on 420ms var(--pb-spring) both,
+    pb-cape-wave 2.8s ease-in-out 420ms infinite;
+}
+.pb-cape + .pb-icon,
+.pb-cape + .pb-mascot,
+.pb-cape + svg {
+  position: relative;
+  z-index: 1;
+}
+@keyframes pb-cape-wave {
+  0%,
+  100% {
+    transform: skewX(0deg) scaleY(1);
+  }
+  50% {
+    transform: skewX(-5deg) scaleY(1.04);
+  }
+}
+.pb-root[data-phase="recording"] .pb-cape {
+  animation-duration: 420ms, 1.2s;
+}
+
+@keyframes pb-hat-on {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--pb-s) * -10px)) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* December: snow falling over the bar, and some resting on top of it. */
+.pb-snow {
+  position: absolute;
+  z-index: 45;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pb-snow i {
+  position: absolute;
+  top: -6px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 1.5px rgba(30, 50, 90, 0.45);
+  opacity: 0;
+  animation: pb-snow var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes pb-snow {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), calc(var(--pb-s) * 130px));
+  }
+}
+
+.pb-snowcap {
+  position: absolute;
+  z-index: 4;
+  left: 12%;
+  right: 12%;
+  top: calc(var(--pb-s) * -3.5px);
+  height: calc(var(--pb-s) * 7px);
+  border-radius: 999px;
+  background:
+    radial-gradient(
+        circle at 50% 100%,
+        #ffffff calc(var(--pb-s) * 3px),
+        transparent calc(var(--pb-s) * 3.5px)
+      )
+      0 calc(var(--pb-s) * 3px) / calc(var(--pb-s) * 14px) 100% repeat-x,
+    linear-gradient(#ffffff, #eef4ff);
+  box-shadow: 0 calc(var(--pb-s) * 1px) calc(var(--pb-s) * 2px)
+    rgba(30, 50, 90, 0.25);
+  pointer-events: none;
+}
+
+/* ---------- Pulisci's tone: a small bubble over the bar ---------- */
+
+/* Shown while the pointer is on Pulisci (or on the bubble), in the bar's
+   material like the hover bubbles, just over the bar; the hover bubble
+   moves up on top of it. The chosen tone takes the mic's colors.
+   --pb-tone-dx (Bar.tsx) moves it from over the key to over the bar's
+   middle, like the other bubbles. */
+
+/* The way up from the key: as wide as the key, so the pointer stays on
+   the bubble (and the grip next to it stays free). Under the key, since
+   the bubble itself is centered over the bar. */
+
+/* Above the neighbouring keys. */
+
+/* Giocosa: Freezer and Chiamata get their own colors too. */
+.pb-root[data-style="playful"] .pb-slot[data-id="freezer"] .pb-btn {
+  --key: #12a5d6;
+  --key-lip: #0b7ca3;
+}
+.pb-root[data-style="playful"] .pb-slot[data-id="call"] .pb-btn {
+  --key: #2fb34a;
+  --key-lip: #208536;
+}
+
+/* Giocosa: Traduci gets its own color. */
+.pb-root[data-style="playful"] .pb-slot[data-id="translate"] .pb-btn {
+  --key: #4f5bd5;
+  --key-lip: #3a43a3;
+}
+
+/* ---------- recording by touch (micgesture.ts) ---------- */
+
+/* The bar's edge breathes with the voice while recording: always a thin
+   red line (it's listening), wider and glowing as the voice gets louder. */
+.pb-voice-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * (1.5px + var(--pb-voice, 0) * 4px))
+      color-mix(in srgb, #ff453a 70%, transparent),
+    0 0 calc(var(--pb-s) * (2px + var(--pb-voice, 0) * 16px))
+      color-mix(in srgb, #ff453a 45%, transparent);
+  transition:
+    opacity 200ms ease,
+    box-shadow 90ms ease-out;
+}
+
+.pb-root[data-phase="recording"]:not([data-paused="true"]) .pb-voice-ring {
+  opacity: 1;
+}
+
+/* Seconds of dictation, small, under the mic. */
+.pb-clock {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: calc(100% + var(--pb-s) * 4px);
+  translate: -50% 0;
+  padding: calc(var(--pb-s) * 1px) calc(var(--pb-s) * 5px);
+  border-radius: 999px;
+  background: var(--pb-bar);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--pb-icon) 30%, transparent);
+  color: var(--pb-icon);
+  font:
+    600 calc(var(--pb-s) * 9.5px) / 1.2 -apple-system,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pb-root[data-paused="true"] .pb-clock {
+  animation: pb-clock-paused 1.2s ease-in-out infinite;
+}
+
+@keyframes pb-clock-paused {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Dragging the mic while recording: it follows the pointer; far enough
+   off the bar it greys out and shows a red ✕ — letting go cancels. */
+.pb-root[data-mic-drag] .pb-mic {
+  z-index: 9;
+  translate: var(--pb-drag-x, 0) var(--pb-drag-y, 0);
+}
+
+.pb-cancel-mark {
+  display: none;
+}
+
+.pb-root[data-mic-drag="armed"] .pb-mic .pb-face > :first-child {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.pb-root[data-mic-drag="armed"] .pb-cancel-mark {
+  position: absolute;
+  z-index: 8;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--pb-s) * 22px);
+  height: calc(var(--pb-s) * 22px);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #ff453a;
+  box-shadow:
+    0 0 0 calc(var(--pb-s) * 2px) #ffffff,
+    0 calc(var(--pb-s) * 2px) calc(var(--pb-s) * 6px) rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font:
+    800 calc(var(--pb-s) * 12px) / 1 -apple-system,
+    system-ui,
+    sans-serif;
+  animation: pb-bubble-in 220ms var(--pb-spring) both;
+}
+
+/* Too quiet: a hand to the ear, the head leaning toward it. */
+.pb-root[data-mood="quiet"] .pb-mic .pb-face > :first-child {
+  animation: pb-listen 1.4s ease-in-out infinite alternate;
+}
+
+.pb-mark-ear {
+  top: 18%;
+  right: calc(var(--pb-s) * -16px);
+  width: calc(var(--pb-s) * 20px);
+  height: calc(var(--pb-s) * 16px);
+  animation: pb-ear-in 400ms var(--pb-spring) both;
+}
+
+.pb-mark-ear svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pb-mark-ear .ear-hand {
+  fill: #ffffff;
+  stroke: #1d2740;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 30% 90%;
+  animation: pb-ear-cup 1.4s ease-in-out infinite alternate;
+}
+
+.pb-mark-ear .ear-wave {
+  fill: none;
+  stroke: var(--pb-icon);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: pb-pic-wave 1.4s ease-in-out infinite;
+}
+
+@keyframes pb-listen {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(10deg) translateX(calc(var(--pb-s) * 1px));
+  }
+}
+
+@keyframes pb-ear-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--pb-s) * -6px)) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pb-ear-cup {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* Steady noise, no voice: eyes screwed shut, a tight wince, the head
+   shaking a little, jagged waves on both sides. */
+.pb-root[data-mood="noise"] .pb-mic .pb-face > :first-child {
+  animation: pb-wince 260ms ease-in-out infinite alternate;
+}
+
+.pb-root[data-mood="noise"] .pb-eye {
+  scale: 1.1 0.3;
+}
+
+.pb-root[data-mood="noise"] .pb-mouth {
+  transform: scale(0.85, 0.25);
+}
+
+.pb-root[data-mood="noise"] .pb-hat {
+  animation: pb-wince 260ms ease-in-out infinite alternate;
+}
+
+.pb-mark-noise {
+  top: 22%;
+  left: 50%;
+  width: calc(var(--pb-s) * 56px);
+  height: calc(var(--pb-s) * 16px);
+  translate: -50% 0;
+  animation: pb-ear-in 300ms var(--pb-spring) both;
+}
+
+.pb-mark-noise svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pb-icon);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: pb-noise-buzz 180ms steps(2) infinite;
+}
+
+@keyframes pb-wince {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes pb-noise-buzz {
+  from {
+    translate: 0 calc(var(--pb-s) * -0.6px);
+  }
+  to {
+    translate: 0 calc(var(--pb-s) * 0.6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-root[data-mood="noise"] .pb-mic .pb-face > :first-child,
+  .pb-root[data-mood="noise"] .pb-hat,
+  .pb-mark-noise svg {
+    animation: none;
+  }
+}
+
+/* ---------- opening: the mic builds the bar (mascot.tsx) ----------
+   While data-intro="keys" only the mic shows; each key pops out as the mic
+   lands on its place (data-born), then the rest of the bar follows. */
+
+.pb-root[data-intro="keys"] .pb-rest > :not([data-born]),
+.pb-root[data-intro="keys"] .pb-minibtn,
+.pb-root[data-intro="keys"] .pb-handle,
+.pb-root[data-intro="keys"] .pb-brand,
+.pb-root[data-intro="keys"] .pb-grille {
+  opacity: 0;
+  scale: 0.3;
+  pointer-events: none;
+}
+
+.pb-root[data-intro] .pb-rest > [data-born],
+.pb-root[data-intro="tour"] .pb-minibtn,
+.pb-root[data-intro="tour"] .pb-handle,
+.pb-root[data-intro="tour"] .pb-brand,
+.pb-root[data-intro="tour"] .pb-grille {
+  animation: pb-born 380ms var(--pb-spring) both;
+}
+
+/* The mic stays above the keys it jumps on. */
+.pb-root[data-intro] .pb-mic {
+  z-index: 8;
+}
+
+@keyframes pb-born {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 calc(var(--pb-s) * 6px);
+  }
+  60% {
+    opacity: 1;
+    scale: 1.12;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Dust where the mic lands, and sparkles when the user gets it right. */
+.pb-puff,
+.pb-burst {
+  position: absolute;
+  z-index: 9;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pb-puff i {
+  position: absolute;
+  left: calc(var(--pb-s) * -3px);
+  top: calc(var(--pb-s) * -4px);
+  width: calc(var(--pb-s) * 6px);
+  height: calc(var(--pb-s) * 6px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pb-icon) 35%, transparent);
+  animation: pb-puff 480ms ease-out both;
+}
+
+.pb-puff i:nth-child(1) {
+  --dx: -14px;
+}
+.pb-puff i:nth-child(2) {
+  --dx: -7px;
+}
+.pb-puff i:nth-child(3) {
+  --dx: 7px;
+}
+.pb-puff i:nth-child(4) {
+  --dx: 14px;
+}
+
+.pb-burst i {
+  position: absolute;
+  left: calc(var(--pb-s) * -3px);
+  top: calc(var(--pb-s) * -3px);
+  width: calc(var(--pb-s) * 6px);
+  height: calc(var(--pb-s) * 6px);
+  border-radius: 50%;
+  background: hsl(calc(var(--i) * 45deg + 10deg) 95% 60%);
+  rotate: calc(var(--i) * 45deg);
+  animation: pb-spark 1000ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* The wordless bubble above the bar: a pictogram of what the key does,
+   and the tour's progress. */
+.pb-bubble {
+  position: absolute;
+  z-index: 40;
+  top: calc(var(--pb-m-top) - var(--pb-s) * 5px);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pb-s) * 2px);
+  padding: calc(var(--pb-s) * 3px) calc(var(--pb-s) * 7px)
+    calc(var(--pb-s) * 3px);
+  translate: -50% -100%;
+  border-radius: calc(var(--pb-s) * 10px);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 calc(var(--pb-s) * 3px) calc(var(--pb-s) * 10px) rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  animation: pb-bubble-in 300ms var(--pb-spring) both;
+  transform-origin: 50% 100%;
+}
+
+.pb-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pb-s) * -4px);
+  width: calc(var(--pb-s) * 8px);
+  height: calc(var(--pb-s) * 8px);
+  translate: -50% 0;
+  rotate: 45deg;
+  background: #ffffff;
+  border-radius: 2px;
+}
+
+.pb-dots {
+  display: flex;
+  gap: calc(var(--pb-s) * 3px);
+}
+
+.pb-dots i {
+  width: calc(var(--pb-s) * 4px);
+  height: calc(var(--pb-s) * 4px);
+  border-radius: 50%;
+  background: #d5d9e2;
+}
+
+.pb-dots i[data-on="true"] {
+  background: var(--pb-mascot-bg);
+  scale: 1.25;
+}
+
+.pb-pic {
+  width: calc(var(--pb-s) * 44px);
+  height: calc(var(--pb-s) * 21px);
+  overflow: visible;
+  fill: none;
+  stroke: #1d2740;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Before → after, on a loop. */
+.pb-pic .pic-a {
+  stroke: #8d93a1;
+  animation: pb-pic-a 2600ms ease-in-out infinite;
+}
+
+.pb-pic .pic-b {
+  stroke: var(--pb-mascot-bg);
+  animation: pb-pic-b 2600ms ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.pb-pic .pic-b circle {
+  fill: var(--pb-mascot-bg);
+  stroke: none;
+}
+
+/* A sheet being written. */
+.pb-pic .pic-sheet {
+  fill: #ffffff;
+  stroke: #1d2740;
+  stroke-width: 1.6;
+}
+
+.pb-pic .pic-line {
+  stroke: var(--pb-mascot-bg);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: pb-pic-write 2400ms ease-out infinite;
+}
+
+.pb-pic .pic-l2 {
+  animation-delay: 300ms;
+}
+
+.pb-pic .pic-l3 {
+  animation-delay: 600ms;
+}
+
+/* A key held down: the ring fills, the × pops, it can move. */
+.pb-pic .pic-key rect {
+  fill: #eef1f6;
+  stroke: #1d2740;
+  stroke-width: 1.6;
+}
+
+.pb-pic .pic-key {
+  animation: pb-pic-move 2800ms ease-in-out infinite;
+}
+
+.pb-pic .pic-press {
+  stroke: var(--pb-mascot-bg);
+  stroke-width: 2.4;
+  stroke-dasharray: 100;
+  animation: pb-pic-press 2800ms linear infinite;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.pb-pic .pic-x {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pb-pic-x 2800ms var(--pb-spring) infinite;
+}
+
+.pb-pic .pic-x circle {
+  fill: #e5484d;
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.pb-pic .pic-x path {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.pb-pic .pic-arrows {
+  stroke: var(--pb-mascot-bg);
+  stroke-width: 1.8;
+  animation: pb-pic-arrows 2800ms ease-in-out infinite;
+}
+
+/* Talk: the mic and its sound waves. */
+.pb-pic .pic-mic {
+  stroke: #1d2740;
+}
+
+.pb-pic .pic-wave {
+  stroke: var(--pb-mascot-bg);
+  animation: pb-pic-wave 1400ms ease-in-out infinite;
+}
+
+.pb-pic .pic-w2 {
+  animation-delay: 220ms;
+}
+
+/* ---------- the tour (the first opening) ---------- */
+
+/* The notepad's tab comes down while the tour points at it. */
+.pb-root[data-tour="notes"] .pb-notetab-face {
+  background: color-mix(in srgb, var(--pb-icon) 10%, transparent);
+}
+
+.pb-tour-ring {
+  position: absolute;
+  z-index: 30;
+  border-radius: calc(var(--pb-s) * 14px);
+  pointer-events: none;
+  box-shadow: 0 0 0 calc(var(--pb-s) * 2.5px) var(--pb-mascot-bg);
+}
+
+.pb-tour-ring[data-kind="tap"] {
+  animation: pb-ring-tap 1500ms ease-out infinite;
+}
+
+/* The tour's way out, over the bar's right end. */
+.pb-tour-skip {
+  position: absolute;
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pb-icon) 16%, var(--pb-bar));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pb-icon) 30%, transparent);
+  color: var(--pb-icon);
+  font:
+    700 calc(var(--pb-s) * 14px) / 1 -apple-system,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  outline: none;
+  animation: pb-bubble-in 300ms var(--pb-spring) both;
+}
+
+.pb-tour-skip:hover {
+  background: color-mix(in srgb, var(--pb-icon) 28%, var(--pb-bar));
+}
+
+/* Waiting for the user: a ring that keeps calling. */
+.pb-tour-ring[data-kind="wait"] {
+  animation: pb-ring-wait 1200ms ease-out infinite;
+}
+
+/* A click in the wrong place: the ring calls louder for a moment. */
+.pb-tour-ring[data-loud="true"] {
+  animation:
+    pb-ring-loud 600ms var(--pb-spring),
+    pb-ring-wait 1200ms ease-out 600ms infinite;
+}
+
+@keyframes pb-ring-loud {
+  0% {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 calc(var(--pb-s) * 4px) var(--pb-mascot-bg);
+  }
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 calc(var(--pb-s) * 2.5px) var(--pb-mascot-bg);
+  }
+}
+
+/* Holding: the ring fills up, then the key starts to jiggle. */
+.pb-tour-ring[data-kind="hold"] {
+  box-shadow: none;
+}
+
+.pb-tour-ring svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pb-tour-ring rect {
+  fill: none;
+  stroke: var(--pb-mascot-bg);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  vector-effect: non-scaling-stroke;
+  animation: pb-ring-fill 2400ms linear both;
+}
+
+.pb-slot:has(> .pb-btn[data-tour-target="hold"]) {
+  animation: pb-jiggle 260ms ease-in-out 2.1s infinite alternate;
+}
+
+@keyframes pb-nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  18%,
+  58% {
+    transform: translateY(calc(var(--pb-s) * 5px)) rotate(4deg)
+      scale(1.04, 0.92);
+  }
+  38%,
+  78% {
+    transform: translateY(calc(var(--pb-s) * -2px));
+  }
+}
+
+@keyframes pb-tilt {
+  0%,
+  100% {
+    transform: none;
+  }
+  12%,
+  85% {
+    transform: rotate(-13deg);
+  }
+  45% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes pb-cheer {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.08, 0.9);
+  }
+  45% {
+    transform: translateY(calc(var(--pb-s) * -7px)) scale(0.96, 1.06);
+  }
+  70% {
+    transform: scale(1.06, 0.94);
+  }
+}
+
+@keyframes pb-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(calc(var(--pb-s) * 1px)) scale(1.03, 0.97);
+  }
+}
+
+@keyframes pb-wake {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(calc(var(--pb-s) * -4px)) scale(0.97, 1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pb-mark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-20deg);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.1) rotate(8deg);
+  }
+  20%,
+  50% {
+    transform: none;
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  70%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes pb-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--pb-s) * 8px), calc(var(--pb-s) * -14px))
+      scale(1.2);
+  }
+}
+
+@keyframes pb-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--pb-s) * 14px));
+  }
+}
+
+@keyframes pb-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--pb-s) * -26px)) scale(1);
+  }
+}
+
+@keyframes pb-ring-tap {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1.08);
+  }
+  30%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pb-ring-wait {
+  0% {
+    box-shadow:
+      0 0 0 calc(var(--pb-s) * 2.5px) var(--pb-mascot-bg),
+      0 0 0 0 color-mix(in srgb, var(--pb-mascot-bg) 60%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 calc(var(--pb-s) * 2.5px) var(--pb-mascot-bg),
+      0 0 0 calc(var(--pb-s) * 12px) transparent;
+  }
+}
+
+@keyframes pb-puff {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(var(--dx) * var(--pb-s)),
+        calc(var(--pb-s) * -4px)
+      )
+      scale(1.3);
+  }
+}
+
+@keyframes pb-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes pb-pic-a {
+  0%,
+  32% {
+    opacity: 1;
+  }
+  44%,
+  88% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pb-pic-b {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  56%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes pb-pic-write {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  30%,
+  85% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes pb-pic-press {
+  0%,
+  8% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes pb-pic-x {
+  0%,
+  45% {
+    transform: scale(0);
+  }
+  55%,
+  90% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes pb-pic-move {
+  0%,
+  58% {
+    transform: none;
+  }
+  70%,
+  80% {
+    transform: translateX(5px);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pb-pic-arrows {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  65%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pb-pic-wave {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pb-ring-fill {
+  0%,
+  22% {
+    stroke-dashoffset: 100;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

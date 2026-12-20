@@ -1,0 +1,356 @@
+/*
+ * What moves over the rooms' pictures (life.ts). Only opacity and transform
+ * move: the picture under is never drawn again.
+ */
+
+/* Over its room's picture: as wide as the room, 3:2 on its 16:10, a little
+   past its top and bottom (scenes.ts). */
+.hs-life {
+  pointer-events: none;
+}
+
+.hs-lifepic {
+  position: absolute;
+  left: 0;
+  top: -3.3333%;
+  width: 100%;
+  height: 106.6667%;
+}
+
+.hs-lifepic > *,
+.hs-lifepic i {
+  position: absolute;
+  display: block;
+}
+
+.lf-bulb,
+.lf-star,
+.lf-window,
+.lf-led,
+.lf-glint,
+.lf-breath,
+.lf-beacon {
+  animation: lf-breathe 4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.lf-star,
+.lf-window,
+.lf-led,
+.lf-dust {
+  border-radius: 50%;
+}
+
+.lf-star {
+  background: radial-gradient(closest-side, #ffffff, rgba(220, 232, 255, 0));
+}
+
+.lf-window {
+  border-radius: 1px;
+  background: #ffcf7a;
+  animation-name: lf-blink;
+}
+
+.lf-led {
+  background: #7dfcff;
+  animation-name: lf-blink;
+}
+
+.lf-led:nth-child(3n) {
+  background: #ff6fe0;
+}
+
+.lf-led:nth-child(4n) {
+  background: #9dff8a;
+}
+
+.lf-glint {
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0)
+  );
+}
+
+.lf-beacon {
+  background: radial-gradient(
+    closest-side,
+    #ff5a5a,
+    rgba(255, 60, 60, 0.35) 45%,
+    rgba(255, 60, 60, 0)
+  );
+  animation: lf-blink 2.2s ease-in-out infinite;
+}
+
+.lf-tv {
+  animation: lf-tv 5s linear infinite;
+  will-change: opacity;
+}
+
+.lf-breath {
+  animation-duration: 5.5s;
+}
+
+/* The fire: a near glow quick, the room's slow, and sparks. */
+.lf-fire {
+  animation: lf-flame 0.9s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.lf-fire.slow {
+  animation: lf-flame 2.3s ease-in-out infinite;
+}
+
+.lf-spark {
+  border-radius: 50%;
+  background: #ffd27a;
+  opacity: 0;
+  animation: lf-spark 2s ease-out infinite;
+  will-change: opacity, transform;
+}
+
+/* Snow behind the panes: two sheets of flakes falling, one nearer. */
+.lf-pane {
+  overflow: hidden;
+}
+
+.lf-pane .lf-snow {
+  inset: -220px 0 0;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px)
+      12px 20px / 92px 110px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.4px)
+      54px 70px / 74px 110px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.2px)
+      30px 96px / 58px 55px;
+  animation: lf-fall 11s linear infinite;
+  will-change: transform;
+}
+
+.lf-pane .lf-snow.near {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.3px)
+      40px 16px / 128px 220px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1.2px, transparent 2px)
+      96px 128px / 110px 220px;
+  animation-duration: 8s;
+}
+
+/* The aurora, in the igloo's round window. */
+.lf-sky {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.lf-sky .lf-aurora {
+  height: 60%;
+  filter: blur(9px);
+  transform-origin: 50% 100%;
+  animation: lf-sway 10s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.lf-dust {
+  background: rgba(255, 240, 205, 0.75);
+  animation: lf-float 9s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+/* The record: a shine going round, only while the music plays. */
+.lf-platter {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.hs-wrap[data-music="on"] .lf-platter {
+  opacity: 1;
+}
+
+.hs-lifepic .lf-platter i {
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0) 0 8%,
+    rgba(255, 255, 255, 0.4) 13%,
+    rgba(255, 255, 255, 0) 19% 58%,
+    rgba(255, 255, 255, 0.3) 63%,
+    rgba(255, 255, 255, 0) 69%
+  );
+  animation: lf-turn 1.9s linear infinite;
+  animation-play-state: paused;
+}
+
+.hs-wrap[data-music="on"] .lf-platter i {
+  animation-play-state: running;
+}
+
+/* The lamp's light (life.ts, lampLight): a halo while it's on, and by day,
+   when the picture's lamp is unlit, its light too. Screened, as light adds
+   up; the room's warmth softly. */
+.lf-lamp {
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity 420ms ease;
+}
+
+.lf-lamp.lf-wash {
+  mix-blend-mode: soft-light;
+}
+
+.hs-stage[data-lamp="on"] .lf-lamp {
+  opacity: 1;
+}
+
+/* The lamp off: dark where it shone, and the room a touch darker. */
+.lf-off,
+.lf-unlit {
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.lf-off {
+  inset: 0;
+  background: rgba(14, 8, 30, 0.22);
+}
+
+.hs-stage[data-lamp="off"] :is(.lf-off, .lf-unlit) {
+  opacity: 1;
+}
+
+/* The seat is in front, over the dark: it darkens with the room. */
+.hs-stage[data-lamp="off"] .hs-front image {
+  filter: brightness(0.8);
+}
+
+/* Nothing moves while the Freezer is closed. */
+.fz-root[data-stage="closed"] .hs-life * {
+  animation-play-state: paused;
+}
+
+@keyframes lf-breathe {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes lf-blink {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  50%,
+  94% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lf-tv {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  13% {
+    opacity: 0.35;
+  }
+  31% {
+    opacity: 0.6;
+  }
+  36% {
+    opacity: 0.15;
+  }
+  58% {
+    opacity: 0.8;
+  }
+  64% {
+    opacity: 0.4;
+  }
+  82% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes lf-flame {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  22% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+  41% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+  63% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  80% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+@keyframes lf-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), -46px);
+  }
+}
+
+@keyframes lf-fall {
+  to {
+    transform: translateY(220px);
+  }
+}
+
+@keyframes lf-sway {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateX(-9%) skewX(-8deg) scaleY(0.9);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateX(9%) skewX(8deg) scaleY(1.12);
+  }
+}
+
+@keyframes lf-float {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 10px);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(14px, -16px);
+  }
+}
+
+@keyframes lf-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

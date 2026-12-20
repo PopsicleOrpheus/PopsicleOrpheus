@@ -1,0 +1,381 @@
+/* ---------- motion ---------- */
+
+@keyframes pb-sing {
+  from {
+    transform: rotate(-6deg) translateY(0);
+  }
+  to {
+    transform: rotate(6deg) translateY(-1px);
+  }
+}
+
+@keyframes pb-halo {
+  from {
+    opacity: 0.85;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+/* The mic jumps up, hangs while the buttons slide under it, then lands on
+   them with a squash. */
+@keyframes pb-hop {
+  0% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(calc(var(--pb-s) * -15px)) scale(0.96, 1.05);
+  }
+  40% {
+    transform: translateY(calc(var(--pb-s) * -17px));
+  }
+  64% {
+    transform: translateY(calc(var(--pb-s) * -14px));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  76% {
+    transform: scale(1.14, 0.86);
+  }
+  88% {
+    transform: translateY(calc(var(--pb-s) * -3px)) scale(0.97, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Mouth wide open while they come, snaps shut on landing, one more bite. */
+@keyframes pb-chomp {
+  0% {
+    transform: scale(0.9, 0.28);
+  }
+  20%,
+  66% {
+    transform: scale(1.1, 1.35);
+  }
+  76% {
+    transform: scale(0.9, 0.2);
+  }
+  84% {
+    transform: scale(1, 0.8);
+  }
+  92%,
+  100% {
+    transform: scale(0.9, 0.28);
+  }
+}
+
+/* Each button waits for the jump, is sucked toward the mic (--pb-eat-dx,
+   set in Bar.tsx), shrinks under it and is gone as the mic lands. */
+@keyframes pb-eaten {
+  0%,
+  12% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  70% {
+    transform: translateX(var(--pb-eat-dx, 0px))
+      translateY(calc(var(--pb-s) * 3px)) scale(0.55);
+    opacity: 1;
+  }
+  76%,
+  100% {
+    transform: translateX(var(--pb-eat-dx, 0px)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@keyframes pb-spit-hop {
+  0% {
+    transform: none;
+  }
+  22% {
+    transform: translateY(calc(var(--pb-s) * -8px)) scale(0.97, 1.04);
+  }
+  44% {
+    transform: scale(1.1, 0.9);
+  }
+  66% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pb-spit-mouth {
+  0% {
+    transform: scale(0.9, 0.28);
+  }
+  25%,
+  55% {
+    transform: scale(1.05, 1.2);
+  }
+  100% {
+    transform: scale(0.9, 0.28);
+  }
+}
+
+/* From under the mic back to its place, with a springy overshoot. */
+@keyframes pb-spat {
+  0% {
+    transform: translateX(var(--pb-eat-dx, 0px)) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: translateX(var(--pb-eat-dx, 0px)) scale(0.45);
+    opacity: 1;
+    animation-timing-function: var(--pb-spring);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes pb-jiggle {
+  from {
+    rotate: -2.6deg;
+  }
+  to {
+    rotate: 2.6deg;
+  }
+}
+
+@keyframes pb-poof {
+  to {
+    scale: 0.1;
+    opacity: 0;
+    margin-right: calc(
+      (var(--pb-btn-w) + var(--pb-lip-x) + var(--pb-gap)) * -1
+    );
+  }
+}
+
+@keyframes pb-room-open {
+  0% {
+    margin-right: calc(
+      (var(--pb-btn-w) + var(--pb-lip-x) + var(--pb-gap)) * -1
+    );
+  }
+  35%,
+  100% {
+    margin-right: 0;
+  }
+}
+
+@keyframes pb-room-close {
+  0%,
+  40% {
+    margin-right: 0;
+  }
+  100% {
+    margin-right: calc(
+      (var(--pb-btn-w) + var(--pb-lip-x) + var(--pb-gap)) * -1
+    );
+  }
+}
+
+@keyframes pb-key-pop {
+  0%,
+  22% {
+    scale: 0;
+    opacity: 0;
+    translate: 0 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  46% {
+    scale: 1.45;
+    translate: 0 calc(var(--pb-s) * -12px);
+  }
+  62% {
+    scale: 0.86;
+    translate: 0 0;
+  }
+  76% {
+    scale: 1.12;
+  }
+  89% {
+    scale: 0.97;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes pb-key-puff {
+  0% {
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+    opacity: 1;
+  }
+  24% {
+    scale: 1.25;
+    rotate: -10deg;
+    translate: 0 calc(var(--pb-s) * -10px);
+  }
+  70% {
+    scale: 0.25;
+    rotate: 220deg;
+    opacity: 0.9;
+    translate: 0 calc(var(--pb-s) * -6px);
+  }
+  100% {
+    scale: 0;
+    rotate: 280deg;
+    opacity: 0;
+    translate: 0 calc(var(--pb-s) * -6px);
+  }
+}
+
+@keyframes pb-ring {
+  0%,
+  26% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  38% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+@keyframes pb-keyspark {
+  0%,
+  28% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--pb-a)) translateX(0) scale(1);
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--pb-a))
+      translateX(calc(var(--pb-s) * 34px)) scale(0.3);
+  }
+}
+
+@keyframes pb-smoke {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--pb-a))
+      translateX(calc(var(--pb-s) * 4px)) scale(0.5);
+  }
+  58% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--pb-a))
+      translateX(calc(var(--pb-s) * 22px)) scale(1.7);
+  }
+}
+
+@keyframes pb-arrive {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes pb-badge-in {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes pb-working {
+  from {
+    filter: brightness(1);
+  }
+  to {
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes pb-think {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes pb-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes pb-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-mic,
+  .pb-mouth,
+  .pb-rest > *,
+  .pb-head,
+  .pb-eye,
+  .pb-face::after,
+  .pb-tab,
+  .pb-chevron,
+  .pb-slot,
+  .pb-ghost,
+  .pb-done,
+  .pb-badge,
+  .pb-mark,
+  .pb-mark *,
+  .pb-tour-ring,
+  .pb-tour-ring *,
+  .pb-bubble,
+  .pb-bubble *,
+  .pb-hat,
+  .pb-snow *,
+  .pb-clock,
+  .pb-cancel-mark,
+  .pb-tour-skip,
+  .pb-puff *,
+  .pb-burst *,
+  .pb-keyburst *,
+  .pb-mic .pb-face > :first-child {
+    animation: none !important;
+  }
+  .pb-face,
+  .pb-tab {
+    transition-timing-function: ease-out !important;
+  }
+}

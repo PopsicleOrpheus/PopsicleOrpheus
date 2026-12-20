@@ -1,0 +1,245 @@
+/*
+ * The bar in small in Settings → Buttons (ButtonsSettings.tsx): keys pop
+ * in and puff away as on the bar (bar.css, "data-from-settings"), and
+ * drag to change their order.
+ */
+
+.ps-preview-key {
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.ps-preview-face {
+  transition:
+    scale 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ps-preview[data-settling="true"] .ps-preview-key,
+.ps-preview-key[data-lifted="true"] {
+  transition: none;
+}
+
+.ps-preview-key[data-lifted="true"] {
+  z-index: 2;
+}
+
+.ps-preview-key[data-lifted="true"] .ps-preview-face {
+  scale: 1.12;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.35);
+}
+
+/* The row under the pointer, in the list below: its key lights up. */
+.ps-preview-key[data-hot="true"] .ps-preview-face {
+  box-shadow: 0 0 0 2px var(--color-logo-primary, #2f7bff);
+}
+
+/* The room opens (or closes) along the row; the face does the show, the
+   ring and sparks around it keep their size. */
+.ps-preview-key[data-coming="true"] {
+  animation: ps-room-in 620ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.ps-preview-key[data-coming="true"] .ps-preview-face {
+  animation: ps-key-in 620ms linear both;
+}
+
+.ps-preview-key[data-going="true"] {
+  animation: ps-room-out 420ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  pointer-events: none;
+}
+
+.ps-preview-key[data-going="true"] .ps-preview-face {
+  animation: ps-key-out 420ms linear both;
+}
+
+.ps-preview-burst {
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+}
+
+.ps-preview-burst::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid var(--color-logo-primary, #2f7bff);
+  opacity: 0;
+}
+
+.ps-preview-burst i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-logo-primary, #2f7bff);
+  opacity: 0;
+}
+
+.ps-preview-burst i:nth-child(1) {
+  --ps-a: -90deg;
+}
+.ps-preview-burst i:nth-child(2) {
+  --ps-a: -30deg;
+}
+.ps-preview-burst i:nth-child(3) {
+  --ps-a: 30deg;
+}
+.ps-preview-burst i:nth-child(4) {
+  --ps-a: 90deg;
+}
+.ps-preview-burst i:nth-child(5) {
+  --ps-a: 150deg;
+}
+.ps-preview-burst i:nth-child(6) {
+  --ps-a: 210deg;
+}
+
+.ps-preview-key[data-coming="true"] .ps-preview-burst::before {
+  animation: ps-ring 620ms ease-out both;
+}
+
+.ps-preview-key[data-coming="true"] .ps-preview-burst i {
+  animation: ps-spark 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.ps-preview-key[data-going="true"] .ps-preview-burst i {
+  width: 7px;
+  height: 7px;
+  background: var(--color-ink-3, #8a8f99);
+  animation: ps-smoke 420ms ease-out both;
+}
+
+@keyframes ps-room-in {
+  0% {
+    margin-right: -2.5rem;
+  }
+  30%,
+  100% {
+    margin-right: 0;
+  }
+}
+
+@keyframes ps-room-out {
+  0%,
+  40% {
+    margin-right: 0;
+  }
+  100% {
+    margin-right: -2.5rem;
+  }
+}
+
+@keyframes ps-key-in {
+  0%,
+  22% {
+    scale: 0;
+    opacity: 0;
+    rotate: -20deg;
+  }
+  24% {
+    opacity: 1;
+  }
+  50% {
+    scale: 1.35;
+    translate: 0 -6px;
+  }
+  66% {
+    scale: 0.88;
+    translate: 0 0;
+  }
+  82% {
+    scale: 1.08;
+  }
+  100% {
+    scale: 1;
+    opacity: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes ps-key-out {
+  0% {
+    scale: 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  24% {
+    scale: 1.2;
+    rotate: -10deg;
+    translate: 0 -5px;
+  }
+  70% {
+    scale: 0.25;
+    rotate: 200deg;
+    opacity: 0.9;
+  }
+  100% {
+    scale: 0;
+    rotate: 260deg;
+    opacity: 0;
+  }
+}
+
+@keyframes ps-ring {
+  0%,
+  30% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  42% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+@keyframes ps-spark {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--ps-a)) translateX(0) scale(1);
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--ps-a)) translateX(26px)
+      scale(0.3);
+  }
+}
+
+@keyframes ps-smoke {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--ps-a)) translateX(3px)
+      scale(0.5);
+  }
+  58% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--ps-a)) translateX(18px)
+      scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-preview-key,
+  .ps-preview-face,
+  .ps-preview-burst::before,
+  .ps-preview-burst i {
+    animation-duration: 1ms !important;
+  }
+}

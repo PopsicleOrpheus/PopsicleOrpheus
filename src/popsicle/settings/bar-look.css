@@ -1,0 +1,869 @@
+/*
+ * Settings in the bar's style (barLook.ts): the window takes the bar's
+ * colors and its style's look, so with the Isola bar Settings are a black
+ * island too, with Hardware ivory and real keys, and so on.
+ *
+ * Colors come from the bar's own variables (appearance.ts sets them here as
+ * on the bar), so a bar recolored by hand recolors Settings as well:
+ *   --pb-bar        the bar           --pb-icon        what's drawn on it
+ *   --pb-button     a key's face      --pb-button-edge its edge and lip
+ *   --pb-mascot-bg  the mic (accent)  --pb-mascot      what's drawn on it
+ *   --pb-mascot-edge the mic's edge
+ * The app's color tokens (theme.css) are pointed at them, which recolors
+ * every page; the shared controls (data-ui hooks in components/ui) also
+ * take each style's shapes. Tokens need !important: the chosen look
+ * (useBrand.ts) sets some of them inline.
+ */
+
+:root[data-bar-style] {
+  --color-text: var(--pb-icon) !important;
+  --color-plum: var(--pb-icon) !important;
+  --color-mid-gray: color-mix(
+    in srgb,
+    var(--pb-icon) 52%,
+    var(--pb-bar)
+  ) !important;
+  --color-logo-primary: var(--pb-mascot-bg) !important;
+  --color-background-ui: var(--pb-mascot-bg) !important;
+  --color-wordmark: var(--pb-mascot-bg) !important;
+  /* What's drawn on the accent, as the icon on the mic. */
+  --bl-on-accent: var(--pb-mascot);
+  --scrollbar-thumb: color-mix(in srgb, var(--pb-icon) 22%, transparent);
+}
+
+:root[data-bar-tone="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-bar-tone="light"] {
+  color-scheme: light;
+}
+
+:root[data-bar-style] body {
+  background: var(--color-background);
+}
+
+/* Things on the accent take the mic's icon color (black on Isola's white
+   mic, white on the others). */
+:root[data-bar-style] [data-ui="button"][data-variant="primary"],
+:root[data-bar-style] [data-ui="radio"][data-checked="true"],
+:root[data-bar-style] [data-ui="on-accent"],
+:root[data-bar-style] [data-ui="nav"][aria-current="page"],
+:root[data-bar-style] [data-ui="nav"][aria-current="page"] svg {
+  color: var(--bl-on-accent);
+}
+
+:root[data-bar-style] [data-ui="sidebar"] {
+  border-color: transparent;
+}
+
+:root[data-bar-style] [data-ui="nav"][aria-current="page"] {
+  background: var(--pb-mascot-bg);
+}
+
+:root[data-bar-style] [data-ui="switch"]::after {
+  border-color: transparent;
+}
+
+/* Rules here sit outside Tailwind's layers and win over its hover and
+   checked states, so those are given again. */
+:root[data-bar-style] input:checked + [data-ui="switch"] {
+  background: var(--pb-mascot-bg);
+}
+
+:root[data-bar-style] [data-ui="button"]:hover:not(:disabled),
+:root[data-bar-style] [data-ui="nav"]:hover {
+  filter: brightness(1.07);
+}
+
+:root[data-bar-tone="dark"] [data-ui="button"]:hover:not(:disabled),
+:root[data-bar-tone="dark"] [data-ui="nav"]:hover {
+  filter: brightness(1.18);
+}
+
+:root[data-bar-style] input:checked + [data-ui="switch"]::after {
+  background: var(--bl-on-accent);
+}
+
+/* ---------- Isola: a black island, round keys, no chrome ---------- */
+
+:root[data-bar-style="island"] {
+  --color-background: var(--pb-bar) !important;
+  --color-surface: color-mix(
+    in srgb,
+    var(--pb-icon) 8%,
+    var(--pb-bar)
+  ) !important;
+}
+
+:root[data-bar-style="island"] [data-ui="sidebar"] {
+  background: var(--pb-bar);
+}
+
+:root[data-bar-style="island"] [data-ui="nav"] {
+  border-radius: 999px;
+}
+
+:root[data-bar-style="island"] [data-ui="card"] {
+  border-color: transparent;
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+:root[data-bar-style="island"] [data-ui="card"] > div > * {
+  border-color: color-mix(in srgb, var(--pb-icon) 9%, transparent);
+}
+
+:root[data-bar-style="island"] [data-ui="button"] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+:root[data-bar-style="island"] [data-ui="button"][data-variant="secondary"] {
+  background: color-mix(in srgb, var(--pb-icon) 14%, var(--pb-bar));
+  border-color: transparent;
+}
+
+:root[data-bar-style="island"] [data-ui="field"] {
+  background: color-mix(in srgb, var(--pb-icon) 13%, var(--pb-bar));
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+:root[data-bar-style="island"] [data-ui="switch"] {
+  background: color-mix(in srgb, var(--pb-icon) 22%, var(--pb-bar));
+}
+
+:root[data-bar-style="island"] [data-ui="switch"]::after {
+  background: color-mix(in srgb, var(--pb-icon) 80%, var(--pb-bar));
+  box-shadow: none;
+}
+
+:root[data-bar-style="island"] [data-ui="title"] {
+  font-weight: 700;
+}
+
+/* Isola with its black bar: all black, the window read as a blot next to
+   the bar. It stays light, drawn in the bar's black: black edges on the
+   cards and fields, black keys and switches, the open section a black
+   pill. (A light Isola bar keeps the rules above.) */
+:root[data-bar-style="island"][data-bar-tone="dark"] {
+  color-scheme: light;
+  --color-text: var(--pb-bar) !important;
+  --color-plum: var(--pb-bar) !important;
+  --color-mid-gray: color-mix(in srgb, var(--pb-bar) 50%, #ffffff) !important;
+  --color-background: color-mix(in srgb, var(--pb-bar) 5%, #ffffff) !important;
+  --color-surface: #ffffff !important;
+  --color-logo-primary: var(--pb-bar) !important;
+  --color-background-ui: var(--pb-bar) !important;
+  --color-wordmark: var(--pb-bar) !important;
+  --bl-on-accent: #ffffff;
+  --bl-edge: color-mix(in srgb, var(--pb-bar) 88%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--pb-bar) 26%, transparent);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="sidebar"] {
+  background: #ffffff;
+  border-inline-end: 1.5px solid var(--bl-edge);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"]
+  [data-ui="nav"][aria-current="page"] {
+  background: var(--pb-bar);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="card"] {
+  border: 1.5px solid var(--bl-edge);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"]
+  [data-ui="card"]
+  > div
+  > * {
+  border-color: color-mix(in srgb, var(--pb-bar) 12%, transparent);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"]
+  [data-ui="button"][data-variant="secondary"],
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="field"] {
+  background: #ffffff;
+  border: 1.5px solid var(--bl-edge);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="switch"] {
+  background: color-mix(in srgb, var(--pb-bar) 16%, #ffffff);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="switch"]::after {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"]
+  input:checked
+  + [data-ui="switch"] {
+  background: var(--pb-bar);
+}
+
+:root[data-bar-style="island"][data-bar-tone="dark"] [data-ui="footer"] {
+  border-color: var(--bl-edge);
+}
+
+/* ---------- Vetro: light (or dark) glass, capsules ---------- */
+
+:root[data-bar-style="glass"] {
+  --color-background: color-mix(
+    in srgb,
+    var(--pb-bar) 88%,
+    var(--pb-icon)
+  ) !important;
+  --color-surface: color-mix(
+    in srgb,
+    var(--pb-bar) 62%,
+    transparent
+  ) !important;
+  --bl-glass-edge: color-mix(in srgb, white 55%, transparent);
+}
+
+:root[data-bar-style="glass"][data-bar-tone="dark"] {
+  --bl-glass-edge: color-mix(in srgb, white 12%, transparent);
+}
+
+/* Something to see through the glass: soft light in the accent. */
+:root[data-bar-style="glass"] body {
+  background:
+    radial-gradient(
+      70% 55% at 0% 0%,
+      color-mix(in srgb, var(--pb-mascot-bg) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 100% 100%,
+      color-mix(in srgb, var(--pb-mascot-bg) 14%, transparent),
+      transparent 70%
+    ),
+    var(--color-background);
+}
+
+:root[data-bar-style="glass"] [data-ui="sidebar"] {
+  background: color-mix(in srgb, var(--pb-bar) 40%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-color: var(--bl-glass-edge);
+}
+
+:root[data-bar-style="glass"] [data-ui="nav"] {
+  border-radius: 999px;
+}
+
+:root[data-bar-style="glass"] [data-ui="card"],
+:root[data-bar-style="glass"] [data-ui="menu"] {
+  background: var(--color-surface);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-color: var(--bl-glass-edge);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 var(--bl-glass-edge),
+    0 10px 30px -16px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-bar-style="glass"] [data-ui="button"],
+:root[data-bar-style="glass"] [data-ui="field"] {
+  border-radius: 999px;
+}
+
+:root[data-bar-style="glass"] textarea[data-ui="field"] {
+  border-radius: 16px;
+}
+
+:root[data-bar-style="glass"] [data-ui="button"][data-variant="secondary"],
+:root[data-bar-style="glass"] [data-ui="field"] {
+  background: color-mix(in srgb, var(--pb-bar) 55%, transparent);
+  border-color: var(--bl-glass-edge);
+  box-shadow: inset 0 1px 0 var(--bl-glass-edge);
+}
+
+:root[data-bar-style="glass"] [data-ui="switch"] {
+  background: color-mix(in srgb, var(--pb-icon) 16%, transparent);
+}
+
+:root[data-bar-style="glass"] [data-ui="switch"]::after {
+  background: #ffffff;
+}
+
+/* ---------- Hardware: ivory panel, real keys, an orange LED ---------- */
+
+:root[data-bar-style="hardware"] {
+  --color-background: var(--pb-bar) !important;
+  --color-surface: var(--pb-button) !important;
+  --bl-rim: color-mix(in srgb, var(--pb-bar) 78%, black);
+  --bl-mono: "SF Mono", ui-monospace, Menlo, monospace;
+}
+
+:root[data-bar-style="hardware"] [data-ui="sidebar"] {
+  background: color-mix(in srgb, var(--pb-bar) 94%, black);
+  border-color: var(--bl-rim);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Labels printed on the panel. */
+:root[data-bar-style="hardware"] [data-ui="title"],
+:root[data-bar-style="hardware"] [data-ui="group-title"],
+:root[data-bar-style="hardware"] [data-ui="nav-group"] {
+  font-family: var(--bl-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+:root[data-bar-style="hardware"] [data-ui="title"] {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+:root[data-bar-style="hardware"] [data-ui="group-title"] {
+  font-size: 11px;
+}
+
+:root[data-bar-style="hardware"] [data-ui="nav"] {
+  position: relative;
+  border-radius: 7px;
+}
+
+/* The section that's on: a key held down, with its LED lit. */
+:root[data-bar-style="hardware"] [data-ui="nav"][aria-current="page"] {
+  background: color-mix(in srgb, var(--pb-bar) 86%, black);
+  color: var(--pb-icon);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-bar-style="hardware"] [data-ui="nav"][aria-current="page"] svg {
+  color: var(--pb-icon);
+}
+
+:root[data-bar-style="hardware"] [data-ui="nav"][aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--pb-mascot-bg);
+  box-shadow: 0 0 6px 1px var(--pb-mascot-bg);
+}
+
+/* A section's tab (under its title): room for the LED after the name. */
+:root[data-bar-style="hardware"]
+  [role="tab"][data-ui="nav"][aria-current="page"] {
+  padding-inline-end: 22px;
+}
+
+:root[data-bar-style="hardware"] [data-ui="card"] {
+  border-color: var(--bl-rim);
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-button) 55%, white),
+    var(--pb-button)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 8px 18px -12px rgba(60, 50, 30, 0.35);
+}
+
+/* Buttons are keys: a face over a solid edge, that sinks when pressed. */
+:root[data-bar-style="hardware"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ) {
+  border-radius: 7px;
+  border-color: var(--bl-rim);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-button) 45%, white),
+    var(--pb-button)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 var(--pb-button-edge);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+:root[data-bar-style="hardware"] [data-ui="button"][data-variant="primary"] {
+  border-color: var(--pb-mascot-edge);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pb-mascot-bg) 80%, white),
+    var(--pb-mascot-bg)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="hardware"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pb-button-edge);
+}
+
+:root[data-bar-style="hardware"] [data-ui="field"] {
+  border-color: var(--bl-rim);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pb-button) 70%, white);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-bar-style="hardware"] [data-ui="switch"] {
+  background: color-mix(in srgb, var(--pb-bar) 72%, black);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-bar-style="hardware"] input:checked + [data-ui="switch"] {
+  background: var(--pb-mascot-bg);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.25),
+    0 0 8px color-mix(in srgb, var(--pb-mascot-bg) 60%, transparent);
+}
+
+:root[data-bar-style="hardware"] [data-ui="switch"]::after,
+:root[data-bar-style="hardware"] input:checked + [data-ui="switch"]::after {
+  background: linear-gradient(180deg, #ffffff, var(--pb-button));
+  box-shadow:
+    0 1px 0 var(--pb-button-edge),
+    0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Giocosa: thick grey edges, chunky colored keys ---------- */
+
+:root[data-bar-style="playful"] {
+  --color-background: color-mix(
+    in srgb,
+    var(--pb-bar) 94%,
+    var(--pb-icon)
+  ) !important;
+  --color-surface: var(--pb-bar) !important;
+  --bl-edge: color-mix(in srgb, var(--pb-icon) 18%, var(--pb-bar));
+  --bl-round:
+    ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+}
+
+:root[data-bar-style="playful"] [data-ui="title"],
+:root[data-bar-style="playful"] [data-ui="group-title"],
+:root[data-bar-style="playful"] [data-ui="nav"] {
+  font-family: var(--bl-round);
+  font-weight: 700;
+}
+
+:root[data-bar-style="playful"] [data-ui="title"] {
+  font-weight: 800;
+}
+
+:root[data-bar-style="playful"] [data-ui="sidebar"] {
+  background: var(--pb-bar);
+  border-color: var(--bl-edge);
+  border-inline-end-width: 2px;
+}
+
+:root[data-bar-style="playful"] [data-ui="nav"] {
+  border-radius: 12px;
+}
+
+:root[data-bar-style="playful"] [data-ui="nav"][aria-current="page"] {
+  box-shadow: 0 3px 0 var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="playful"] [data-ui="card"],
+:root[data-bar-style="playful"] [data-ui="menu"] {
+  border: 2px solid var(--bl-edge);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--bl-edge);
+}
+
+:root[data-bar-style="playful"] [data-ui="card"] > div > :not(:last-child) {
+  border-color: var(--bl-edge);
+  border-bottom-width: 2px;
+}
+
+:root[data-bar-style="playful"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ) {
+  border: 2px solid var(--bl-edge);
+  border-radius: 14px;
+  font-family: var(--bl-round);
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--bl-edge);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+:root[data-bar-style="playful"] [data-ui="button"][data-variant="primary"] {
+  border-color: var(--pb-mascot-edge);
+  box-shadow: 0 4px 0 var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="playful"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--bl-edge);
+}
+
+:root[data-bar-style="playful"] [data-ui="field"] {
+  border: 2px solid var(--bl-edge);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+:root[data-bar-style="playful"] [data-ui="switch"] {
+  background: var(--bl-edge);
+  box-shadow: inset 0 0 0 2px var(--bl-edge);
+}
+
+:root[data-bar-style="playful"] input:checked + [data-ui="switch"] {
+  box-shadow: inset 0 0 0 2px var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="playful"] [data-ui="switch"]::after {
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--bl-edge);
+}
+
+/* ---------- Cartoon 3D: convex keys with a lip, a navy outline ---------- */
+
+:root[data-bar-style="cartoon"] {
+  --color-background: var(--pb-bar) !important;
+  --color-surface: var(--pb-button) !important;
+  --bl-round:
+    ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="title"],
+:root[data-bar-style="cartoon"] [data-ui="group-title"],
+:root[data-bar-style="cartoon"] [data-ui="nav"] {
+  font-family: var(--bl-round);
+  font-weight: 700;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="title"] {
+  font-weight: 800;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="sidebar"] {
+  background: color-mix(in srgb, var(--pb-bar) 92%, var(--pb-icon));
+  border-color: var(--pb-button-edge);
+  border-inline-end-width: 2px;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="nav"] {
+  border-radius: 14px;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="nav"][aria-current="page"] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-mascot-bg) 78%, white),
+    var(--pb-mascot-bg) 60%
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--pb-mascot-edge),
+    0 3px 0 var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="cartoon"] [data-ui="card"],
+:root[data-bar-style="cartoon"] [data-ui="menu"] {
+  border: 2px solid var(--pb-button-edge);
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-button) 88%, white),
+    var(--pb-button) 45%
+  );
+  box-shadow: 0 5px 0 var(--pb-button-edge);
+}
+
+:root[data-bar-style="cartoon"] [data-ui="card"] > div > * {
+  border-color: color-mix(in srgb, var(--pb-button-edge) 60%, transparent);
+}
+
+:root[data-bar-style="cartoon"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ) {
+  border: 2px solid var(--pb-button-edge);
+  border-radius: 14px;
+  font-family: var(--bl-round);
+  font-weight: 700;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-button) 75%, white),
+    var(--pb-button) 60%
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 4px 0 var(--pb-button-edge);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+:root[data-bar-style="cartoon"] [data-ui="button"][data-variant="primary"] {
+  border-color: var(--pb-mascot-edge);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pb-mascot-bg) 78%, white),
+    var(--pb-mascot-bg) 60%
+  );
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 4px 0 var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="cartoon"]
+  [data-ui="button"]:is(
+    [data-variant="primary"],
+    [data-variant="secondary"],
+    [data-variant="outline"]
+  ):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--pb-button-edge);
+}
+
+:root[data-bar-style="cartoon"] [data-ui="field"] {
+  border: 2px solid var(--pb-button-edge);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--pb-button) 80%, var(--pb-bar));
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+:root[data-bar-style="cartoon"] [data-ui="switch"] {
+  background: color-mix(in oklab, var(--pb-button) 70%, var(--pb-bar));
+  box-shadow: inset 0 0 0 2px var(--pb-button-edge);
+}
+
+:root[data-bar-style="cartoon"] input:checked + [data-ui="switch"] {
+  box-shadow: inset 0 0 0 2px var(--pb-mascot-edge);
+}
+
+:root[data-bar-style="cartoon"] [data-ui="switch"]::after {
+  background: linear-gradient(180deg, #ffffff, #e6e9f0);
+  box-shadow: 0 2px 0 var(--pb-button-edge);
+}
+
+/* ======================================================================
+   Carta: Settings on the sheet resting on the bar (frame.tsx, Slab;
+   docs/mockups/impostazioni-carta.html). Warm paper, white cards, quiet
+   grey text, and every control in the bar's matte ink (--ps-ink, a dark of
+   the bar's family, barLook.ts): never a brand blue. The style rules above
+   are off here (no data-bar-style), so these stand alone.
+   ====================================================================== */
+
+:root[data-paper] {
+  color-scheme: light;
+  --color-text: #23211d !important;
+  --color-plum: #23211d !important;
+  --color-mid-gray: #968e83 !important;
+  --color-background: var(--ps-paper, #f8f6f2) !important;
+  --color-surface: #ffffff !important;
+  --color-logo-primary: var(--ps-ink, #1e1e1e) !important;
+  --color-background-ui: var(--ps-ink, #1e1e1e) !important;
+  --color-wordmark: var(--ps-ink, #1e1e1e) !important;
+  --color-line: rgba(60, 45, 20, 0.12) !important;
+  --color-line-strong: rgba(60, 45, 20, 0.3) !important;
+  --color-wash: rgba(60, 45, 20, 0.05) !important;
+  --bl-on-accent: #ffffff;
+  --scrollbar-thumb: rgba(60, 45, 20, 0.16);
+  --ps-round:
+    ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+}
+
+:root[data-paper] body {
+  background: transparent;
+}
+
+:root[data-paper] [data-ui="title"] {
+  font-family: var(--ps-round);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+:root[data-paper] [data-ui="group-title"] {
+  font-family: var(--ps-round);
+  font-weight: 600;
+  color: #5f594f;
+}
+
+:root[data-paper] [data-ui="card"] {
+  border: 0;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.1),
+    0 1px 2px rgba(60, 45, 20, 0.06);
+}
+
+:root[data-paper] [data-ui="card"] > div > * {
+  border-color: rgba(60, 45, 20, 0.12);
+}
+
+/* Switches: a warm grey off, the bar's ink on. */
+:root[data-paper] [data-ui="switch"] {
+  background: #e3ded5;
+}
+
+:root[data-paper] [data-ui="switch"]::after {
+  border-color: transparent;
+  background: #ffffff;
+  box-shadow:
+    0 1px 3px rgba(40, 30, 10, 0.25),
+    0 0 0 0.5px rgba(40, 30, 10, 0.06);
+}
+
+:root[data-paper] input:checked + [data-ui="switch"] {
+  background: var(--ps-ink, #1e1e1e);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-paper] input:checked + [data-ui="switch"]::after {
+  background: #ffffff;
+}
+
+:root[data-paper] input:focus-visible + [data-ui="switch"] {
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--ps-ink, #1e1e1e) 25%, transparent);
+}
+
+/* Menus and fields: white, a hairline, no heavy borders. */
+:root[data-paper] [data-ui="field"] {
+  border-color: transparent;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #23211d;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.2),
+    0 1px 2px rgba(60, 45, 20, 0.06);
+}
+
+:root[data-paper] [data-ui="field"]:hover:not(:disabled) {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.35),
+    0 1px 2px rgba(60, 45, 20, 0.08);
+}
+
+:root[data-paper] [data-ui="menu"] {
+  border: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.14),
+    0 12px 30px -12px rgba(60, 45, 20, 0.35);
+}
+
+:root[data-paper] [data-ui="button"] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+:root[data-paper] [data-ui="button"][data-variant="primary"] {
+  border-color: transparent;
+  background: var(--ps-ink, #1e1e1e);
+  color: #ffffff;
+}
+
+:root[data-paper] [data-ui="button"][data-variant="secondary"] {
+  border-color: transparent;
+  background: #ffffff;
+  color: #23211d;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.2),
+    0 1px 2px rgba(60, 45, 20, 0.06);
+}
+
+:root[data-paper] [data-ui="button"]:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+:root[data-paper]
+  [data-ui="button"][data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(1.25);
+}
+
+:root[data-paper] [data-ui="radio"][data-checked="true"],
+:root[data-paper] [data-ui="on-accent"] {
+  color: #ffffff;
+}
+
+:root[data-paper] [data-ui="slider"] {
+  accent-color: var(--ps-ink, #1e1e1e);
+}
+
+:root[data-paper] [data-ui="footer"] {
+  border-color: rgba(60, 45, 20, 0.1);
+  background: transparent;
+}
+
+/* The page's tabs: a segmented control, the open one a white key. */
+:root[data-paper] [role="tablist"] {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  gap: 0;
+  margin-inline-start: 0;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ps-paper, #f8f6f2) 88%, #8a7a5c);
+  box-shadow: inset 0 0.5px 1px rgba(60, 45, 20, 0.12);
+}
+
+:root[data-paper] [role="tablist"] [role="tab"] {
+  border-radius: 8px;
+  padding: 5px 14px;
+  font-weight: 600;
+  color: #8d867c;
+  background: transparent;
+}
+
+:root[data-paper] [role="tablist"] [role="tab"]:hover {
+  color: #23211d;
+  background: transparent;
+}
+
+:root[data-paper] [role="tablist"] [role="tab"][aria-selected="true"] {
+  color: #23211d;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 0.5px rgba(60, 45, 20, 0.1),
+    0 2px 5px -1px rgba(60, 45, 20, 0.18);
+}
+
+/* Shortcuts read as keys at a glance: white keycaps with a firm edge and a
+   drop, not faint outlines (ShortcutsSettings.tsx draws them as <kbd>). */
+:root[data-paper] kbd {
+  border-color: rgba(60, 45, 20, 0.32);
+  border-bottom-color: rgba(60, 45, 20, 0.5);
+  background: #ffffff;
+  color: #23211d;
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.08);
+}

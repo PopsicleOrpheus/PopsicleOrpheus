@@ -1,0 +1,471 @@
+/* The opening (main.ts): the film's canvas over the whole screen, a light
+   veil behind it, and the puddle and the stick going into the bar. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#dim {
+  position: fixed;
+  inset: 0;
+  background: #06070c;
+  opacity: 0;
+  transition: opacity 0.45s;
+  pointer-events: none;
+}
+
+#dim[data-on="true"] {
+  opacity: 0.22;
+}
+
+#blob {
+  position: fixed;
+  border-radius: 50%;
+  background: #121216;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#stick {
+  position: fixed;
+  width: 10px;
+  height: 34px;
+  border-radius: 5px 5px 6px 6px;
+  background: linear-gradient(90deg, #e9c493, #d8a86f);
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#waking {
+  position: fixed;
+  left: 50%;
+  top: 64%;
+  translate: -50% 0;
+  color: #fff;
+  font:
+    500 13px -apple-system,
+    system-ui,
+    sans-serif;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+#waking[data-on="true"] {
+  opacity: 0.9;
+}
+
+/* ---- what the opening asks: a sheet of paper beside Popsicle (sheet.ts),
+   the "Carta" of Settings. Clicks reach it: intro.rs lets them through
+   where the page says (`popsicle_intro_hot`). ---- */
+
+#sheet {
+  --paper: #f8f6f2;
+  --ink: #1e1e1e;
+  --text: #1d1f24;
+  --muted: #7d818b;
+  --edge: #ebe7df;
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 380px;
+  padding: 20px 20px 16px;
+  display: grid;
+  gap: 11px;
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 20px;
+  box-shadow:
+    0 30px 70px -20px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  font:
+    13px/1.45 -apple-system,
+    system-ui,
+    sans-serif;
+  opacity: 0;
+  transform: translateX(-14px) scale(0.97);
+  transition:
+    opacity 0.28s,
+    transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+  pointer-events: none;
+  cursor: default;
+}
+#sheet[data-on="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+#sheet .tail {
+  position: absolute;
+  left: -10px;
+  top: 120px;
+  border: 11px solid transparent;
+  border-left: 0;
+  border-right-color: var(--paper);
+}
+#sheet h3 {
+  margin: 0;
+  font:
+    600 24px/1.1 ui-rounded,
+    -apple-system,
+    system-ui,
+    sans-serif;
+  color: #17191f;
+}
+#sheet .s-sub {
+  margin: -4px 0 2px;
+  color: #6a6e78;
+  font-size: 13.5px;
+}
+#sheet .s-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+#sheet .s-tiny {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -3px;
+}
+#sheet .s-tiny.strong {
+  color: #b4530b;
+  font-weight: 600;
+}
+#sheet svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sheet .private {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 11px;
+  align-items: center;
+  background: var(--ink);
+  color: #f5f5f7;
+  border-radius: 14px;
+  padding: 11px 13px;
+}
+#sheet .private.small {
+  grid-template-columns: 24px 1fr;
+  padding: 7px 10px;
+}
+#sheet .private .lock {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+}
+#sheet .private.small .lock {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+#sheet .private b {
+  display: block;
+  font-size: 13.5px;
+}
+#sheet .private small {
+  display: block;
+  font-size: 12px;
+  color: #c4c6cc;
+  line-height: 1.4;
+}
+#sheet .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#sheet button {
+  font: inherit;
+  cursor: pointer;
+}
+#sheet .chip {
+  border: 1px solid #d7d3cb;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-weight: 500;
+  color: #23252b;
+}
+#sheet .chip.more {
+  border-style: dashed;
+  color: #6a6e78;
+}
+#sheet .chips.all {
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 2px;
+  margin-top: -4px;
+}
+#sheet .chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+#sheet .row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+  background: #fff;
+  border-radius: 13px;
+  padding: 10px 11px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+#sheet .row.ok {
+  box-shadow: inset 0 0 0 1px #bfe3cc;
+}
+#sheet .row b {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+#sheet .row small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+#sheet .ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #efece6;
+  color: var(--ink);
+}
+#sheet .ic.dark {
+  background: var(--ink);
+  color: #fff;
+}
+#sheet .picks {
+  display: grid;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 2px;
+  margin-top: -4px;
+}
+#sheet .pick {
+  text-align: left;
+  border: 1px solid #d7d3cb;
+  background: #fff;
+  border-radius: 11px;
+  padding: 7px 11px;
+  color: #23252b;
+}
+#sheet .pick b {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+}
+#sheet .pick small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+#sheet .pick[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+#sheet .pick[aria-pressed="true"] small {
+  color: #c4c6cc;
+}
+#sheet .pick[data-hover] {
+  border-color: var(--ink);
+}
+#sheet .done {
+  color: #1f8a4c;
+  font-weight: 600;
+}
+#sheet .sw {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: #d4d0c8;
+  transition: background 0.2s;
+}
+#sheet .sw::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+#sheet .sw[aria-checked="true"] {
+  background: var(--ink);
+}
+#sheet .sw[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+#sheet .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+#sheet .actions.end {
+  justify-content: flex-end;
+}
+#sheet .primary,
+#sheet .small {
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#sheet .primary {
+  padding: 10px 20px;
+  font-size: 13.5px;
+}
+#sheet .small {
+  padding: 7px 13px;
+  font-size: 12.5px;
+}
+#sheet .link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#sheet .prog-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  font-size: 12.5px;
+  color: #555a63;
+  font-variant-numeric: tabular-nums;
+}
+#sheet .prog {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: #e6e2da;
+  overflow: hidden;
+}
+#sheet .prog i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  border-radius: 3px;
+  transition: width 0.3s linear;
+}
+
+/* Keys under the pointer (main.ts sets data-hover: the window never gets a
+   hover of its own) and pressed. */
+#sheet button {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.08s,
+    color 0.15s;
+}
+#sheet .primary[data-hover],
+#sheet .small[data-hover] {
+  background: #000;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  transform: translateY(-1px);
+}
+#sheet .chip[data-hover] {
+  border-color: var(--ink);
+  box-shadow: 0 2px 8px -3px rgba(0, 0, 0, 0.3);
+}
+#sheet .chip[aria-pressed="true"][data-hover] {
+  background: #000;
+}
+#sheet .link[data-hover] {
+  color: var(--ink);
+}
+#sheet .sw[data-hover] {
+  box-shadow: 0 0 0 3px rgba(30, 30, 30, 0.14);
+}
+#sheet button:active {
+  transform: scale(0.96);
+}
+
+/* What Popsicle says over its head before it melts. */
+#say {
+  position: fixed;
+  translate: -50% -100%;
+  background: #fff;
+  color: #1d1f24;
+  border-radius: 14px;
+  padding: 8px 13px;
+  font:
+    600 14px -apple-system,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+#say[data-on="true"] {
+  opacity: 1;
+}
+/* Getting ready: the dots after the words come and go. */
+#say[data-dots="true"] {
+  animation: say-wait 1.6s ease-in-out infinite;
+}
+@keyframes say-wait {
+  50% {
+    color: #6b6f78;
+  }
+}
+#say::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}

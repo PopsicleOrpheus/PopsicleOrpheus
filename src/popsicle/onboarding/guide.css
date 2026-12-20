@@ -1,0 +1,162 @@
+/* The mascot that walks you through onboarding (Guide.tsx, which sets its
+   size and its feet, where it scales and turns from). */
+.og {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  filter: drop-shadow(0 3px 3px rgba(29, 39, 64, 0.18));
+}
+.og-body {
+  width: 100%;
+  height: 100%;
+}
+.og-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Only the mascot itself takes clicks (a dance), never the space around. */
+.og-body svg > image,
+.og-body svg > g {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---------- eyes ---------- */
+
+.og-gaze {
+  translate: var(--og-gx, 0) var(--og-gy, 0);
+  transition: translate 160ms ease-out;
+}
+
+/* ---------- moods: what it does while it waits on a screen ---------- */
+
+/* Ready: every few seconds a little jump. */
+.og[data-mood="go"] .og-body {
+  animation: og-go 2.6s ease-in-out 0.4s infinite;
+}
+@keyframes og-go {
+  0%,
+  70%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+  76% {
+    translate: 0 0;
+    scale: 1.1 0.9;
+  }
+  84% {
+    translate: 0 -12px;
+    scale: 0.95 1.06;
+  }
+  92% {
+    translate: 0 0;
+    scale: 1.06 0.94;
+  }
+}
+
+/* Still waiting (the button is greyed out): swaying. */
+.og[data-mood="wait"] .og-body {
+  animation: og-wait 3.2s ease-in-out infinite;
+}
+@keyframes og-wait {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
+/* Showing what to do first: leans in, bobbing. */
+.og[data-mood="point"] .og-body {
+  animation: og-point 1.1s ease-in-out infinite;
+}
+@keyframes og-point {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 6deg;
+  }
+  50% {
+    translate: 0 -5px;
+    rotate: 10deg;
+  }
+}
+
+/* Mid-hop: a spin of joy. */
+.og[data-mood="hop"] .og-body {
+  animation: og-hop 640ms ease-in-out;
+}
+@keyframes og-hop {
+  0% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: -14deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* ---------- acts: short, over the mood ---------- */
+
+/* Hello: it already waves in the picture; it wiggles along. */
+.og[data-act="wave"] .og-body {
+  animation: og-hello 1.8s ease-in-out;
+}
+@keyframes og-hello {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  15%,
+  45% {
+    rotate: -7deg;
+  }
+  30%,
+  60% {
+    rotate: 4deg;
+  }
+  78% {
+    rotate: -3deg;
+  }
+}
+
+/* A dance: hops side to side. */
+.og[data-act="dance"] .og-body {
+  animation: og-dance 0.65s ease-in-out 2;
+}
+@keyframes og-dance {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: -3px -8px;
+    rotate: -10deg;
+  }
+  50% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  75% {
+    translate: 3px -8px;
+    rotate: 10deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .og .og-body {
+    animation: none !important;
+  }
+}

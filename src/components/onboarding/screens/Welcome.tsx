@@ -1,0 +1,167 @@
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../ui/Button";
+import { Radio } from "../../ui/Radio";
+import {
+  LanguageOptions,
+  LanguageSearchField,
+  useLanguagePicker,
+} from "../../shared/LanguagePicker";
+import { PopsicleLogo } from "@/popsicle/brand/PopsicleLogo";
+import "@/popsicle/onboarding/onboarding.css";
+import { OnboardingShell, ScreenHeader } from "../OnboardingShell";
+import { useOnboardingStore } from "../onboardingStore";
+import { CHINESE_SCRIPTS, isChinese } from "@/lib/utils/languageSuggestions";
+import { CURATED_ASR, isWeakLanguage } from "@/lib/models/catalog";
+import { modelMatchesLanguage } from "@handy-computer/models";
+import { languageList } from "@/lib/constants/languages";
+
+// The mascot waves on the first visit only.
+let waved = false;
+
+interface WelcomeProps {
+  progress: { index: number; count: number };
+  onBack: () => void;
+  onContinue: () => void;
+}
+
+/** Screen 2 (after the app language): greeting, spoken languages, and
+ *  Chinese script. */
+export const Welcome: React.FC<WelcomeProps> = ({
+  progress,
+  onBack,
+  onContinue,
+}) => {
+  const { t, i18n } = useTranslation();
+  const { languages, script, modelId, set } = useOnboardingStore();
+  const picker = useLanguagePicker({
+    languages,
+    onChange: (next) => {
+      // A model picked for other languages no longer counts as the pick.
+      const picked = CURATED_ASR.find((m) => m.id === modelId);
+      const stillFits =
+        !picked || next.every((l) => modelMatchesLanguage(picked, l));
+      set({
+        languages: next,
+        ...(stillFits ? {} : { modelId: null }),
+      });
+    },
+  });
+  const [wave] = useState(() => !waved);
+  useEffect(() => {
+    waved = true;
+    const id = setTimeout(
+      () => picker.inputRef.current?.focus({ preventScroll: true }),
+      50,
+    );
+    return () => clearTimeout(id);
+  }, []);
+
+  const ui = i18n.language;
+  const chinese = languages.filter(isChinese);
+  const weak = languages.filter(isWeakLanguage);
+
+  const hint = !languages.length
+    ? t("onboarding.welcome.hint.pickOne")
+    : weak.length
+      ? t("onboarding.welcome.hint.weak", {
+          count: weak.length,
+          languages: languageList(weak, ui),
+        })
+      : "";
+
+  return (
+    <OnboardingShell
+      progress={progress}
+      onBack={onBack}
+      hint={hint}
+      hintTone={weak.length ? "warning" : "quiet"}
+      primary={
+        <Button
+          variant="primary"
+          size="lg"
+          disabled={!languages.length}
+          onClick={onContinue}
+        >
+          {t("onboarding.shell.continue")}
+        </Button>
+      }
+    >
+      <div className="flex h-full min-h-0 flex-col items-center px-gutter pt-[6px] pb-[4px] text-center">
+        <div className={`mb-[8px] leading-none ${wave ? "ob-pop" : ""}`}>
+          {/* Its mascot is the guide, which hops out of the key. */}
+          <PopsicleLogo width={170} hideMascot />
+        </div>
+        <ScreenHeader
+          title={t("onboarding.welcome.title")}
+          sub={t("onboarding.welcome.subtitle")}
+        />
+
+        <div
+          data-guide-point={languages.length ? undefined : ""}
+          className="mt-lead flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-panel border-[1.5px] border-line-strong bg-surface"
+        >
+          <LanguageSearchField
+            picker={picker}
+            className="border-b border-line"
+            inputClassName="min-w-[120px] text-body"
+          />
+          <div
+            role="group"
+            aria-label={t("onboarding.welcome.languagesLabel")}
+            className="grid min-h-0 flex-1 grid-cols-3 content-start gap-[2px] overflow-y-auto p-[6px] pb-[14px] text-start [mask-image:linear-gradient(to_bottom,black_calc(100%-40px),transparent_calc(100%-6px))]"
+          >
+            <LanguageOptions
+              picker={picker}
+              noMatch={t("onboarding.welcome.noMatch", {
+                query: picker.query,
+              })}
+              emptyClassName="p-[24px]"
+            />
+          </div>
+        </div>
+
+        {chinese.length > 0 && (
+          <div className="w-full animate-rise pt-[12px] text-start">
+            <p className="mt-0 mb-[8px] text-small font-semibold text-text">
+              {t("onboarding.welcome.chinese.question", {
+                languages: languageList(chinese, ui),
+              })}
+            </p>
+            <div
+              role="radiogroup"
+              aria-label={t("onboarding.welcome.chinese.label")}
+              className="flex flex-wrap gap-[8px]"
+            >
+              {CHINESE_SCRIPTS.map((s) => {
+                const picked = script === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={picked}
+                    onClick={() => set({ script: s.id })}
+                    className={`inline-flex h-[34px] cursor-pointer items-center gap-[8px] rounded-control border-[1.5px] bg-surface ps-[10px] pe-[14px] text-small font-semibold text-text ${
+                      picked
+                        ? "border-plum-pick"
+                        : "border-line-strong hover:border-ink-3"
+                    }`}
+                  >
+                    <Radio checked={picked} />
+                    <span>
+                      <span lang={s.lang} className="font-cjk-subset">
+                        {s.native}
+                      </span>{" "}
+                      {t(`onboarding.welcome.chinese.${s.id}`)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </OnboardingShell>
+  );
+};

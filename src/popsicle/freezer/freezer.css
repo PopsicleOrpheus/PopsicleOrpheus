@@ -1,0 +1,670 @@
+/*
+ * The Freezer (Freezer.tsx). The window is the room plus a margin for its
+ * shadow; the room's floor goes on behind the bar's pill (freezer.rs puts
+ * the window there), so the mascot jumps between the two in one go.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.fz-root {
+  /* The bar's mic color (appearance.ts sets --pb-*). */
+  --fz-accent: var(--pb-mascot-bg, #2f7bff);
+  --fz-on-accent: var(--pb-mascot, #ffffff);
+  --fz-ink: #2c5478;
+  --fz-ink-2: #5f86a8;
+  /* The room (Room.tsx draws with these): ice by default, the Glass
+     bar's; each style of the bar has its own room, below. */
+  --fz-wall-1: #f3fbff;
+  --fz-wall-2: #d6edfb;
+  --fz-floor-1: #bfe0f6;
+  --fz-floor-2: #a6d2f0;
+  --fz-frost: #ffffff;
+  --fz-icicle: #ffffff;
+  --fz-line: #3f6f98;
+  --fz-furn: #e6f4fd;
+  --fz-furn-2: #cfe9fa;
+  --fz-furn-edge: #9fcdee;
+  --fz-furn-light: #f6fbff;
+  --fz-lamp: #fff6cf;
+  --fz-base-1: #c6e3f6;
+  --fz-base-2: #a9d0ec;
+  --fz-room-edge: #a9d3ef;
+  /* Trophies are gold; the room's own keys are an icy blue. */
+  --fz-gold: #ffc53d;
+  --fz-key: #3d8fd6;
+  --fz-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  position: fixed;
+  inset: 0;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--fz-ink);
+}
+
+/* ---------- the room ---------- */
+
+.fz-room {
+  position: absolute;
+  /* A margin all round, the bottom too (freezer.rs, PAGE_MARGIN): the
+     Freezer has a bottom edge and its shadow shows there. */
+  inset: 10px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--fz-wall-2);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 10px 24px -10px rgba(10, 15, 30, 0.55);
+  /* It grows out of the Freezer key on the bar, and folds back into it. */
+  transform-origin: var(--fz-origin-x, 50%) var(--fz-origin-y, 100%);
+}
+
+/* The room's top, its title bar: dragged, bar and Freezer move together
+   (Freezer.tsx, popsicle/carry.rs). Under the ? and the ✕, over the room;
+   nothing lights up, only the hand. */
+.fz-drag {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  cursor: grab;
+}
+
+.fz-drag:active {
+  cursor: grabbing;
+}
+
+/* Its three dots, see-through, centered in the top edge. */
+.fz-dots {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(15, 12, 30, 0.28);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: background 150ms ease;
+}
+
+.fz-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.fz-drag:is(:hover, [data-ptr]) .fz-dots {
+  background: rgba(15, 12, 30, 0.5);
+}
+
+/* The room above the floor; the base under it holds the bar. */
+.fz-art {
+  position: absolute;
+  inset: 0 0 var(--fz-base, 0px);
+  overflow: hidden;
+  perspective: 1200px;
+}
+
+/* The base where the bar sits: a thin strip of dark glass under the room,
+   the same for every room and style (Paolo's pick A in
+   docs/mockups/freezer-barra.html); the bar's keys go light on it
+   (bar.css, data-in-freezer). */
+.fz-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--fz-base, 0px);
+  background: linear-gradient(180deg, #1c1e26, #14151b);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fz-root[data-base="false"] .fz-base {
+  display: none;
+}
+
+.fz-root[data-stage="closed"] .fz-room {
+  opacity: 0;
+}
+
+.fz-root[data-stage="opening"] .fz-room {
+  animation: fz-room-in 420ms cubic-bezier(0.3, 1.18, 0.45, 1) both;
+}
+
+.fz-root[data-stage="closing"] .fz-room {
+  animation: fz-room-out 300ms cubic-bezier(0.55, 0, 0.75, 0.3) 140ms both;
+}
+
+@keyframes fz-room-in {
+  from {
+    opacity: 0;
+    transform: scale(0.08, 0.12);
+    border-radius: 40px;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes fz-room-out {
+  to {
+    opacity: 0;
+    transform: scale(0.08, 0.12);
+  }
+}
+
+/* The way in as one movement (film.ts): a little 3D freezer from the key,
+   the room laid behind its door, the fridge drawn behind the room and its
+   door in front. While it plays the room is only the picture: no frame,
+   no base (the bar comes back into it after), no keys over it. */
+.fz-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.fz-film-front {
+  z-index: 20;
+}
+
+.fz-root[data-film="true"] .fz-film {
+  visibility: visible;
+}
+
+.fz-root[data-film="true"] .fz-room {
+  animation: none !important;
+  opacity: 1;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.fz-base {
+  transition: opacity 220ms ease;
+}
+
+.fz-root[data-film="true"] .fz-base {
+  opacity: 0;
+  transition: none;
+}
+
+.fz-root[data-film="true"] :is(.fz-door-panel, .fz-header, .fz-drag) {
+  visibility: hidden;
+}
+
+@keyframes fz-pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* ---------- the door ---------- */
+
+.fz-door-panel {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ffffff 0%, #e5f3fd 55%, #cfe6f7 100%);
+  box-shadow:
+    inset 0 0 0 2px #b9dbf2,
+    inset 0 0 40px rgba(255, 255, 255, 0.9);
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fz-root[data-stage="opening"] .fz-door-panel {
+  animation: fz-door-open 560ms cubic-bezier(0.55, 0, 0.3, 1) both;
+}
+
+.fz-root[data-stage="closing"] .fz-door-panel {
+  animation: fz-door-open 300ms cubic-bezier(0.4, 0, 0.6, 1) 60ms reverse both;
+}
+
+@keyframes fz-door-open {
+  0% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-100deg);
+  }
+}
+
+.fz-door-handle {
+  position: absolute;
+  right: 28px;
+  top: 30%;
+  width: 11px;
+  height: 40%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ffffff, #cfe3f2);
+  box-shadow:
+    0 2px 5px rgba(20, 45, 85, 0.25),
+    inset 0 0 0 1.5px #9fc6e3;
+}
+
+.fz-door-frost {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(40% 30% at 0% 0%, #ffffff, transparent 70%),
+    radial-gradient(35% 28% at 100% 100%, #ffffff, transparent 70%);
+}
+
+/* ---------- on top: the name, the count, ✕, the hint ---------- */
+
+.fz-header {
+  position: absolute;
+  z-index: 6;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition:
+    opacity 0.35s ease,
+    translate 0.35s ease;
+  /* As wide as the room, over the house's keys (house.css): only its own
+     things take clicks. */
+  pointer-events: none;
+}
+
+.fz-header > * {
+  pointer-events: auto;
+}
+
+/* Only the guide and the ✕, quiet like the house's keys, stepping aside
+   with them while the pointer is still (Freezer.tsx, useIdle). */
+.fz-header .fz-close {
+  background: rgba(15, 12, 30, 0.5);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.fz-header .fz-close:is(:hover, [data-ptr]) {
+  background: rgba(15, 12, 30, 0.75);
+}
+
+.fz-root[data-idle="true"] .fz-header {
+  opacity: 0;
+  translate: 0 -6px;
+}
+
+.fz-root[data-idle="true"] .fz-header > * {
+  pointer-events: none;
+}
+
+.fz-root[data-stage="closing"] .fz-header {
+  opacity: 0;
+}
+
+.fz-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px -4px rgba(20, 45, 85, 0.4);
+  color: var(--fz-ink);
+  cursor: pointer;
+}
+
+.fz-close svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The guide's "?" beside the ✕: it takes the push to the right. */
+.fz-header .fz-guide + .fz-close {
+  margin-inline-start: 0;
+}
+
+.fz-header .fz-guide svg {
+  width: 16px;
+  height: 16px;
+}
+
+.fz-header .fz-guide[aria-pressed="true"] {
+  background: #f8ead4;
+  color: #3a1f11;
+}
+
+.fz-close:is(:hover, [data-ptr]) {
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fz-root *,
+  .fz-root *::before,
+  .fz-root *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+.fz-diary-week {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+  color: var(--fz-ink-2);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.fz-arrow {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #edf6fd;
+  color: var(--fz-ink);
+  cursor: pointer;
+}
+
+.fz-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fz-arrow svg {
+  width: 13px;
+  height: 13px;
+}
+
+.fz-diary-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 70px;
+  padding: 6px 8px 2px;
+  border-radius: 12px;
+  background: #f1f8fe;
+}
+
+.fz-diary-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.fz-diary-bar-wrap {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  width: 60%;
+}
+
+.fz-diary-bar {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 4px 4px 2px 2px;
+  background: #9fcdee;
+}
+
+.fz-diary-day[data-best="true"] .fz-diary-bar {
+  background: var(--fz-gold);
+}
+
+.fz-diary-letter {
+  color: var(--fz-ink-2);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.fz-diary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.fz-diary-stats span {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: #f1f8fe;
+  color: var(--fz-ink-2);
+  font-size: 10.5px;
+}
+
+.fz-diary-stats strong {
+  color: var(--fz-ink);
+  font-size: 14px;
+}
+
+.fz-diary-lines {
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--fz-ink);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.fz-year-book {
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.05), transparent 6%), #fffaf0;
+  box-shadow: inset 0 0 0 1px #f0e2c4;
+  animation: fz-page 280ms ease-out both;
+}
+
+@keyframes fz-page {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-14deg);
+    transform-origin: 0 50%;
+  }
+}
+
+.fz-year-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding: 10px 16px;
+  color: var(--fz-ink);
+  text-align: center;
+}
+
+.fz-year-page p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.fz-year-page h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.fz-year-big {
+  color: #e8823a;
+  font-size: 34px;
+  font-weight: 850;
+  line-height: 1.05;
+}
+
+.fz-year-date {
+  font-size: 26px;
+}
+
+.fz-year-aside {
+  color: var(--fz-ink-2);
+}
+
+.fz-year-mascot {
+  width: 56px;
+  height: 80px;
+  overflow: visible;
+}
+
+.fz-year-cheer {
+  animation: fz-hop 520ms cubic-bezier(0.3, 0.7, 0.4, 1) 3;
+}
+
+.fz-year-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  width: 100%;
+  height: 96px;
+}
+
+.fz-year-medal {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--fz-gold);
+  box-shadow: inset 0 -3px 0 rgba(150, 90, 0, 0.35);
+  color: #6b4300;
+}
+
+.fz-year-medal svg {
+  width: 26px;
+  height: 26px;
+}
+
+.fz-year-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.fz-year-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #cfe3f2;
+}
+
+.fz-year-dots i[data-on="true"] {
+  background: var(--fz-key);
+}
+
+/* ---------- a room for each style of the bar ---------- */
+
+/* Isola: a night room, dark and quiet, a strip of neon. */
+.fz-root[data-room="island"] {
+  --fz-wall-1: #262935;
+  --fz-wall-2: #17181e;
+  --fz-floor-1: #2e313b;
+  --fz-floor-2: #1f2128;
+  --fz-frost: rgba(160, 205, 255, 0.28);
+  --fz-icicle: #9fb6d4;
+  --fz-line: #c3cede;
+  --fz-furn: #2c2f39;
+  --fz-furn-2: #363a47;
+  --fz-furn-edge: #5a6178;
+  --fz-furn-light: #3d4250;
+  --fz-lamp: #9ad7ff;
+  --fz-base-1: #23252d;
+  --fz-base-2: #18191f;
+  --fz-room-edge: #3b3f4c;
+}
+
+/* Hardware: a workshop, ivory panels, an orange LED strip. */
+.fz-root[data-room="hardware"] {
+  --fz-wall-1: #f3efe5;
+  --fz-wall-2: #e4ddcd;
+  --fz-floor-1: #cfc1a1;
+  --fz-floor-2: #b9a985;
+  --fz-frost: rgba(255, 255, 255, 0.6);
+  --fz-icicle: #f7f3ea;
+  --fz-line: #4a4234;
+  --fz-furn: #f5f2ea;
+  --fz-furn-2: #e9e3d6;
+  --fz-furn-edge: #b9ae95;
+  --fz-furn-light: #fbf9f3;
+  --fz-lamp: #fff0c2;
+  --fz-base-1: #e0d8c6;
+  --fz-base-2: #cdc2aa;
+  --fz-room-edge: #c7bca4;
+}
+
+/* Giocosa: a toy room, warm cream, polka dots, blocks on the floor. */
+.fz-root[data-room="playful"] {
+  --fz-wall-1: #fff6e4;
+  --fz-wall-2: #ffe8c6;
+  --fz-floor-1: #ffd27c;
+  --fz-floor-2: #ffbd4f;
+  --fz-frost: rgba(255, 255, 255, 0.75);
+  --fz-icicle: #ffffff;
+  --fz-line: #3f3f4a;
+  --fz-furn: #ffffff;
+  --fz-furn-2: #eaf2ff;
+  --fz-furn-edge: #c4cfe0;
+  --fz-furn-light: #ffffff;
+  --fz-lamp: #fff3b0;
+  --fz-base-1: #ffd98e;
+  --fz-base-2: #ffc766;
+  --fz-room-edge: #e8c78a;
+}
+
+/* Cartoon 3D: a starry blue room, thick outlines. */
+.fz-root[data-room="cartoon"] {
+  --fz-wall-1: #3a4b96;
+  --fz-wall-2: #273470;
+  --fz-floor-1: #4559ad;
+  --fz-floor-2: #344690;
+  --fz-frost: rgba(255, 255, 255, 0.3);
+  --fz-icicle: #d6e2ff;
+  --fz-line: #121a40;
+  --fz-furn: #eef3ff;
+  --fz-furn-2: #d4dffd;
+  --fz-furn-edge: #8fa3e8;
+  --fz-furn-light: #ffffff;
+  --fz-lamp: #ffe7a3;
+  --fz-base-1: #2c3b7e;
+  --fz-base-2: #223066;
+  --fz-room-edge: #121a40;
+}
+
+/* The vents in the base, in each room's tone. */
+
+.fz-diary-empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f3f8fd;
+  color: var(--fz-ink-2);
+  font-size: 12px;
+}

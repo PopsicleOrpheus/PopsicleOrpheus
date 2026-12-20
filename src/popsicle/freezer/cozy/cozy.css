@@ -1,0 +1,276 @@
+/*
+ * The chat with Popsicle (Chat.tsx) and the games (Games.tsx): a card of
+ * the house's dark glass over the room. Both wait for v2 (v2/TODO.md).
+ */
+
+/* Chat and games: a card over the picture, on the right. */
+.cz-card {
+  position: absolute;
+  top: 56px;
+  right: 14px;
+  bottom: 60px;
+  width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-radius: 18px;
+  /* The house's keys' dark glass (house.css). */
+  background: rgba(15, 12, 30, 0.62);
+  color: #ffffff;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 16px 34px -14px rgba(0, 0, 0, 0.7);
+  animation: fz-pop 240ms var(--fz-spring, ease) both;
+}
+
+.cz-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cz-card .fz-close {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.cz-card .fz-close:is(:hover, [data-ptr]) {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.cz-card h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cz-lines {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px;
+}
+
+.cz-lines p,
+.cz-nomodel {
+  max-width: 85%;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cz-pop {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.14);
+  border-bottom-left-radius: 4px;
+}
+.cz-me {
+  align-self: flex-end;
+  background: #ffffff;
+  color: #15142b;
+  border-bottom-right-radius: 4px;
+}
+.cz-thinking {
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+}
+.cz-nomodel p {
+  margin: 0 0 6px;
+  padding: 0;
+  background: none;
+  max-width: none;
+}
+
+.cz-nomodel button,
+.cz-gamebar button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #15142b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cz-say {
+  display: flex;
+  gap: 6px;
+}
+
+.cz-say input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.cz-say input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.cz-say input:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.cz-say button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #15142b;
+  cursor: pointer;
+}
+
+.cz-say button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cz-say svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Games */
+.cz-gamelist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cz-gamelist button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cz-gamelist strong {
+  font-size: 13.5px;
+}
+.cz-gamelist span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.35;
+}
+.cz-gamelist button:is(:hover, [data-ptr]) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.cz-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cz-cardbtn {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: transparent;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.cz-cardbtn[data-open="true"] {
+  background: #f3c37b;
+  color: #2a1f33;
+  transform: rotateY(0);
+}
+.cz-cardbtn[data-found="true"] {
+  background: #bfe3c6;
+  color: #2a1f33;
+}
+.cz-cardbtn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cz-gamebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cz-gamebar button {
+  margin-left: auto;
+}
+
+.cz-holes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.cz-hole {
+  position: relative;
+  height: 74px;
+  border: 0;
+  border-radius: 50% 50% 14px 14px / 30% 30% 14px 14px;
+  background: radial-gradient(
+    ellipse at 50% 92%,
+    #0d0a1a 0 38%,
+    rgba(255, 255, 255, 0.16) 39%
+  );
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.cz-peek {
+  position: absolute;
+  left: 50%;
+  bottom: -60px;
+  width: 38px;
+  height: 56px;
+  translate: -50% 0;
+  transition: bottom 160ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.cz-peek > * {
+  width: 100%;
+  height: 100%;
+}
+.cz-hole[data-up="true"] .cz-peek {
+  bottom: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-card {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

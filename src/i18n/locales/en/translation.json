@@ -1,0 +1,2601 @@
+{
+  "tray": {
+    "settings": "Settings...",
+    "checkUpdates": "Check for Updates...",
+    "copyLastTranscript": "Copy Last Transcript",
+    "unloadModel": "Unload Model",
+    "model": "Model",
+    "quit": "Quit",
+    "cancel": "Cancel",
+    "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
+    "language": "Language",
+    "autoLanguage": "Auto",
+    "otherLanguages": "Other Languages"
+  },
+  "sidebar": {
+    "close": "Close Settings",
+    "models": "Speech models",
+    "history": "History",
+    "debug": "Debug",
+    "about": "About",
+    "bar": "Bar",
+    "buttons": "Buttons",
+    "notes": "Saved notes",
+    "localModel": "Local model",
+    "prompts": "Prompts",
+    "shortcuts": "Shortcuts",
+    "descriptions": {
+      "shortcuts": "Every key combination Popsicle answers to: change it, turn it off or put it back.",
+      "bar": "The bar's style, colors and size, and the pill while you dictate.",
+      "buttons": "Which keys sit on the bar, and in what order.",
+      "notes": "The notes you wrote or dictated in the notepad.",
+      "history": "Your latest dictations: listen again, copy or transcribe again.",
+      "models": "The model that turns your voice into text, right on your Mac.",
+      "localModel": "The model that cleans up, summarizes and makes lists, offline.",
+      "prompts": "The instructions the text model follows for each key: read them, change them or put Popsicle's back.",
+      "postprocessing": "Text processing with an online service or your own server.",
+      "debug": "Tools for developers.",
+      "about": "App language, version and credits.",
+      "calls": "Transcribe calls and video calls: you and the others, with a summary and the to-dos.",
+      "appearance": "Popsicle's logo and colors, light or dark.",
+      "voice": "Tell Popsicle what to do: commands at the start of a dictation, and \"Hey Orpheus\".",
+      "dictate": "The shortcut, your languages, the microphone and the words to expect.",
+      "paste": "How the text gets to where your cursor is.",
+      "mascot": "Your numbers, the Freezer with your rewards, and what the mascot does on its own.",
+      "system": "How Popsicle starts, and the technical options.",
+      "home": "Whether Popsicle is ready, and what to fix if it isn't."
+    },
+    "calls": "Calls",
+    "appearance": "Popsicle",
+    "voice": "Voice commands",
+    "dictate": "Dictate",
+    "look": "Bar and look",
+    "text": "Clean text",
+    "archive": "Archive",
+    "system": "System",
+    "tabs": {
+      "voice": "Voice",
+      "paste": "Pasting",
+      "mascot": "Stats & rewards",
+      "service": "Online service",
+      "general": "General"
+    },
+    "home": "Status"
+  },
+  "onboarding": {
+    "customModelDescription": "Not officially supported",
+    "migration": {
+      "title": "Your models need an update",
+      "description": "Popsicle now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
+      "replaces": "Replaces {{name}}",
+      "oldFormat": "Old format",
+      "failed": "Download failed",
+      "retry": "Try again",
+      "chooseAnother": "Choose a different model",
+      "download": "Download models ({{size}})",
+      "continue": "Continue"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Fast and fairly accurate."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Good accuracy, medium speed"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Balanced accuracy and speed."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Good accuracy, but slow."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Optimized for Taiwanese Mandarin. Code-switching support."
+      }
+    },
+    "errors": {
+      "selectModel": "Failed to select model"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Microphone",
+        "why": "So Popsicle can hear you. Audio is turned into text on this computer and never uploaded."
+      },
+      "accessibility": {
+        "name": "Accessibility",
+        "why": "So your shortcut works in every app, and Popsicle can type the text where your cursor is."
+      },
+      "errors": {
+        "checkFailed": "Failed to check permissions. Please try again.",
+        "requestFailed": "Failed to request permission. Please try again."
+      },
+      "titleMac": "Two permissions, then you're set",
+      "titleWindows": "One permission, then you're set",
+      "subtitleMac": "macOS asks before any app can listen or type.",
+      "subtitleWindows": "Windows asks before any app can listen.",
+      "allow": "Allow",
+      "openSettings": "Open settings",
+      "allowed": "Allowed",
+      "waiting": "Waiting",
+      "turnOnMac": "Turn on PopsicleOrpheus in System Settings, then come back here.",
+      "turnOnWindows": "Turn on microphone access in Windows Settings, then come back here.",
+      "hintBoth": "Allow both to continue",
+      "hintMicrophone": "Allow the microphone to continue",
+      "welcomeBack": "Welcome back. Picking up where you left off.",
+      "stuck": "PopsicleOrpheus is already on in System Settings but not here? Select it, remove it with the − button, then press Allow and turn it on again. Still nothing? <relaunch>Restart PopsicleOrpheus</relaunch>.",
+      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch PopsicleOrpheus</relaunch> and you'll land right back here."
+    },
+    "shell": {
+      "back": "Back",
+      "continue": "Continue",
+      "progress": "Step {{step}} of {{count}}",
+      "skip": "Skip"
+    },
+    "language": {
+      "title": "Which language should Popsicle speak?",
+      "sub": "Everything follows it: settings, the bar, the notepad. You can change it later in Settings → System → About.",
+      "label": "App language"
+    },
+    "welcome": {
+      "title": "Speak instead of typing, in any app",
+      "subtitle": "Pick the languages you will dictate in",
+      "languagesLabel": "Languages",
+      "noMatch": "No language matches “{{query}}”. Popsicle's models cover about 100 languages; more are in settings.",
+      "chinese": {
+        "question": "You speak {{languages}}. Which characters should Popsicle write?",
+        "label": "Chinese characters",
+        "zh-Hans": "Simplified",
+        "zh-Hant": "Taiwan",
+        "zh-HK": "Hong Kong"
+      },
+      "hint": {
+        "pickOne": "Pick at least one language",
+        "weak_one": "{{languages}}: no model understands it well yet",
+        "weak_other": "{{languages}}: no model understands these well yet"
+      }
+    },
+    "download": {
+      "checking": "Checking the download…",
+      "ready": "{{name}} is ready",
+      "failed": "Download stopped",
+      "downloading": "Downloading {{name}}",
+      "progress": "{{done}} of {{total}}",
+      "progressLeft": "{{done}} of {{total}}, {{time}} left",
+      "checkingName": "Checking {{name}}",
+      "checkingDetail": "Making sure the download is complete",
+      "stopped": "{{name}} stopped downloading",
+      "retryDetail": "Retry picks up where it stopped",
+      "retryDownload": "Retry download",
+      "cardProgress": "Downloading {{percent}}%, {{done}} of {{total}}",
+      "timeLeft": "{{time}} left",
+      "speedLeft": "{{speed}}, {{time}} left"
+    },
+    "model": {
+      "title": "Choose a speech model",
+      "subtitle": "The speech model turns your speech into text, right on this computer",
+      "label": "Speech model",
+      "lines": {
+        "recommended": "The best balance of speed and accuracy for your languages",
+        "faster": "Quicker, with a few more mistakes",
+        "accurate": "Fewest mistakes, but slower"
+      },
+      "shorts": {
+        "recommended": "Best balance for you",
+        "faster": "Quicker, a few more mistakes",
+        "accurate": "Fewest mistakes, but slower"
+      },
+      "model": "Model",
+      "showAll": "Show all {{count}} models",
+      "download": "Download {{size}}",
+      "downloadInstead": "Download {{size}} instead",
+      "pauses": "{{name}} pauses at {{percent}}%",
+      "resumeLater": "Choose it again to resume where it left off",
+      "hint": "It downloads while you finish setting up"
+    },
+    "demo": {
+      "title": "Talk in any app, with one shortcut",
+      "hold": "<0>Pick Translate on the bar and click where you'd type.</0> <1>Hold the shortcut and talk.</1> <2>Let go: it lands already translated.</2>",
+      "tap": "<0>Pick Bullet points and click where you'd type.</0> <1>Tap the shortcut and talk.</1> <2>Tap again: it lands as a list.</2>",
+      "apps": {
+        "messages": "Messages",
+        "notes": "Notes"
+      },
+      "chat": "Are you still coming tonight?",
+      "noteTitle": "Weekend plans",
+      "screenLabel": "A laptop: someone clicks into an app, presses the shortcut and talks, and the words appear where they clicked.",
+      "change": "Change",
+      "yourShortcut": "Your shortcut is",
+      "pressKeys": "Press the new keys",
+      "addKey": "Now add a key",
+      "cancel": "Cancel",
+      "tryIt": "Try it yourself",
+      "skip": "Skip the demo"
+    },
+    "try": {
+      "title": "Give it a try!",
+      "subtitle": "Popsicle is in the corner to walk you through it",
+      "noteLabel": "Note",
+      "placeholder": "New note",
+      "hold": "Hold <keys/> and talk.",
+      "tapNext": "Now tap <keys/> once, then talk.",
+      "letGo": "Let go of <keys/> when you're done.",
+      "tapAgain": "Tap <keys/> again when you're done.",
+      "watch": "Watch the note.",
+      "changeKeys": "Change your shortcut, {{keys}}",
+      "doneHold": "High five! That's holding.",
+      "doneHoldNext": "Next, the hands-free way.",
+      "doneTap": "Up top! That's tapping.",
+      "doneTapNext": "Now try holding them while you talk.",
+      "giveFive": "You got it! Give me five",
+      "highFive": "High five",
+      "slowLine": "{{name}} took {{wait}} on this computer. <faster>Try a faster model</faster>",
+      "nothingTyped": "Hmm, nothing landed.",
+      "nothingTypedSub": "Click into the note first, then try again.",
+      "silent": "I didn't hear anything.",
+      "silentSub": "No sound came from this microphone. Try another:",
+      "noWords": "I didn't catch any words.",
+      "noWordsSub": "Try again, and say a whole sentence.",
+      "finish": "Finish",
+      "skip": "Skip",
+      "seconds": "{{value}}s"
+    },
+    "done": {
+      "title": "You're all set",
+      "subMac": "PopsicleOrpheus's in your menu bar now. Hold or tap <keys/> in any app to talk.",
+      "subTray": "PopsicleOrpheus's in your system tray now. Hold or tap <keys/> in any app to talk.",
+      "hint": "You can change these later in Settings",
+      "highFiveLabel": "High five",
+      "atLogin": "Start PopsicleOrpheus when I log in",
+      "finish": "Done",
+      "panel": {
+        "name": "PopsicleOrpheus",
+        "ready": "Ready",
+        "languages": "Languages",
+        "model": "Speech model",
+        "shortcut": "Shortcut",
+        "changeLanguages": "Change languages, {{languages}}",
+        "changeModel": "Change speech model, {{model}}"
+      }
+    },
+    "linux": {
+      "tryIt": "Not working? <guide>Linux setup guide</guide>",
+      "done": "Not working in other apps? <guide>Linux setup guide</guide>"
+    },
+    "look": {
+      "title": "Make it yours",
+      "sub": "We've already picked some for you. You can change them any time in Settings.",
+      "colors": "Colors",
+      "colorsHint": "For the mascot, Settings and the welcome screen",
+      "bar": "Bar",
+      "barHint": "The bar you dictate with, always on screen"
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Live preview",
+      "previewTitle": "Shows your words in the Live pill while you talk, then types them when you stop",
+      "translate": "Translates",
+      "translateTitle": "Can turn what you say into English text. Turn it on in Settings"
+    },
+    "rubric": {
+      "gradeTitle": "{{language}} accuracy: {{grade}}",
+      "accuracyTitle": "{{language}} accuracy",
+      "overallTitle": "Accuracy in your languages: {{grade}}",
+      "overall": "Accuracy in your languages",
+      "meaning": {
+        "A": "Very few mistakes: your words usually come out as you said them",
+        "B": "Some mistakes: expect to fix a word here and there",
+        "C": "Frequent mistakes: some details may get lost",
+        "D": "Many mistakes: expect to check and correct what it types",
+        "F": "Often unclear: much of what you say may come out wrong"
+      },
+      "unsupported": "This model doesn't understand {{language}}, so it can't type it",
+      "unrated": "This model understands {{language}}, but we haven't measured how well yet",
+      "under": "under {{max}}%",
+      "between": "{{min}} to {{max}}%",
+      "over": "{{min}}% or more",
+      "speedTitle": "Speed: {{speed}}",
+      "speedName": {
+        "0": "Very slow",
+        "1": "Slow",
+        "2": "Moderate",
+        "3": "Fast",
+        "4": "Very fast"
+      },
+      "speedMeaning": {
+        "0": "Your words appear after a long wait",
+        "1": "Your words appear after a wait",
+        "2": "Your words appear after a short wait",
+        "3": "Your words appear almost right away",
+        "4": "Your words appear right away"
+      },
+      "speedPreview": "{{meaning}}, with a live preview while you talk",
+      "untimed": "We haven't measured how fast it is yet",
+      "underSeconds": "under {{max}} s",
+      "betweenSeconds": "{{min}} to {{max}} s",
+      "overSeconds": "{{min}} s or more"
+    },
+    "roles": {
+      "recommended": "Recommended",
+      "faster": "Faster",
+      "accurate": "More accurate",
+      "fromAll": "From all models"
+    },
+    "speed": "Speed",
+    "size": "Size",
+    "accuracy": "Accuracy",
+    "search": "Search models",
+    "allLabel": "Speech models",
+    "noMatch": "Nothing matches “{{query}}”. Try a language, or a family like Whisper or Parakeet",
+    "noFilterMatch": "No models match these filters",
+    "speedUntested": "Speed not measured yet",
+    "speedWords": {
+      "0": "Very slow, words appear after a long wait",
+      "1": "Slow, words appear after a wait",
+      "2": "Moderate, words appear after a short wait",
+      "3": "Fast, words appear almost right away",
+      "4": "Very fast, words appear right away"
+    },
+    "speedWordsPreview": {
+      "0": "Very slow, with a live preview while you talk",
+      "1": "Slow, with a live preview while you talk",
+      "2": "Moderate, with a live preview while you talk",
+      "3": "Fast, with a live preview while you talk",
+      "4": "Very fast, with a live preview while you talk"
+    },
+    "missingLanguage": "Missing a language",
+    "allLanguages": "All",
+    "downloadingLine": "Downloading {{percent}}% of {{total}}",
+    "customLine": "Added from your models folder. Not graded.",
+    "legacyLine": "An older download. Not graded."
+  },
+  "languagePicker": {
+    "search": "Search languages",
+    "addAnother": "Add another",
+    "remove": "Remove {{language}}",
+    "alreadyAdded_one": "{{languages}} is already added.",
+    "alreadyAdded_other": "{{languages}} are already added."
+  },
+  "modelSelector": {
+    "custom": "Custom",
+    "streaming": "Streaming",
+    "active": "Active",
+    "noModelsAvailable": "No models available",
+    "verifying": "Verifying {{modelName}}...",
+    "verifyingGeneric": "Verifying...",
+    "downloading": "Downloading {{percentage}}%",
+    "downloadingMultiple": "Downloading {{count}} models...",
+    "modelReady": "Model Ready",
+    "loading": "Loading {{modelName}}...",
+    "loadingGeneric": "Loading...",
+    "modelError": "Model Error",
+    "modelUnloaded": "Model Unloaded",
+    "noModelDownloadRequired": "No speech model yet: download one",
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "You can switch models once History finishes transcribing."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "{{model}} Settings"
+    },
+    "general": {
+      "shortcut": {
+        "title": "Shortcuts",
+        "description": "The keys you press to dictate.",
+        "loading": "Loading shortcuts...",
+        "none": "No shortcuts configured",
+        "notFound": "Shortcut not found",
+        "pressKeys": "Press keys...",
+        "errors": {
+          "set": "Failed to set shortcut: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Dictation language",
+        "description": "The language you speak. Automatic figures it out by itself; picking one can mean fewer mistakes in that language.",
+        "searchPlaceholder": "Search languages...",
+        "noResults": "No languages found",
+        "auto": "Auto",
+        "autoUnavailable": {
+          "title": "Auto is disabled",
+          "oneLanguage": "Only one of your languages works with this model",
+          "undetectable": "Not available with {{languages}}",
+          "noMatch": "None of your languages work with this model"
+        },
+        "detectorMissingTitle": "Auto needs a separate download",
+        "detectorMissing": "This model can't tell which language you speak by itself: Automatic needs a small language detector.",
+        "stopDetectorDownload": "Stop downloading the language detector"
+      },
+      "preferredLanguages": {
+        "title": "Preferred languages",
+        "description": "The languages you speak. Popsicle uses them to recommend models, and Automatic only picks among them.",
+        "noMatch": "No language matches “{{query}}”",
+        "weak": "No model recognizes {{languages}} well yet."
+      }
+    },
+    "models": {
+      "changeLanguages": "Change languages",
+      "sections": {
+        "yours": "On this computer",
+        "fits": "For your languages",
+        "untested": "Untested"
+      },
+      "untestedNote": "Not tested with Popsicle. They may be slower or make more mistakes.",
+      "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
+      "untestedHidden_other": "{{count}} more models aren’t tuned for dictation. Search to find one.",
+      "emptyYours": "No models yet. Pick one below: it downloads, then Popsicle starts using it.",
+      "showMore": "Show {{count}} more",
+      "showFewer": "Show fewer",
+      "download": "Download and use",
+      "downloadingThenUse": "{{percent}}% of {{total}}, then Popsicle switches to it",
+      "loading": "Loading…",
+      "deleteAsk": "Delete {{name}}? It frees {{size}}.",
+      "deleteAskActive": "Delete {{name}}? Popsicle can’t transcribe until you pick another.",
+      "cancel": "Cancel",
+      "deleteModel": "Delete {{name}}",
+      "cancelDownload": "Stop downloading {{name}}",
+      "legend": {
+        "open": "How models are graded",
+        "accuracyNote": "For each of your languages: how many words a model got wrong in our test recordings.",
+        "speedNote": {
+          "accelerated": "How long it takes to transcribe 30 seconds of speech on our test laptop's graphics chip. Your Mac may differ.",
+          "cpu": "How long it takes to transcribe 30 seconds of speech on our test laptop's processor. Your Mac may differ."
+        },
+        "marks": "? hasn’t been measured yet. — doesn’t understand that language."
+      },
+      "retiredNotice": {
+        "title": "Old models no longer work with Popsicle",
+        "description": "They're taking up {{size}} on your computer.",
+        "delete": "Delete models",
+        "deleteFailed": "Some old models couldn't be deleted. Check the log for details."
+      },
+      "rescan": {
+        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Popsicle"
+      }
+    },
+    "languages": {
+      "title": "Languages"
+    },
+    "sound": {
+      "title": "Sound",
+      "microphone": {
+        "title": "Microphone",
+        "description": "The microphone Popsicle listens to.",
+        "placeholder": "Select microphone...",
+        "loading": "Loading..."
+      },
+      "channel": {
+        "title": "Microphone input",
+        "description": "If your audio interface has several inputs, the one to listen to.",
+        "average": "Average all channels",
+        "channel": "Channel {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Start and stop sounds",
+        "description": "A sound when dictating starts and when it ends."
+      },
+      "outputDevice": {
+        "title": "Where sounds play",
+        "description": "The speakers or headphones Popsicle's sounds come out of.",
+        "placeholder": "Choose where…",
+        "loading": "Loading..."
+      },
+      "volume": {
+        "title": "Volume",
+        "description": "How loud Popsicle's sounds are."
+      }
+    },
+    "advanced": {
+      "groups": {
+        "app": "App",
+        "output": "Pasted text"
+      },
+      "experimentalToggle": {
+        "label": "Experimental features",
+        "description": "Shows features still being tried out: they may change or not work well."
+      },
+      "lazyStreamClose": {
+        "label": "Microphone ready between dictations",
+        "description": "Keeps the microphone on for 30 seconds after a dictation, so the next one starts at once. With Bluetooth headphones, sound may get worse during those seconds."
+      },
+      "airpodsMode": {
+        "label": "AirPods mode",
+        "description": "When your iPhone is playing something, moves your AirPods over to the Mac while you dictate. Without this, a dictation may come out empty."
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Chip used to transcribe",
+          "description": "Automatic uses the Mac's graphics chip, which is faster, and falls back to the processor if that doesn't work."
+        },
+        "gpuDevice": {
+          "auto": "Auto"
+        }
+      },
+      "startHidden": {
+        "label": "Start without the window",
+        "description": "At launch only the bar appears; this window stays closed."
+      },
+      "autostart": {
+        "label": "Start at login",
+        "description": "Opens PopsicleOrpheus by itself when you log in to your Mac."
+      },
+      "showTrayIcon": {
+        "label": "Icon in the menu bar",
+        "description": "Shows PopsicleOrpheus's icon in the notification area, near the clock.",
+        "descriptionMacos": "Shows PopsicleOrpheus's icon at the top right, near the clock."
+      },
+      "overlay": {
+        "style": {
+          "title": "Recording pill",
+          "description": "The pill that appears while you record, in addition to the bar. None hides it, Minimal is small, Live shows your words as you speak (only with models marked \"Streaming\").",
+          "options": {
+            "none": "None",
+            "minimal": "Minimal",
+            "live": "Live"
+          }
+        },
+        "position": {
+          "title": "Pill position",
+          "description": "Where the pill appears while you record and transcribe.",
+          "options": {
+            "bottom": "Bottom",
+            "top": "Top"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "How text is pasted",
+        "description": "Clipboard: pastes as you would with ⌘V (recommended). Direct: types the text letter by letter. None: doesn't paste, the text only goes to the history.",
+        "options": {
+          "clipboard": "Clipboard ({{modifier}}+V)",
+          "clipboardCtrlShiftV": "Clipboard (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Clipboard (Shift+Insert)",
+          "direct": "Direct",
+          "none": "None",
+          "externalScript": "External script"
+        },
+        "externalScriptPlaceholder": "/path/to/your/script.sh"
+      },
+      "typingTool": {
+        "title": "Typing program (Linux)",
+        "description": "Linux only: which program types the text in Direct mode. Auto picks the best one.",
+        "options": {
+          "auto": "Auto (Recommended)"
+        }
+      },
+      "clipboardHandling": {
+        "title": "Clipboard after pasting",
+        "description": "Don't change: after pasting, the clipboard goes back to what it held before. Leave the text: the dictation stays there, so you can paste it again with ⌘V.",
+        "options": {
+          "dontModify": "Don't change",
+          "copyToClipboard": "Leave the text"
+        }
+      },
+      "autoSubmit": {
+        "title": "Send automatically",
+        "description": "After pasting, presses Enter (or the chosen keys): for example to send a chat message right away.",
+        "options": {
+          "off": "Off",
+          "enter": "Enter",
+          "cmdEnter": "Cmd+Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Translate to English",
+        "description": "Writes everything you dictate in English, whatever language you speak."
+      },
+      "modelUnload": {
+        "title": "Free up memory",
+        "description": "How long without dictating before the speech model is cleared from your Mac's memory. Never: dictation always starts right away. With a time, you save memory, but the first dictation afterwards starts a little slower.",
+        "options": {
+          "never": "Never",
+          "immediately": "Immediately",
+          "min2": "After 2 minutes",
+          "min5": "After 5 minutes",
+          "min10": "After 10 minutes",
+          "min15": "After 15 minutes",
+          "hour1": "After 1 hour",
+          "sec15": "After 15 seconds (Debug)"
+        }
+      },
+      "customWords": {
+        "title": "Custom words",
+        "description": "Names, acronyms and your own words the model should get right. With some models this only works for words made of unaccented letters and numbers.",
+        "placeholder": "Add a word",
+        "add": "Add",
+        "remove": "Remove {{word}}",
+        "duplicate": "\"{{word}}\" already exists"
+      },
+      "voiceActivityDetection": {
+        "title": "Remove silences",
+        "description": "Takes out the moments you're not speaking before transcribing. Off: keeps all the audio as it is."
+      },
+      "longFormChunking": {
+        "title": "Long dictations in pieces",
+        "description": "Splits long dictations at the pauses and transcribes one piece at a time: usually faster and more accurate. Files and long re-transcriptions are always split."
+      },
+      "languageDetection": {
+        "title": "Automatic only among my languages",
+        "description": "With the language on Automatic, picks only among the languages you speak (set in Dictate), using a small language detector. Turn it on if Automatic picks a language you don't speak.",
+        "downloadHint": "Turning it on downloads a small language detector.",
+        "downloadingHint": "Downloading the language detector. Turn off to cancel."
+      },
+      "vadBackend": {
+        "title": "How your voice is detected",
+        "description": "The program that tells your voice apart from silence. Earshot is still being tested: if words get cut off or noise stays in, go back to Silero.",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Remove filler words",
+        "description": "Takes um, uh and the like out of transcriptions. Off: leaves them in."
+      },
+      "chineseScript": {
+        "title": "Chinese script",
+        "description": "Writes Mandarin and Cantonese transcriptions in Simplified characters, or in Traditional characters as written in Taiwan or Hong Kong. Other languages are left unchanged.",
+        "options": {
+          "asTranscribed": "As transcribed",
+          "simplified": "Simplified",
+          "traditionalTw": "Traditional (Taiwan)",
+          "traditionalHk": "Traditional (Hong Kong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Shortcut"
+      },
+      "api": {
+        "title": "Service",
+        "provider": {
+          "title": "Service",
+          "description": "What rewrites the text: an online service (with its key) or your own server."
+        },
+        "apiFormat": {
+          "title": "Server type",
+          "description": "The format your server understands.",
+          "options": {
+            "openai": "OpenAI Compatible (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence isn't on this Mac: it needs an Apple chip, macOS Tahoe (26) or later, and Apple Intelligence on in System Settings."
+        },
+        "baseUrl": {
+          "title": "Server address",
+          "description": "For your own server only: where Popsicle sends the text.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "Key",
+          "description": "The key the service gave you (it stays on your Mac).",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Model",
+          "descriptionCustom": "The model's name on your server.",
+          "descriptionDefault": "Which of the service's models to use.",
+          "placeholderWithOptions": "Search or select a model",
+          "placeholderNoOptions": "Type a model name",
+          "refreshModels": "Reload the list"
+        }
+      },
+      "prompts": {
+        "title": "Instructions",
+        "selectedPrompt": {
+          "title": "Instructions in use",
+          "description": "What to do with the dictated text: pick a set of instructions or write new ones. ${output} marks where the dictated text goes."
+        },
+        "noPrompts": "No instructions yet",
+        "selectPrompt": "Pick instructions",
+        "createNew": "New instructions",
+        "promptLabel": "Name",
+        "promptLabelPlaceholder": "A name for them",
+        "promptInstructions": "Instructions",
+        "promptInstructionsPlaceholder": "What to do with the dictated text. For example: Fix the grammar of this text: ${output}",
+        "promptTip": "Write <code>${output}</code> where the dictated text goes.",
+        "updatePrompt": "Save",
+        "deletePrompt": "Delete",
+        "createPrompt": "Create",
+        "cancel": "Cancel",
+        "selectToEdit": "Pick instructions above to see or change them.",
+        "createFirst": "Click “New instructions” above to write your first ones."
+      }
+    },
+    "history": {
+      "title": "History",
+      "openFolder": "Open the recordings folder",
+      "loading": "Loading history...",
+      "empty": "No dictations yet. Dictate something and it'll show up here.",
+      "copyToClipboard": "Copy transcription to clipboard",
+      "copyError": "Failed to copy transcription to clipboard.",
+      "save": "Favourite: keep it forever",
+      "unsave": "Remove from favourites",
+      "delete": "Delete entry",
+      "deleteError": "Failed to delete entry. Please try again.",
+      "retranscribe": "Re-transcribe",
+      "cancelTranscription": "Cancel transcription",
+      "transcribing": "Transcribing...",
+      "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon.",
+      "notTranscribed": "Not transcribed. You can transcribe it using the retry icon.",
+      "transcribeFile": "Transcribe an audio or video file from your Mac",
+      "mediaFiles": "Audio and video",
+      "fileUnsupported": "Couldn't read audio from {{name}}.",
+      "transcribeFailed": "Transcription failed. Please try again.",
+      "waiting": "Waiting to transcribe",
+      "transcribingPercent": "Transcribing, {{percent}}%",
+      "readingFile": "Reading file...",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "dropTitle": "Drop to transcribe this file",
+      "dropDescription": "The text will show up here, in the history.",
+      "hint": "Your dictations, newest first. Old ones delete themselves after a while: the ☆ makes one a favourite that stays forever, in the «Favourites» tab. To transcribe an audio or video file, drag it here or use the button at the top."
+    },
+    "debug": {
+      "title": "Debug",
+      "logDirectory": {
+        "title": "Log Directory",
+        "description": "Location where log files are stored"
+      },
+      "logLevel": {
+        "title": "Log Level",
+        "description": "Set the verbosity of logging"
+      },
+      "liveLogs": {
+        "title": "Live Logs",
+        "description": "Stream application logs in real time to diagnose issues without opening the log file. Only logs emitted while this panel is open are shown; respects the Log Level setting above.",
+        "live": "Live",
+        "paused": "Paused",
+        "pause": "Pause",
+        "resume": "Resume",
+        "copied": "Copied",
+        "lineCount": "{{count}} lines",
+        "empty": "Waiting for logs… Entries appear here as the app emits them."
+      },
+      "updateChecks": {
+        "label": "Check for Updates",
+        "description": "Automatically check for new versions of PopsicleOrpheus",
+        "lockedDescription": "Disabled by system configuration (HANDY_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Preview What's New",
+        "description": "Open the latest bundled release note without marking it as seen",
+        "button": "Preview"
+      },
+      "onboardingPreview": {
+        "title": "Preview Onboarding",
+        "description": "Preview onboarding screens without changing permissions, models, or completion state",
+        "exitButton": "Exit Preview",
+        "choose": "Choose a screen",
+        "screens": {
+          "language": "Language",
+          "welcome": "Welcome",
+          "permissions": "Permissions",
+          "model": "Model",
+          "look": "Make it yours",
+          "demo": "Demo",
+          "try": "Try it",
+          "done": "All set"
+        }
+      },
+      "onboardingRun": {
+        "title": "Run Onboarding",
+        "description": "Go through onboarding for real from the start: it asks for permissions, downloads models and saves your choices",
+        "button": "Start"
+      },
+      "modelMigration": {
+        "title": "Model Migration",
+        "description": "Open the old-format model update screen for real: it downloads replacements, switches models and deletes old files",
+        "button": "Open"
+      },
+      "soundTheme": {
+        "label": "Sound Theme",
+        "description": "Choose a sound theme for recording start and stop feedback"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Word Correction Threshold",
+        "description": "Sensitivity for custom word corrections"
+      },
+      "historyLimit": {
+        "title": "History Limit",
+        "description": "Maximum number of history entries to keep",
+        "entries": "entries"
+      },
+      "recordingRetention": {
+        "title": "Auto-Delete Recordings",
+        "description": "Automatically delete old recordings to save space",
+        "never": "Never",
+        "preserveLimit": "Keep latest {{count}}",
+        "days3": "After 3 days",
+        "weeks2": "After 2 weeks",
+        "months3": "After 3 months",
+        "placeholder": "Select retention period..."
+      },
+      "alwaysOnMicrophone": {
+        "label": "Always-On Microphone",
+        "description": "Keep microphone active for faster response"
+      },
+      "clamshellMicrophone": {
+        "title": "Clamshell Microphone",
+        "description": "Microphone to use when laptop lid is closed"
+      },
+      "postProcessingToggle": {
+        "label": "Post-processing",
+        "description": "Enable AI-powered text refinement after transcription"
+      },
+      "muteWhileRecording": {
+        "label": "Mute while recording",
+        "description": "Mute system audio during recording"
+      },
+      "appendTrailingSpace": {
+        "label": "Append Trailing Space",
+        "description": "Add a space after pasted transcription"
+      },
+      "keyboardImplementation": {
+        "title": "Keyboard Implementation",
+        "description": "Choose the keyboard shortcut backend.",
+        "bindingsReset": "Keyboard shortcuts were incompatible and reset to defaults"
+      },
+      "pasteDelay": {
+        "title": "Paste Delay (Before)",
+        "description": "Delay (in milliseconds) after copying text, before sending the paste keystroke. Increase if nothing gets pasted."
+      },
+      "pasteDelayAfter": {
+        "title": "Paste Delay (After)",
+        "description": "Delay (in milliseconds) after the paste keystroke, before restoring your previous clipboard. Increase if your old clipboard content is being pasted instead of the transcription."
+      },
+      "holdThreshold": {
+        "title": "Hold Threshold",
+        "description": "Auto mode only: how long (in milliseconds) the shortcut must be held before it counts as a hold instead of a tap. Lower if short holds keep leaving recording on; raise if deliberate taps get treated as holds."
+      },
+      "reliablePaste": {
+        "title": "Reliable Paste (Beta)",
+        "description": "Restore the clipboard only after the target app actually reads the transcription, instead of after a fixed delay. Intended to fix old clipboard content being pasted under system load. Requires a clipboard paste method; macOS and Windows only."
+      },
+      "recordingBuffer": {
+        "title": "Extra Recording Buffer",
+        "description": "Extra time (in milliseconds) to keep recording after you release the key, to capture trailing audio. 0 = no extra buffer."
+      },
+      "languageDetectionWindow": {
+        "title": "Language Detection Audio",
+        "description": "Seconds of speech the language detector hears. Longer is more accurate but slower."
+      },
+      "keyboardDiagnostic": {
+        "title": "Keyboard Diagnostic",
+        "description": "Checks whether keyboard events reach Popsicle. Only event counts are recorded — never which keys you press.",
+        "run": "Run 10s diagnostic",
+        "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "enabled",
+        "disabled": "disabled",
+        "holder": "held by {{name}} (pid {{pid}})",
+        "holderUnknown": "no visible holder",
+        "keyDown": "Key down",
+        "keyUp": "Key up",
+        "flagsChanged": "Modifiers",
+        "mouse": "Mouse",
+        "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
+        "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
+        "verdictOk": "Key events are reaching Popsicle normally.",
+        "verdictNoEvents": "No events captured — did you press any keys during the test?",
+        "failed": "Diagnostic failed: {{error}}"
+      }
+    },
+    "about": {
+      "title": "About",
+      "version": {
+        "title": "Version",
+        "description": "Current version of PopsicleOrpheus"
+      },
+      "whatsNewUpdates": {
+        "label": "Show what's new",
+        "description": "Shows what's new after PopsicleOrpheus updates"
+      },
+      "appDataDirectory": {
+        "title": "App data folder",
+        "description": "Where PopsicleOrpheus keeps its data"
+      },
+      "acknowledgments": {
+        "title": "Acknowledgments",
+        "handy": {
+          "title": "Handy",
+          "description": "PopsicleOrpheus is built on Handy by CJ Pais, open source under the MIT license.",
+          "button": "See on GitHub"
+        },
+        "ggml": {
+          "title": "ggml",
+          "description": "The library that runs speech models right on your computer",
+          "details": "PopsicleOrpheus's local speech-to-text is built on transcribe.cpp and ggml. Thanks to the amazing work by Georgi Gerganov and contributors."
+        },
+        "music": {
+          "title": "The Freezer's music",
+          "description": "Free recordings, nearly all in the public domain (CC0); \"Piano\" is by maggie.beans3696, licensed CC BY 4.0.",
+          "attribution": "“{{title}}” by {{artist}}",
+          "source": "source",
+          "rain": "Rain: “Rain loopable” by Ylmir (CC0)"
+        }
+      }
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Checking for updates...",
+    "updateAvailableShort": "Update available",
+    "upToDate": "Up to date",
+    "updateCheckingDisabled": "Update checks off",
+    "downloading": "Downloading... {{progress}}%",
+    "installing": "Installing...",
+    "preparing": "Preparing...",
+    "checkForUpdates": "Check for updates",
+    "portableUpdateTitle": "Manual update required",
+    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateButton": "Download installer",
+    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for your system from GitHub Releases and install it to the same folder — your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateBrowseButton": "Open GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "New in PopsicleOrpheus v{{version}}"
+  },
+  "common": {
+    "playbackPosition": "Playback position",
+    "resetSetting": "Reset {{setting}} to default",
+    "loading": "Loading...",
+    "delete": "Delete",
+    "close": "Close",
+    "open": "Open",
+    "copy": "Copy",
+    "clear": "Clear",
+    "noOptionsFound": "No options found",
+    "selectOption": "Choose…",
+    "moreInfo": "More information",
+    "systemDefault": "Mac default"
+  },
+  "errors": {
+    "loadDirectory": "Error loading directory: {{error}}",
+    "micPermissionDeniedTitle": "Microphone Access Denied",
+    "micPermissionDenied": {
+      "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
+      "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
+      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
+      "linux": "Grant microphone access in your system's sound or privacy settings."
+    },
+    "noInputDeviceTitle": "No Microphone Found",
+    "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
+    "microphoneSilentTitle": "Microphone Is Silent",
+    "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose another one in Settings → Dictate → Voice.",
+    "recordingFailedTitle": "Failed to Start Recording",
+    "modelLoadFailed": "Popsicle couldn't load this model. Try again or choose a different one.",
+    "modelLoadFailedTitle": "Failed to Load Model",
+    "noModelSelected": "Download or choose one in Settings → Speech models.",
+    "noModelSelectedTitle": "No Speech Model Chosen",
+    "modelDownloadFailed": "Download failed",
+    "pasteFailedTitle": "Failed to Paste Text",
+    "pasteFailed": "Text could not be pasted into the active application.",
+    "pasteBlockedElevatedTitle": "Can't Paste into an Admin App",
+    "pasteBlockedElevated": "The app in front runs as administrator, so Popsicle can't paste into it. The text is in History.",
+    "postProcessFailedTitle": "Pasted Without Post-Processing",
+    "postProcessFailed": "Post-processing didn't finish, so the transcript was pasted as is.",
+    "notesFailedTitle": "Pasted Without Notes",
+    "nothingHeardTitle": "Didn't Hear You",
+    "notPastedTitle": "Not Pasted: Click, Then Press",
+    "notesFailed": "The text couldn't be reorganized (Bullet points, Outline, Clean up or Summary), so the transcript was pasted as is. It needs a text model: turn on the local model in Settings → Clean text, set up an online service, or turn on Apple Intelligence.",
+    "filePostProcessFailedTitle": "Transcribed Without Post-Processing",
+    "filePostProcessFailed": "Post-processing didn't finish, so the transcript was saved as is.",
+    "fileTranscriptionFailedTitle": "File Transcription Failed",
+    "transcriptionFailedTitle": "Transcription Failed",
+    "nothingHeard": "There were no words in this recording. Speak closer to the microphone, or check which microphone Popsicle uses in Settings → Dictate → Voice.",
+    "notPasted": "No text field was active: click where you want the text and press ⌃⌥V to paste it."
+  },
+  "notices": {
+    "errorOne": "{{n}} error",
+    "errorMany": "{{n}} errors",
+    "warningOne": "{{n}} warning",
+    "warningMany": "{{n}} warnings",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "App language",
+    "description": "The language of PopsicleOrpheus's menus and settings"
+  },
+  "theme": {
+    "title": "Theme",
+    "description": "Choose whether PopsicleOrpheus follows your system theme or stays light or dark",
+    "options": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "overlay": {
+    "transcribing": "Transcribing...",
+    "processing": "Processing...",
+    "loadingModel": "Loading model..."
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} may be blocking 1 shortcut",
+    "blockedWithCulprit_other": "{{name}} may be blocking {{count}} shortcuts",
+    "blockedNoCulprit_one": "macOS is temporarily blocking 1 shortcut",
+    "blockedNoCulprit_other": "macOS is temporarily blocking {{count}} shortcuts",
+    "recorderBlockedWithCulprit": "{{name}} may be blocking shortcut changes",
+    "recorderBlockedNoCulprit": "macOS is temporarily blocking shortcut changes",
+    "learnMore": "How to fix",
+    "howToFix": "Secure Input turns on while you type a password, or with Terminal's Secure Keyboard Entry. Close the password field or the app named here, or turn that option off in the Terminal menu. If it stays on, lock the screen and unlock it.",
+    "recorderBlocked": "Can't record shortcuts right now — macOS Secure Input is blocking key events. Resolve the Secure Input warning first.",
+    "dismiss": "Dismiss"
+  },
+  "popsicle": {
+    "bar": {
+      "mini": "Show only the mic",
+      "full": "Show all buttons",
+      "mic": "Dictate",
+      "micStop": "Stop and paste",
+      "folder": "Recordings",
+      "history": "History",
+      "settings": "Settings",
+      "collapse": "Hide bar",
+      "expand": "Show bar",
+      "bullets": "Bullet points: the next dictation comes out as a list",
+      "map": "Outline: the next dictation comes out as a map of ideas",
+      "remove": "Remove {{name}}",
+      "add": "Add {{name}}",
+      "done": "Done",
+      "note": "Notepad: dictations go into it while it's open",
+      "noteClose": "Close the notepad",
+      "noteShort": "Notes",
+      "clean": "Clean up: the next dictation comes out as tidy text",
+      "summary": "Summary: the next dictation comes out as a short summary",
+      "brand": "popsicle",
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Stop",
+      "cancel": "Cancel",
+      "tourSkip": "Skip the tour",
+      "translate": "Translate: the next dictation comes out in another language",
+      "tone": "Clean-up tone",
+      "dismiss": "Dismiss",
+      "toneShort": {
+        "formal": "Formal",
+        "normal": "Normal",
+        "friendly": "Friendly"
+      },
+      "always": "Always",
+      "call": "Record the call",
+      "freezer": "The Freezer"
+    },
+    "settings": {
+      "anglicisms": {
+        "title": "Everyday English words",
+        "description": "When you speak Italian, the speech model expects the English words people use most ({{examples}}…), so they come out spelled right. Works with models that take custom words.",
+        "show": "See the {{count}} words",
+        "hide": "Hide the list"
+      },
+      "look": "Bar look",
+      "colors": {
+        "description": "The bar on screen changes as you pick.",
+        "barColor": "Bar background",
+        "buttonColor": "Buttons",
+        "iconColor": "Icons",
+        "mascotColor": "Mascot",
+        "mascotBackground": "Mascot button"
+      },
+      "size": {
+        "title": "Size",
+        "description": "Makes the whole bar bigger or smaller."
+      },
+      "sound": {
+        "title": "Click sounds",
+        "description": "Plays a short sound when you press a button on the bar."
+      },
+      "reset": "Reset look",
+      "style": {
+        "title": "Style",
+        "description": "Pick the bar's look. Each style brings its own colors, which you can then change below.",
+        "island": "Island",
+        "glass": "Glass",
+        "hardware": "Hardware",
+        "playful": "Playful",
+        "cartoon": "Cartoon 3D"
+      },
+      "resetColors": {
+        "title": "Style colors",
+        "description": "Puts back the chosen style's original colors.",
+        "button": "Reset colors"
+      },
+      "position": {
+        "group": "Position",
+        "title": "Back to bottom center",
+        "description": "The bar goes back to the bottom center of the screen, above the Dock.",
+        "button": "Bring the bar back"
+      },
+      "glassAdaptive": {
+        "title": "Adaptive glass",
+        "description": "Follows macOS: light glass with dark icons in light mode, dark glass with light icons in dark mode. Picking a color below turns it off."
+      },
+      "depth": {
+        "title": "Raised bar",
+        "description": "Gives the bar some thickness: its side shows underneath, like a slab."
+      },
+      "micFace": {
+        "title": "Face on the mic",
+        "description": "Gives the mic eyes and a mouth, drawn in the bar's style: it blinks, talks along while you dictate and sways a little."
+      },
+      "moods": {
+        "title": "Mascot animations",
+        "description": "When the bar opens, the mascot on the mic hops onto each key and builds it. It nods when the text goes in, looks puzzled when it heard nothing, sweats through very long dictations, cheers when you save a new note, falls asleep after an hour without use and follows the pointer with its eyes."
+      },
+      "tour": {
+        "title": "Bar tour",
+        "description": "While it builds the bar, the mascot shows you, without words, the mode keys, the notepad and how to move keys around.",
+        "button": "Show it again"
+      },
+      "extras": {
+        "group": "Mascot rewards",
+        "hats": "Hats",
+        "hatsHint_one": "Hats unlock as you use Popsicle: so far {{count}} day.",
+        "hatsHint_other": "Hats unlock as you use Popsicle: so far {{count}} days.",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "hat": {
+          "none": "None",
+          "cap": "Cap",
+          "party": "Party hat",
+          "headphones": "Headphones",
+          "crown": "Crown",
+          "bat": "Bat ears",
+          "hero": "Hero tiara",
+          "bolt": "Lightning helmet",
+          "beret": "Beret",
+          "antenna": "Antenna",
+          "pencil": "Pencil",
+          "operator": "Operator headset",
+          "goggles": "Lab goggles",
+          "nightcap": "Nightcap",
+          "shades": "Sunglasses",
+          "quill": "Quill",
+          "mask": "Carnival mask",
+          "flowers": "Flower crown",
+          "cake": "Birthday cake"
+        },
+        "seasonal": "Seasonal touches",
+        "seasonalHint": "New Year's fireworks, a Carnival mask and confetti, a crown of flowers in spring, sunglasses in summer (and the popsicle drips), the witch's hat at Halloween, snow and Santa in December, and a cake on your anniversary.",
+        "seasonalNow": "On now: the season's hat (it replaces the one above while it lasts).",
+        "buddySize": {
+          "title": "Size of Popsicle on the screen",
+          "description": "When the bar steps aside for the 3D Popsicle (the key at the left end of the bar).",
+          "small": "Small",
+          "medium": "Medium",
+          "large": "Large"
+        },
+        "freezerSize": {
+          "title": "Size of the Freezer",
+          "description": "How big the Freezer's rooms are when you open it from the bar."
+        },
+        "freezerPopsicleSize": {
+          "title": "Size of Popsicle in the Freezer",
+          "description": "How big Popsicle is in the Freezer's rooms."
+        },
+        "buddyHelps": {
+          "title": "Popsicle gets grumpy when you type",
+          "description": "While you type on the keyboard, Popsicle on the screen gets grumpier and grumpier; when you stop, it tells you how much time dictating would have saved. It only counts key presses, it never reads what you type."
+        },
+        "intro": {
+          "title": "Opening animation",
+          "description": "When you open Popsicle it comes out of the fridge and becomes the bar; meanwhile the speech model gets ready, so the first dictation is quick. Not when the Mac starts. A click skips it.",
+          "replay": "Watch it again"
+        },
+        "tips": {
+          "title": "Tips",
+          "description": "Now and then, when it helps, a line at the top about something you haven't tried yet. One at a time, never while you dictate."
+        }
+      },
+      "focus": {
+        "group": "Focus",
+        "title": "Focus mode",
+        "description": "The bar steps aside while a video call or a full-screen app (a presentation, a film) is in front, and comes back after. Never while you dictate."
+      },
+      "noteText": {
+        "title": "Notepad text",
+        "description": "The size of the text you type or dictate in your notes."
+      },
+      "noteHeight": {
+        "title": "Notepad height",
+        "description": "How tall the notepad's page is when it rests on the bar."
+      },
+      "noteFollowsBar": {
+        "title": "Notepad in the bar's style",
+        "description": "The notepad takes on the bar's look (white with a black edge for Island, glass, ivory…). Off: a plain white page."
+      },
+      "settingsFollowBar": {
+        "title": "Settings in the bar's style",
+        "description": "Over the bar, Settings are always a sheet of paper in its colors. When there's no room and they sit beside the bar, or in a window of their own, they take the bar's style and colors (black for Island, glass, ivory and real keys for Hardware…). Off, there: Popsicle's own light or dark look."
+      },
+      "pillStyle": {
+        "title": "Recording pill",
+        "description": "The pill at the top of the screen while you dictate: like the bar (its style and colors), or a style of its own.",
+        "bar": "Like the bar"
+      }
+    },
+    "buttons": {
+      "preview": "Your bar",
+      "dragHint": "Drag a button to change its place on the bar (or select it and use the arrow keys). Turn buttons on and off below: a new one goes at the end.",
+      "moveKey": "{{name}}: drag it, or use the arrow keys, to move it",
+      "holdHint": "On the bar itself: right-click the bar, then drag a button to move it, or tap its × to remove it. Missing buttons wait at the end with a +.",
+      "empty": "Only the mic is on the bar.",
+      "groups": {
+        "modes": {
+          "title": "What your dictation becomes",
+          "description": "Turn one on and your next dictation comes out that way. They use a text model: the local one (Settings → Clean text), an online service, or Apple Intelligence. Without one, the plain transcript is pasted."
+        },
+        "tools": {
+          "title": "Windows and actions",
+          "description": "Keys that open or start something: a call, your History, the recordings folder, Settings, the Freezer."
+        }
+      },
+      "reset": "Reset buttons",
+      "items": {
+        "bullets": {
+          "name": "Bullet points",
+          "description": "Your dictation comes out as tidy bullet points instead of word for word."
+        },
+        "map": {
+          "name": "Outline",
+          "description": "Your dictation comes out as a map of ideas: the main topic and its branches."
+        },
+        "settings": {
+          "name": "Settings",
+          "description": "Opens these settings."
+        },
+        "history": {
+          "name": "History",
+          "description": "Your past dictations, to copy or listen to again."
+        },
+        "folder": {
+          "name": "Recordings",
+          "description": "Opens the folder with the audio files."
+        },
+        "clean": {
+          "name": "Clean up",
+          "description": "Your dictation comes out with proper punctuation, without ums and repetitions, in your own words."
+        },
+        "summary": {
+          "name": "Summary",
+          "description": "Your dictation comes out as a few sentences with the key points."
+        },
+        "translate": {
+          "name": "Translate",
+          "description": "You speak in your language, it comes out in another: say it in Italian, paste it in English."
+        },
+        "call": {
+          "name": "Call",
+          "description": "Records and transcribes the call you're on: you and the others, with a summary and the to-dos."
+        },
+        "freezer": {
+          "name": "Freezer",
+          "description": "Opens the mascot's home: hats, trophies and the season outside the porthole."
+        }
+      },
+      "tone": {
+        "formal": "Formal",
+        "normal": "Normal",
+        "friendly": "Friendly"
+      },
+      "translateTo": "Translate into"
+    },
+    "note": {
+      "untitled": "Untitled note",
+      "placeholder": "Talk: while this page is open, what you dictate lands here instead of in other apps. Or just type.\n\nThen the keys below turn it into bullet points, an outline, clean text or a summary.",
+      "tabs": "Open notes",
+      "newTab": "New note",
+      "closeTab": "Close tab (the note stays in Saved notes)",
+      "rename": "Rename the note",
+      "renameHint": "Click the pencil, or double-click the tab, to give the note a title",
+      "transcript": {
+        "title": "Transcript",
+        "copy": "Copy",
+        "insert": "Put in the note",
+        "insertHint": "Adds it at the end of the note"
+      },
+      "new": "New note",
+      "close": "Close (esc)",
+      "reorganize": "Reorganize",
+      "keys": {
+        "bullets": "Bullet points",
+        "map": "Outline",
+        "clean": "Clean up",
+        "summary": "Summary",
+        "history": "From history",
+        "transcript": "Transcript",
+        "copy": "Copy note",
+        "save": "Save note",
+        "translate": "Translate",
+        "again": "Do it differently"
+      },
+      "hints": {
+        "bullets": "Bullet points: turns the note's text into a list. Select a part to do just that part",
+        "map": "Outline: the main topic and its branches, from the note's text (or the selected part)",
+        "clean": "Clean up: fixes punctuation, ums and repeats in the note's text (or the selected part), keeps your words",
+        "summary": "Summary: a few sentences with the key points of the note's text (or the selected part)",
+        "history": "From history: bring a past dictation into the note",
+        "transcript": "Transcript: the call word for word, with times and who spoke",
+        "save": "Save: notes save themselves as you write; this saves right now",
+        "translate": "Translate: puts the note (or the selected text) into the language chosen in Settings → Bar and look → Buttons",
+        "again": "Do it differently: redo the last reorganization with other wording"
+      },
+      "working": {
+        "bullets": "Making bullet points…",
+        "map": "Making the outline…",
+        "clean": "Cleaning up…",
+        "summary": "Summarizing…",
+        "translate": "Translating…"
+      },
+      "reshaped": "Note reorganized.",
+      "reshapedPart": "Selection reorganized.",
+      "undo": "Undo",
+      "reshapeFailed": "Couldn't reorganize: this needs a text model (Settings → Clean text, or Apple Intelligence).",
+      "reshapeLost": "Not put back: the original text isn't where it was anymore.",
+      "reshapedElsewhere": "Done in the note “{{title}}”.",
+      "nothing": "There's nothing to work on yet.",
+      "copied": "Copied.",
+      "copyFailed": "Couldn't copy.",
+      "saved": "Saved to Saved notes.",
+      "saveFailed": "Couldn't save the note.",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "listening": "Listening… your words will land here.",
+      "historyTitle": "Past dictations",
+      "loading": "Loading…",
+      "noHistory": "No dictations yet.",
+      "historyInsert": "Insert",
+      "historyInsertHint": "At the cursor in this note",
+      "historyNew": "New note",
+      "historyNewHint": "Opens it as a new note; this one stays in Saved notes",
+      "saving": "saving…",
+      "autosaved": "saved",
+      "rewritten": "You rewrote the note, so I saved it as a new one. The old one is unchanged.",
+      "replaceOld": "Replace the old one",
+      "seeOld": "See the old one",
+      "replaced": "Replaced the old note.",
+      "discardCancel": "Cancel",
+      "copySelection": "Copy selection",
+      "selectionCopied": "Selection copied",
+      "words": {
+        "tab": "Words to recognize",
+        "title": "Words to recognize",
+        "hint": "Names, acronyms, your own words: the speech model gets them right.",
+        "seeAll_zero": "Your words live in Settings › Dictate",
+        "seeAll_one": "See your word in Settings › Dictate",
+        "seeAll_other": "See all {{count}} of your words in Settings › Dictate",
+        "placeholder": "Add a word",
+        "add": "Add",
+        "added": "Added: “{{word}}”",
+        "english": "Plus {{count}} common English words, when you speak Italian",
+        "close": "Close"
+      },
+      "welcome": {
+        "title": "Your notepad",
+        "ideas": "It's the page for ideas: jot your thoughts down, by voice too, then put them in order.",
+        "here": "While it's open, every dictation lands here, whatever app is in front. Closed, you dictate where you're writing, as always.",
+        "keys": "The keys at the bottom tidy the text: a list, an outline, a clean copy, a summary. Select a part to do it to that part only.",
+        "saved": "It saves itself, also as a file in Documents/Popsicle/Notes. All your notes are in Settings → Archive → Saved notes.",
+        "ok": "Got it"
+      }
+    },
+    "savedNotes": {
+      "title_one": "{{count}} saved note",
+      "title_other": "{{count}} saved notes",
+      "search": "Search notes",
+      "openNotepad": "Open notepad",
+      "open": "Open in the notepad",
+      "delete": "Delete",
+      "emptyTitle": "No saved notes yet",
+      "emptyBody": "Open the notepad with the bar's Notes key and dictate or type: it saves itself.",
+      "noMatch": "No note matches.",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteBody": "This can't be undone.",
+      "deleteOk": "Delete",
+      "cleanup": {
+        "title": "Cleanup",
+        "auto": {
+          "title_one": "Delete notes left untouched for {{count}} day",
+          "title_other": "Delete notes left untouched for {{count}} days",
+          "description_one": "A note you haven't changed for {{count}} day is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/Popsicle/Note stays. Off: notes stay forever.",
+          "description_other": "A note you haven't changed for {{count}} days is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/Popsicle/Note stays. Off: notes stay forever."
+        },
+        "deleteAllHint": "Delete every saved note at once. The .md copies in Documents/Popsicle/Notes stay.",
+        "deleteAll": "Delete all",
+        "deleteAllTitle_one": "Delete {{count}} saved note?",
+        "deleteAllTitle_other": "Delete all {{count}} saved notes?",
+        "deleteAllBody": "This can't be undone. Notes open in the notepad stay on its tabs.",
+        "deleteAllOk": "Delete all"
+      }
+    },
+    "tips": {
+      "mic": "Click to dictate, click again to paste. Or hold it down and talk until you let go. Drag it away to cancel",
+      "bullets": "Click, then dictate: the text comes out as bullet points",
+      "map": "Click, then dictate: you get an outline of the main idea and its branches",
+      "clean": "Click, then dictate: you get clean text, without the ums",
+      "summary": "Click, then dictate: you get a short summary",
+      "folder": "Opens the recordings folder",
+      "history": "Opens your dictation history",
+      "settings": "Opens settings",
+      "mini": "Shrinks the bar to just the mic",
+      "full": "Shows all the buttons again",
+      "collapse": "Hides the bar at the screen edge",
+      "short": {
+        "mic": "Dictate",
+        "full": "All buttons",
+        "collapse": "Hide",
+        "move": "Move",
+        "pause": "Pause",
+        "resume": "Resume",
+        "stop": "Stop",
+        "cancel": "Cancel",
+        "noField": "Click, then press",
+        "pinClean": "Always",
+        "call": "Record the call",
+        "lookUnlocked": "New look: {{name}}",
+        "freezerNoRoom": "Move the bar down",
+        "trophy": "New trophy!",
+        "freezer": "Freezer",
+        "diaryReady": "Diary ready!"
+      },
+      "move": "Drag to move the bar",
+      "pause": "Pause: stop and pick up where you left off, and get a single text at the end",
+      "resume": "Resume the dictation where you left off",
+      "stop": "To finish, just say «Orpheus, stop».",
+      "cancel": "Cancel: throws this dictation away and pastes nothing",
+      "translate": "Click, then dictate: the text comes out translated (pick the language in Settings → Bar and look → Buttons)",
+      "tone": {
+        "formal": "Formal tone, for work emails",
+        "normal": "Normal tone",
+        "friendly": "Friendly tone"
+      },
+      "note": "Open the notepad: dictations go into it",
+      "noteClose": "Close the notepad",
+      "noField": "Not pasted: click where you want the text, then press",
+      "pinClean": "Always: Clean up stays on for every dictation, not just the next",
+      "call": "Records the call and transcribes it: you and the others",
+      "lookUnlocked": "New look unlocked: {{name}}. Pick it in Settings → Bar and look → Popsicle",
+      "hatUnlocked": "New hat for the mascot: {{name}}!",
+      "trophy": "New trophy: {{name}}!",
+      "freezerNoRoom": "Move the bar down for the Freezer",
+      "trophyMore_one": "New trophy: {{name}}! And one more is waiting in the Freezer",
+      "trophyMore_other": "New trophy: {{name}}! And {{count}} more are waiting in the Freezer",
+      "rewardsWelcome_one": "Welcome back! You already have {{count}} trophy: see it in the Freezer",
+      "rewardsWelcome_other": "Welcome back! You already have {{count}} trophies: see them in the Freezer",
+      "freezer": "The Freezer: the mascot's home, with the rewards you've won",
+      "diaryReady": "This week's diary is ready: open it in the Freezer, on the nightstand",
+      "anniversary_one": "Happy birthday to us! {{count}} year of Popsicle today",
+      "anniversary_other": "Happy birthday to us! {{count}} years of Popsicle today",
+      "yearReady": "Your year with Popsicle is ready: open it in the Freezer, in the diary",
+      "tap": "Tap {{keys}} once: dictate hands-free.",
+      "commands": "Start with «Translate into French:» and I'll translate.",
+      "notepad": "Click Notes: spoken ideas land there.",
+      "favorites": "With the ☆ in History, a dictation stays.",
+      "openHistory": "Open",
+      "never": "Don't show again",
+      "off": "No more tips. Turn them back on in Settings."
+    },
+    "localModel": {
+      "title": "Local model",
+      "switch": {
+        "title": "Use the local model",
+        "description": "Bullet points, Outline, Clean up and Summary run on your Mac, even offline: no account, no keys, nothing leaves your computer. When it's off, Popsicle uses an online service or Apple Intelligence."
+      },
+      "choose": "Which model",
+      "kind": {
+        "tiny": "smallest, for less powerful Macs",
+        "light": "light and fast",
+        "balanced": "balanced",
+        "best": "the smartest (4-bit)",
+        "max": "high precision (8-bit), the heaviest"
+      },
+      "facts": "{{size}} GB to download · about {{speed}} tokens/s · for Macs with at least {{ram}} GB of memory",
+      "tooBig": "your Mac has {{ram}} GB, it may be slow",
+      "downloaded": "Downloaded",
+      "needsDownload": "To use it, {{name}} has to be downloaded once ({{size}} GB). Until then, the keys use an online service or Apple Intelligence.",
+      "downloadSize": "Download {{size}} GB",
+      "download": "Download",
+      "delete": "Delete the downloaded model",
+      "cancel": "Stop the download",
+      "starting": "Starting the download…",
+      "progress": "{{done}} of {{total}} GB · {{percent}}%",
+      "downloadFailed": "The download didn't finish. Try again: it picks up where it stopped.",
+      "running": "On, using {{memory}} GB of memory",
+      "sleeping": "Off: it starts by itself when needed and stops after 10 minutes without use",
+      "lastRun": "last run: {{speed}} tokens/s, {{seconds}} s in total",
+      "try": "Try it",
+      "trying": "Writing…",
+      "tryInput": "Sample text:",
+      "noServer": "This build of the app has no llama-server: run ./popsicle setup and rebuild.",
+      "forYourMac": "recommended for your Mac",
+      "sample": "so tomorrow I have to call the dentist then go to the bank and remember to buy milk and also finish the presentation for thursday"
+    },
+    "languages": {
+      "en": "English",
+      "it": "Italian",
+      "fr": "French",
+      "es": "Spanish",
+      "de": "German",
+      "pt": "Portuguese",
+      "nl": "Dutch",
+      "zh": "Chinese",
+      "ja": "Japanese"
+    },
+    "shortcuts": {
+      "intro": "Shortcuts work everywhere, even with the bar hidden. Click a shortcut's keys, then press the new ones; Esc cancels.",
+      "pressKeys": "Press the keys…",
+      "change": "Change",
+      "changeNamed": "Change the shortcut for {{name}}",
+      "reset": "Put back the original",
+      "resetNamed": "Put back the original shortcut for {{name}}",
+      "resetAll": "Reset all",
+      "turnOff": "Turn off",
+      "off": "Off · set keys",
+      "clash": "Same keys as: {{names}}. Only one will work.",
+      "link": "Shortcuts",
+      "linkGeneral": "Dictate, cancel, pause and all the others, in one place.",
+      "linkBar": "Show/hide the bar, bring it back, and every other shortcut.",
+      "linkButtons": "Each key on the bar has a shortcut (shown in its bubble): change them here.",
+      "keys": {
+        "space": "space",
+        "left": "left",
+        "right": "right"
+      },
+      "groups": {
+        "dictation": {
+          "title": "Dictation",
+          "description": "Start, stop and handle what you dictate."
+        },
+        "keys": {
+          "title": "Bar keys",
+          "description": "Turn on a mode for the next dictation, or open the notepad. You also see them in each key's bubble."
+        },
+        "bar": {
+          "title": "The bar",
+          "description": "Hide it or bring it back where it belongs."
+        }
+      },
+      "activation": {
+        "title": "How Dictate works",
+        "description": "For the Dictate shortcut and the mic on the bar.",
+        "holdOrToggle": {
+          "name": "Both",
+          "description": "Hold to talk, or tap to start and tap to stop."
+        },
+        "pushToTalk": {
+          "name": "Hold",
+          "description": "Records while you hold the keys down."
+        },
+        "toggle": {
+          "name": "Tap",
+          "description": "Tap to start, tap again to stop."
+        }
+      },
+      "items": {
+        "transcribe": {
+          "name": "Dictate",
+          "description": "Starts dictating; press it again to stop and paste the text."
+        },
+        "cancel": {
+          "name": "Cancel",
+          "description": "Throws away the dictation in progress."
+        },
+        "transcribe_with_post_process": {
+          "name": "Dictate with post-processing",
+          "description": "Dictates and always sends the text through post-processing."
+        },
+        "popsicle_pause_recording": {
+          "name": "Pause",
+          "description": "Pauses and resumes: it all comes out as one text."
+        },
+        "popsicle_paste_last": {
+          "name": "Paste again",
+          "description": "Pastes the last dictation again where the cursor is."
+        },
+        "popsicle_mode_bullets": {
+          "name": "Bullet points",
+          "description": "The next dictation comes out as a bulleted list."
+        },
+        "popsicle_mode_map": {
+          "name": "Outline",
+          "description": "The next dictation comes out as an outline."
+        },
+        "popsicle_mode_clean": {
+          "name": "Clean up",
+          "description": "The next dictation comes out tidy, in your chosen tone."
+        },
+        "popsicle_mode_summary": {
+          "name": "Summary",
+          "description": "The next dictation comes out summarized."
+        },
+        "popsicle_mode_translate": {
+          "name": "Translate",
+          "description": "The next dictation comes out translated."
+        },
+        "popsicle_toggle_notepad": {
+          "name": "Notepad",
+          "description": "Opens or closes the notepad over the bar."
+        },
+        "popsicle_toggle_bar": {
+          "name": "Show/hide the bar",
+          "description": "Slides the bar to the edge of the screen, and back."
+        },
+        "popsicle_reset_bar": {
+          "name": "Bring the bar back",
+          "description": "Brings the bar back to the bottom center of the screen."
+        },
+        "popsicle_open_settings": {
+          "name": "Open Settings",
+          "description": "Opens Settings, rising out of the bar."
+        }
+      },
+      "turnOn": "Turn on",
+      "alwaysOn": "Dictate always has a shortcut",
+      "toggleNamed": "Turn the shortcut for {{name}} on or off"
+    },
+    "welcomeAgain": {
+      "title": "See the guide again",
+      "description": "Popsicle explains the bar, voice commands and calls again, on the real bar. Nothing you chose changes.",
+      "button": "Watch"
+    },
+    "tray": {
+      "noModel": "No speech model",
+      "noModelHint": "Pick a speech model in Settings to dictate.",
+      "showBar": "Show the bar",
+      "hideBar": "Hide the bar",
+      "settings": "Settings…",
+      "quit": "Quit PopsicleOrpheus",
+      "guide": "See the guide again"
+    },
+    "call": {
+      "ask": "Call on {{app}}: transcribe it?",
+      "askShort": "Transcribe {{app}}?",
+      "yes": "Yes",
+      "always": "Always",
+      "no": "No",
+      "recording": "Recording the call",
+      "recordingWith": "Recording the call on {{app}}",
+      "stop": "Stop",
+      "processing": "Transcribing the call… {{percent}}%",
+      "done": "Call transcribed: it's in the notepad",
+      "failed": {
+        "permission": "Can't hear the call app: it needs permission",
+        "silent": "Didn't hear the call app: check the permission",
+        "error": "The call recording didn't start"
+      },
+      "openPermission": "Open Settings",
+      "failedShort": {
+        "permission": "Needs permission to hear the app",
+        "silent": "Didn't hear the app",
+        "error": "The recording didn't start"
+      }
+    },
+    "calls": {
+      "title": "Calls",
+      "detect": {
+        "title": "Notice when you're on a call",
+        "description": "When a call app (Zoom, Meet, FaceTime, WhatsApp…) uses the microphone, “Transcribe it?” shows above the bar. It all stays on your Mac."
+      },
+      "apps": "For each app",
+      "appsHint": "Ask: the bar asks each time. Always: recording starts by itself. Never: Popsicle stays quiet.",
+      "choice": {
+        "ask": "Ask",
+        "always": "Always",
+        "never": "Never"
+      },
+      "how": {
+        "title": "How it works",
+        "sides": "Popsicle records two voices: “You” from the microphone and “Others” from the call app (only that app, not the screen). You can also add the Call key to the bar and start it yourself.",
+        "result": "When the call ends, the notepad has the transcript with who said what, a summary and the to-dos (if the local model is on). The files stay in the folder below.",
+        "headphones": "Headphones work best: without them the microphone also hears the others from the speakers (Popsicle drops those repeated lines).",
+        "consent": "Tell the people on the call that you're recording it."
+      },
+      "openFolder": "Open folder",
+      "permission": "The first time, macOS asks for permission to record system audio. If you said no, turn it back on in Privacy & Security.",
+      "openPermission": "Open System Settings"
+    },
+    "appearance": {
+      "logo": {
+        "title": "Look",
+        "description": "One choice for the whole app: the mascot's color (logo, welcome, Dock while Popsicle runs) and the colors of Settings, the welcome and the menu bar panel. Original is the black popsicle of the app icon."
+      },
+      "playful": "More playful",
+      "mode": "Light or dark",
+      "looks": {
+        "original": "Original",
+        "graphite": "Graphite & blue",
+        "silver": "Silver",
+        "ice": "Blue ice",
+        "night": "Night",
+        "matte": "Matte black",
+        "slate": "Slate",
+        "petrol": "Petrol blue",
+        "iceDark": "Ice on graphite",
+        "raspberry": "Raspberry",
+        "tutti": "Tutti frutti",
+        "mint": "Mint",
+        "watermelon": "Watermelon",
+        "sunset": "Sunset",
+        "lava": "Lava",
+        "aurora": "Aurora",
+        "bat": "Bat",
+        "galaxy": "Galaxy",
+        "orpheus": "Orpheus"
+      },
+      "prizes": "To unlock",
+      "prizesHint_one": "They unlock as you use Popsicle, day by day, like the hats: {{count}} day so far.",
+      "prizesHint_other": "They unlock as you use Popsicle, day by day, like the hats: {{count}} days so far."
+    },
+    "sectionFailed": {
+      "title": "This section didn't load.",
+      "hint": "It happens rarely; trying again usually fixes it.",
+      "retry": "Try again"
+    },
+    "prompts": {
+      "title": "Instructions for the model",
+      "intro": "When you tap Clean up, Bullet points or another key, Popsicle sends the text model these instructions along with what you said. Rewrite them as you like: your changes only affect you, and “Reset to original” puts Popsicle's back.",
+      "custom": "Customized",
+      "edit": "Edit",
+      "close": "Close",
+      "save": "Save",
+      "saved": "Saved",
+      "discard": "Discard changes",
+      "reset": "Reset to original",
+      "resetDone": "Popsicle's original is back.",
+      "undo": "Undo",
+      "how": "The instructions are in English because small models follow them better that way; the text still comes out in your language. What you said reaches the model after the instructions, between <transcript> and </transcript>.",
+      "items": {
+        "clean": "Takes out the ums and repetitions and fixes the punctuation, in your own words. Post-processing on the local model uses it too.",
+        "bullets": "Turns what you dictate into a bulleted list, one idea per bullet.",
+        "map": "Turns what you dictate into an outline: the main topic and its branches.",
+        "summary": "Boils what you dictate down to a few sentences with the key points. It also joins the parts of a long call.",
+        "translate": "Translates what you dictate into the language picked in Buttons.",
+        "call": "From a call's transcript, writes the summary, what you talked about and the to-dos."
+      },
+      "notes": {
+        "clean": "The chosen tone (Formal, Friendly) is added at the end automatically.",
+        "bullets": "Popsicle redraws the list from the reply: ask for one line per bullet starting with “- ”, and two spaces in front for sub-bullets.",
+        "map": "Popsicle redraws the outline from the reply: ask for the topic on the first line, then the branches with “- ” and two more spaces for each level.",
+        "summary": "The summary is shown exactly as the model writes it.",
+        "translate": "{lang} becomes the language picked in Buttons → Translate (or said: “Translate into French: …”).",
+        "call": "The model gets the call line by line, each with who spoke (“You: …”, “Others: …”). Popsicle reads the reply like this: the summary first, then the points with “- ”, then a line with only “---”, then the to-dos."
+      }
+    },
+    "cozy": {
+      "music": "Lo-fi music",
+      "volume": "Volume",
+      "chat": {
+        "title": "A little chat",
+        "placeholder": "Type or dictate…",
+        "send": "Send",
+        "hello": "Hi! I'm right here. How's your day going?",
+        "thinking": "Popsicle is thinking…",
+        "noModel": "To chat with me you need the local model: turn it on in Settings → Clean text. It all runs on your Mac.",
+        "openModel": "Open Local model",
+        "failed": "Nothing's coming to me. Try again in a moment."
+      },
+      "gamesPanel": {
+        "title": "Games",
+        "memory": "Popsicle memory",
+        "memoryHint": "Find the pairs: turn over two cards at a time.",
+        "moves_one": "{{count}} move",
+        "moves_other": "{{count}} moves",
+        "won": "Done in {{count}} moves!",
+        "best": "Best: {{count}}",
+        "catch": "Catch the popsicle",
+        "catchHint": "Click the popsicles before they hide again: you have 30 seconds.",
+        "score": "Score: {{count}}",
+        "time": "{{count}} s",
+        "start": "Play",
+        "again": "Again",
+        "over": "Done! {{count}} points",
+        "back": "Back"
+      }
+    },
+    "voice": {
+      "commands": {
+        "title": "Commands at the start of a dictation",
+        "description": "Dictate as usual, but start with a command: Popsicle applies it to what you say next. Bullets, Outline, Summary, Note to self, Translate to… (with the language) and Clean up formal/friendly work just by saying them. Write, Note, Clean up and Translate on their own are also everyday words: pause briefly after them, or they stay as text. You can also say it at the end, as a last sentence of its own: \"…see you tomorrow. Translate to Italian.\" (Translate with the language, Clean up with the tone). They work in English whatever language you dictate in (and in Italian).",
+        "items": {
+          "write": {
+            "say": "Write",
+            "what": "Writes what you dictate, as it is.",
+            "example": "\"Write: see you at five.\""
+          },
+          "bullets": {
+            "say": "Bullets",
+            "what": "Turns it into a bulleted list.",
+            "example": "\"Bullets, buy bread, call Mark, book the train.\""
+          },
+          "map": {
+            "say": "Outline",
+            "what": "Organizes it as an outline.",
+            "example": "\"Outline: the causes of the 1929 crash…\""
+          },
+          "clean": {
+            "say": "Clean up",
+            "what": "Rewrites it neatly. You can add the tone: formal, normal, friendly.",
+            "example": "\"Clean up formal, I wanted to ask whether tomorrow…\""
+          },
+          "summary": {
+            "say": "Summary",
+            "what": "Summarizes it.",
+            "example": "\"Summary: in today's meeting we decided…\""
+          },
+          "translate": {
+            "say": "Translate",
+            "what": "Translates it. You can name the language: to Italian, to French, to Spanish…",
+            "example": "\"Translate to Italian: see you tomorrow.\""
+          },
+          "note": {
+            "say": "Note",
+            "what": "Puts it in a new note in the notepad instead of pasting it.",
+            "example": "\"Note, buy milk.\""
+          }
+        }
+      },
+      "wake": {
+        "title": "\"Hey Orpheus\"",
+        "description": "Call Popsicle by voice, without touching anything. Say \"Hey Orpheus\", pause a moment, then dictate: the bar comes out, writes, and stops by itself when you stop talking. Or say it all in one go: \"Hey Orpheus, bullets, buy bread…\".",
+        "toggle": "Listen for \"Hey Orpheus\"",
+        "toggleHint": "Off by default. Works with the bar hidden too; it pauses during dictations and calls.",
+        "costs": "To hear you, Popsicle keeps the microphone open: macOS shows the orange microphone dot while it's on, and it uses a little more battery. Everything stays on your Mac: it only listens to the start of what you say to recognize \"Hey Orpheus\", saves nothing, and nothing goes online. With AirPods or other Bluetooth headphones as the microphone, keeping it open lowers the sound quality (music too), so it's better to pick the Mac's built-in microphone in Settings → Dictate."
+      },
+      "end": {
+        "title": "While you dictate",
+        "description": "To finish without touching anything, say a short phrase on its own, after a pause. It starts with the name, so \"cancel the meeting\" stays text. In English whatever language you dictate in.",
+        "stop": {
+          "say": "Orpheus, stop",
+          "what": "Stops, transcribes and pastes. Done and finish work too. The command's words don't end up in the text."
+        },
+        "send": {
+          "say": "Orpheus, send",
+          "what": "Said afterwards, once the text is pasted and you've read it: presses Enter and the message goes out. Works with “Hey Orpheus” on, within a minute, while you're still in the same field. Enter and submit work too. Said while dictating, it stops like stop."
+        },
+        "cancel": {
+          "say": "Orpheus, cancel",
+          "what": "Throws the dictation away. Discard and abort work too."
+        },
+        "toggle": "Listen for stop and cancel while dictating",
+        "toggleHint": "Works for every dictation, even with \"Hey Orpheus\" off: it only listens while you record, when the microphone is on anyway."
+      }
+    },
+    "rewards": {
+      "secretName": "Secret trophy",
+      "secretHint": "Found by chance. No hints.",
+      "stats": {
+        "days_one": "day of use",
+        "days_other": "days of use",
+        "words_one": "word dictated",
+        "words_other": "words dictated",
+        "saved": "of typing saved (estimate)",
+        "trophies": "trophies won"
+      },
+      "time": {
+        "lessThanMinute": "under 1 min",
+        "minutes_one": "{{count}} min",
+        "minutes_other": "{{count}} min",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "hoursMinutes": "{{hours}} h {{minutes}} min"
+      },
+      "celebrate": {
+        "title": "Celebrations",
+        "description": "When you win something the mascot cheers and a bubble over the bar says so, once a day (the others wait for you in the Freezer). Off: rewards still come, quietly."
+      },
+      "trophies": {
+        "first_words": {
+          "name": "First word",
+          "hint": "Dictate something and let Popsicle paste it."
+        },
+        "bullets": {
+          "name": "Bullet points",
+          "hint": "Turn on Bullet points on the bar and dictate: out comes a list."
+        },
+        "map": {
+          "name": "Map maker",
+          "hint": "Try Outline: your dictation becomes an outline."
+        },
+        "clean": {
+          "name": "Clean copy",
+          "hint": "Turn on Clean up: the text comes out tidy, without hesitations."
+        },
+        "summary": {
+          "name": "In short",
+          "hint": "With Summary a long dictation becomes a few lines."
+        },
+        "translate": {
+          "name": "Globetrotter",
+          "hint": "Turn on Translate and dictate: it comes out in another language."
+        },
+        "command": {
+          "name": "Said and done",
+          "hint": "Start a dictation with a command, like \"Translate to Italian: …\"."
+        },
+        "stop": {
+          "name": "That'll do",
+          "hint": "While dictating, say \"Orpheus, stop\" (or \"Orpheus, cancel\")."
+        },
+        "wake": {
+          "name": "You called?",
+          "hint": "Turn on \"Hey Orpheus\" in Settings → Dictate → Voice commands and call it."
+        },
+        "notepad": {
+          "name": "Notebook",
+          "hint": "Open the notepad and dictate into it."
+        },
+        "call": {
+          "name": "Who's calling?",
+          "hint": "Have a call or a video call transcribed."
+        },
+        "paste_again": {
+          "name": "Once more, please",
+          "hint": "Press ctrl+option+V to paste the last dictation again."
+        },
+        "pause": {
+          "name": "Hold on",
+          "hint": "Pause a dictation with the ‖ key, then go on."
+        },
+        "redo": {
+          "name": "One more time",
+          "hint": "In the notepad, use \"Do it differently\" on some text."
+        },
+        "word_added": {
+          "name": "Remember me",
+          "hint": "Add a word to recognize: a name, an acronym."
+        },
+        "keys": {
+          "name": "Made to measure",
+          "hint": "Right-click the bar: move keys, add one or take one away. Hold a key to move the bar."
+        },
+        "bilingual": {
+          "name": "Bilingual",
+          "hint": "Dictate in two different languages."
+        },
+        "long": {
+          "name": "River of words",
+          "hint": "Dictate for more than two minutes in a row."
+        },
+        "local_model": {
+          "name": "Home-grown brain",
+          "hint": "Turn on the local model and use it for Clean up or Bullet points."
+        },
+        "words_100": {
+          "name": "A hundred words",
+          "hint": "100 words dictated in all."
+        },
+        "words_1k": {
+          "name": "A long letter",
+          "hint": "1,000 words dictated."
+        },
+        "words_5k": {
+          "name": "A short story",
+          "hint": "5,000 words dictated."
+        },
+        "words_15k": {
+          "name": "A little book",
+          "hint": "15,000 words: about as long as The Little Prince."
+        },
+        "words_50k": {
+          "name": "Half a novel",
+          "hint": "50,000 words dictated."
+        },
+        "words_100k": {
+          "name": "A whole novel",
+          "hint": "100,000 words dictated."
+        },
+        "words_250k": {
+          "name": "A saga",
+          "hint": "250,000 words dictated."
+        },
+        "saved_15m": {
+          "name": "Coffee's on us",
+          "hint": "15 minutes of typing saved."
+        },
+        "saved_1h": {
+          "name": "An hour off",
+          "hint": "An hour of typing saved."
+        },
+        "saved_5h": {
+          "name": "An afternoon off",
+          "hint": "Five hours of typing saved."
+        },
+        "saved_1d": {
+          "name": "A day off",
+          "hint": "Twenty-four hours of typing saved."
+        },
+        "night_owl": {
+          "name": "Night owl",
+          "hint": "You dictated after midnight."
+        },
+        "early_bird": {
+          "name": "Early bird",
+          "hint": "You dictated before six in the morning."
+        },
+        "brrr": {
+          "name": "Brrr",
+          "hint": "You said the magic word and the mascot got the shivers."
+        },
+        "chatterbox": {
+          "name": "Chatterbox",
+          "hint": "50 dictations in a single day."
+        },
+        "faithful": {
+          "name": "Faithful",
+          "hint": "Use Popsicle every day for a week."
+        }
+      },
+      "openFreezer": "Open the Freezer",
+      "sounds": {
+        "packs": {
+          "marimba": "Marimba",
+          "carillon": "Music box",
+          "eightbit": "8-bit",
+          "drops": "Drops",
+          "xylophone": "Xylophone",
+          "bells": "Sleigh bells",
+          "lyre": "Orpheus's lyre"
+        },
+        "december": "December only, for everyone."
+      },
+      "surprises": {
+        "title": "Surprises",
+        "description": "Now and then, after a dictation, a little surprise on the bar: a flower, a sneeze, a butterfly, a rainbow after a busy day. One a day at most."
+      },
+      "inFreezer": "Trophies, hats, paintings and records live in the Freezer, the mascot's home."
+    },
+    "carry": "Drag to move everything with the bar",
+    "freezer": {
+      "close": "Close the Freezer",
+      "closePanel": "Close",
+      "things": {
+        "cabinet": "Cabinet: the trophies"
+      },
+      "outside": {
+        "winter": "It's snowing outside. Lovely in here.",
+        "spring": "It's spring: everything's in bloom out there.",
+        "summer": "So hot out there! Better stay cool.",
+        "autumn": "The leaves are falling. Hot tea? No thanks.",
+        "night": "It's night. Look at all the stars."
+      },
+      "wardrobe": {
+        "title": "Wardrobe",
+        "scarf": "Scarf",
+        "lockedDays_one": "{{count}} day",
+        "lockedDays_other": "{{count}} days"
+      },
+      "trophies": {
+        "tabs": {
+          "first": "First times",
+          "words": "Words",
+          "saved": "Time",
+          "secret": "Secrets",
+          "todo": "To try"
+        }
+      },
+      "gallery": {
+        "title": "Paintings",
+        "hang": "Hang it",
+        "inUse": "Hanging"
+      },
+      "jar": "Every drop is time you didn't spend typing: about {{time}} so far.",
+      "turntable": {
+        "title": "The keys' sounds"
+      },
+      "diary": {
+        "title": "The diary",
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "earlier": "Week before",
+        "later": "Week after",
+        "empty": "No dictations this week. The diary is waiting.",
+        "words_one": "word",
+        "words_other": "words",
+        "saved": "saved",
+        "dictations_one": "dictation",
+        "dictations_other": "dictations",
+        "bestDay_one": "Chattiest day: {{day}}, {{count}} word.",
+        "bestDay_other": "Chattiest day: {{day}}, {{count}} words."
+      },
+      "album": {
+        "title": "Photos",
+        "empty": "Photos come on their own, with surprises and holidays.",
+        "items": {
+          "flower": {
+            "name": "The flower"
+          },
+          "sneeze": {
+            "name": "The sneeze"
+          },
+          "butterfly": {
+            "name": "The butterfly"
+          },
+          "rainbow": {
+            "name": "The rainbow"
+          },
+          "newyear": {
+            "name": "New Year"
+          },
+          "carnival": {
+            "name": "Carnival"
+          },
+          "spring": {
+            "name": "Spring"
+          },
+          "summer": {
+            "name": "Summer"
+          },
+          "halloween": {
+            "name": "Halloween"
+          },
+          "christmas": {
+            "name": "Christmas"
+          },
+          "anniversary": {
+            "name": "Your anniversary"
+          }
+        }
+      },
+      "year": {
+        "open": "✨ Your year with Popsicle",
+        "title": "Your {{year}}",
+        "cover": "Your {{year}} with Popsicle",
+        "coverSub": "Flip through: a few numbers from our year together.",
+        "back": "Previous page",
+        "forward": "Next page",
+        "words_one": "word dictated this year",
+        "words_other": "words dictated this year",
+        "littlePrince_one": "About as long as The Little Prince.",
+        "littlePrince_other": "About {{count}} times The Little Prince.",
+        "bookPages_one": "About a page of a book.",
+        "bookPages_other": "About {{count}} pages of a book.",
+        "saved": "of typing saved (estimate)",
+        "holidays_one": "A day off.",
+        "holidays_other": "{{count}} days off.",
+        "coffees_one": "One coffee, taken slowly.",
+        "coffees_other": "{{count}} coffees, taken slowly.",
+        "bestMonth": "The month with the most words: {{month}}.",
+        "days_one": "day with Popsicle, {{dictations}} dictations",
+        "days_other": "days with Popsicle, {{dictations}} dictations",
+        "topMode": "The key you used most: {{mode}}.",
+        "trophies_one": "{{count}} trophy won this year.",
+        "trophies_other": "{{count}} trophies won this year.",
+        "rarest": "The rarest: \"{{name}}\".",
+        "firstDayLead": "Your first dictation of the year:",
+        "firstDay": "Everything else came after.",
+        "thanks": "Thanks for this year!",
+        "next": "See you in {{year}}."
+      },
+      "daysLeft_one": "{{count}} more day",
+      "daysLeft_other": "{{count}} more days",
+      "firstVisit_one": "<b>Welcome to my home!</b> Everything says what it is: click it and try. In the rewards room, through the door on the right, the trophy you've won is already waiting.",
+      "firstVisit_other": "<b>Welcome to my home!</b> Everything says what it is: click it and try. In the rewards room, through the door on the right, the {{count}} trophies you've won are already waiting.",
+      "firstVisitNone": "<b>Welcome to my home!</b> Everything says what it is: click it and try. Through the door on the right is the rewards room: trophies come as you dictate."
+    },
+    "sections": {
+      "dictate": {
+        "shortcut": "Shortcut",
+        "words": "Words"
+      },
+      "archive": {
+        "keep": "How long to keep"
+      },
+      "text": {
+        "serviceSwitch": "Online service"
+      },
+      "system": {
+        "technical": "Technical options",
+        "technicalHint": "For people who know what they're looking for: memory, voice detection, experimental features."
+      }
+    },
+    "search": {
+      "placeholder": "Search  ⌘F",
+      "label": "Search Settings",
+      "results": "Results",
+      "count_zero": "No results for “{{query}}”",
+      "count_one": "1 result for “{{query}}”",
+      "count_other": "{{count}} results for “{{query}}”",
+      "none": "No results for “{{query}}”. Try “microphone”, “paste”, “language” or “shortcut”.",
+      "words": {
+        "languages": "language, languages, english, italian",
+        "microphone": "microphone, mic, airpods, headphones, audio, input, can't hear, bluetooth",
+        "sounds": "sound, sounds, volume, audio, beep",
+        "words": "words, dictionary, names, acronyms, vocabulary, recognize",
+        "paste": "paste, clipboard, cmd v, type, enter, return",
+        "voiceEnd": "orpheus stop, orpheus send, enter, submit, cancel, discard, by voice, hands free",
+        "wake": "hey orpheus, wake word, hands free, always listening",
+        "style": "style, look, island, glass, hardware, playful, cartoon",
+        "theme": "theme, dark, light, dark mode, night, logo, colors",
+        "rewards": "rewards, trophies, hats, freezer, mascot, party",
+        "ai": "ai, artificial intelligence, llm, qwen, summary, clean, bullet",
+        "startup": "startup, login, launch at login, open",
+        "models": "whisper, parakeet, qwen, voxtral, transcription, download, model",
+        "shortcuts": "shortcut, shortcuts, keys, keyboard, hotkey",
+        "history": "history, past dictations, recordings, delete",
+        "calls": "calls, call, zoom, teams, meet, facetime, whatsapp, video call",
+        "technical": "vad, silero, voice detection, silence, gpu, metal, acceleration, memory, ram, experimental, advanced, technical, debug",
+        "tips": "tips, hints, did you know, guide, help"
+      }
+    },
+    "home": {
+      "checks": "How Popsicle is doing",
+      "sofar": "So far",
+      "allow": "Allow",
+      "chooseModel": "Choose a model",
+      "chooseMic": "Choose the microphone",
+      "setShortcut": "Set the shortcut",
+      "say": {
+        "checking": "One moment, checking everything's in place…",
+        "micPermission": "I can't hear you: I need permission to use the microphone.",
+        "accessibility": "I can't paste the text: I need the Accessibility permission in System Settings.",
+        "model": "I need a speech model to understand you: pick one. It downloads once, then works offline too.",
+        "micGone": "The microphone you picked (“{{name}}”) isn't connected: plug it in or pick another.",
+        "noShortcut": "The dictation shortcut is off: you can only dictate with the mic on the bar.",
+        "ready": "All set! Press {{keys}} and speak: the text goes where your cursor is."
+      },
+      "voiceModel": "Speech model",
+      "voiceModelOk": "{{name}}, ready",
+      "voiceModelMissing": "No model downloaded",
+      "microphone": "Microphone",
+      "micDefault": "The Mac's built-in mic",
+      "micGoneShort": "“{{name}}” isn't plugged in",
+      "shortcut": "To dictate",
+      "shortcutOff": "Shortcut off",
+      "cleanText": "Clean text",
+      "cleanTextOn": "Local model on: {{name}}",
+      "cleanTextOff": "Local model off: Clean up, Bullet points and Summary use another model, or paste the text as is",
+      "granted": "Allowed",
+      "micPermission": "Microphone permission",
+      "micPermissionWhy": "To hear you while you dictate",
+      "accessibility": "Accessibility permission",
+      "accessibilityWhy": "To paste the text where your cursor is"
+    },
+    "keys": {
+      "label": "Settings sections"
+    },
+    "resize": "Drag to make Settings smaller or bigger; double-click to go back to the previous size",
+    "buddy": {
+      "label": "Popsicle",
+      "listening": "I'm listening…",
+      "done": "Done!",
+      "bar": "Bring the bar back",
+      "dictate": "Dictate",
+      "modeOn": "{{name}}: your next dictation comes out like this",
+      "modeOff": "{{name}} off",
+      "reading": "Listening to {{name}}…",
+      "transcribed": "Transcribed: {{name}}. It's in History.",
+      "stillReading": "It's long: you'll find it in History when I'm done.",
+      "badFile": "I can't read this file.",
+      "whatToDo": "What should I do with it?",
+      "working": "Thinking…",
+      "putBack": "Done: I put it where the text was.",
+      "notPutBack": "Here it is. I didn't paste it: you're no longer where the text was. Copy it from here.",
+      "noModel": "I couldn't: this needs the local model (Settings → Clean text).",
+      "nothing": "There was nothing to eat.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "open": "Open",
+      "hints": {
+        "touch": "Here I am! Click me",
+        "carry": "You can also pick me up and take me anywhere",
+        "feed": "And if you give me a file or some text, I'll eat it"
+      },
+      "evening": "It's getting late…",
+      "break": "You've been at it for {{time}}: a short walk?",
+      "breakOk": "Okay!",
+      "breakLater": "Later",
+      "breakThanks": "Good! I'll wait here.",
+      "hoursMinutes": "{{h}} h {{m}} min",
+      "minutes": "{{m}} min",
+      "typing": {
+        "seconds_one": "{{count}} second",
+        "seconds_other": "{{count}} seconds",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "saved": "You typed {{words}} words in {{typed}}. Dictated, they'd have taken {{spoken}}: {{saved}} less!"
+      }
+    },
+    "house": {
+      "free": "Free",
+      "wonDays_one": "Unlocks with {{count}} day of use",
+      "wonDays_other": "Unlocks with {{count}} days of use",
+      "wonTrophy": "Unlocks with the \"{{name}}\" trophy",
+      "pick": "Choose the room",
+      "touchMe": "Popsicle: click it",
+      "popsicle": "Popsicle",
+      "hello": "Hi! A little chat?",
+      "talk": "Let's talk",
+      "cocoa": "Mmm, hot chocolate!",
+      "keys": {
+        "back": "Cozy room",
+        "talk": "Talk to Popsicle",
+        "room": "Room",
+        "games": "Games",
+        "rewards": "Rewards",
+        "guide": "Guide",
+        "soon": "coming soon"
+      },
+      "rooms": {
+        "sea": "Beach living room",
+        "city": "City at night",
+        "studio": "Studio at dawn",
+        "cabin": "Mountain cabin",
+        "igloo": "Igloo under the aurora",
+        "cyber": "Cyberpunk",
+        "space": "Space station"
+      },
+      "things": {
+        "windowSea": "Window: the sea",
+        "windowRain": "Window: rain",
+        "lamp": "Lamp: light",
+        "neonSign": "Neon sign: light",
+        "neonLamp": "Lamp: light",
+        "mug": "Mug",
+        "tv": "TV: games coming soon",
+        "monitor": "Monitor: games coming soon",
+        "record": "Record player: music",
+        "armchair": "Armchair: sit down",
+        "blanket": "Blanket: sit down",
+        "chair": "Chair: sit down",
+        "guide": "Sign: guide",
+        "wardrobe": "Wardrobe: clothes",
+        "gallery": "Paintings: colors",
+        "album": "Cork board: photos",
+        "porthole": "Porthole: outside",
+        "cabinet": "Cabinet: trophies",
+        "sounds": "Record player: the keys' sounds",
+        "diary": "Diary: your week",
+        "jar": "Jar: time saved",
+        "arcade": "Arcade: games",
+        "fireplace": "Fireplace: crackle",
+        "heater": "Heater: crackle",
+        "lantern": "Lantern: light",
+        "deskLamp": "Lamp: light",
+        "claw": "Claw machine: soon",
+        "arcadeSoon": "Arcade: soon"
+      },
+      "soonGame": "A new game is coming here soon!",
+      "music": {
+        "back": "Previous track",
+        "next": "Next track",
+        "pick": "Pick a playlist",
+        "tracks_one": "{{count}} track",
+        "tracks_other": "{{count}} tracks",
+        "lists": {
+          "piano": "Piano",
+          "lively": "Lively piano",
+          "minecraft": "Minecraft-style",
+          "upbeat": "Upbeat",
+          "lofi": "Lo-fi",
+          "chill": "Chill"
+        }
+      },
+      "gamesLater": "Games are coming soon, in the next version!",
+      "chatLater": "Hi! Soon we'll be able to chat too: it's coming in the next version."
+    },
+    "intro": {
+      "waking": "Popsicle is waking up…",
+      "sheet": {
+        "title": "Hi! I'm Popsicle.",
+        "sub": "I type what you say, in any app.",
+        "privateTitle": "Everything stays on your Mac.",
+        "privateText": "Your voice, your texts and your calls never leave this computer: no cloud, no account, nobody listening. After the first download I work without internet too.",
+        "languagesLabel": "Which languages do you speak?",
+        "languagesHint": "Picked from your Mac: tap to remove or add.",
+        "prepareLabel": "What I get ready, here on your Mac",
+        "speechName": "Hearing you",
+        "textName": "Tidying, summarizing, translating",
+        "textDetail": "Text model · {{size}} · right for your Mac",
+        "textSwitch": "Text model",
+        "skipGuide": "I already know Popsicle",
+        "go": "Let's go",
+        "permTitle": "I need two permissions",
+        "permTitleOne": "I need one permission",
+        "permSub": "macOS asks for them only once.",
+        "permSubAgain": "macOS no longer gives them to me (it happens after an update): I can't work without them.",
+        "micName": "Microphone",
+        "micWhy": "To hear you. Your voice becomes text here on your Mac and is never sent anywhere.",
+        "axName": "Accessibility",
+        "axWhy": "To type where your cursor is, in any app. I don't read or keep what you type.",
+        "allow": "Allow",
+        "openSettings": "Open Settings",
+        "granted": "Done",
+        "axWaiting": "Turn on the switch next to PopsicleOrpheus in System Settings: I'll notice by myself.",
+        "downloading": "Meanwhile the models are downloading.",
+        "prepTitle": "Getting ready",
+        "prepSub": "It downloads only once; then I work without internet too.",
+        "prepSpeech": "Speech model",
+        "prepText": "Text model",
+        "prepTextLater": "The text model finishes later: you can already dictate.",
+        "prepFailed": "The download stopped.",
+        "retry": "Try again",
+        "becomeBar": "Now I'll become your bar!",
+        "moreLanguages": "+ More languages",
+        "fewerLanguages": "Fewer languages",
+        "textOnDisk": "Text model · already on your Mac",
+        "speechChange": "Change",
+        "speechDone": "Done",
+        "speechHere": "already on your Mac",
+        "speechRole": {
+          "pick": "Suggested",
+          "faster": "Faster",
+          "accurate": "More accurate"
+        }
+      },
+      "gettingReady": "Just a moment, getting ready…"
+    },
+    "guide": {
+      "oneStep": "One step at a time: we'll get to that key later. To move on, use the buttons below.",
+      "close": "Leave the guide",
+      "next": "Next",
+      "skip": "Skip",
+      "gotIt": "Got it",
+      "done": "Done",
+      "of": "{{n}} of {{count}}",
+      "barIntro": "Here's the bar, in five lines.",
+      "barMic": "The <b>mic</b>: that's me. Click it to dictate, or use the shortcut I'll show you in a moment.",
+      "barModes": "The keys next to it change how a dictation comes out: switch one on, dictate, and the text arrives already tidy.",
+      "barNote": "<b>Note</b> opens the notepad: a sheet to jot ideas down and tidy them up. While it's open, every dictation lands there, whatever app you're in.",
+      "barOpen": "<b>Settings</b>, and the <b>Freezer</b>: my home, with rewards and music.",
+      "barArrows": "<b>‹</b> lets me out of the bar, <b>›</b> hides it.",
+      "dictateTitle": "<b>Let's try it in the notepad.</b> While it's open, what you dictate lands here, whatever app you're in.",
+      "wayHold": "<b>Hold</b> while you speak, let go when you're done.",
+      "wayTap": "Or <b>tap once</b>, take your time, and tap again to finish.",
+      "wayMic": "The bar's mic works too.",
+      "tapHint": "Hands-free: talk as long as you like, then tap the shortcut again to finish.",
+      "dictatedHold": "<b>Done!</b> You held it. For long texts you can also tap once, talk as long as you like, and tap again to finish.",
+      "dictatedTap": "<b>Done!</b> You tapped once: handy for long texts. For a quick sentence you can also hold it and let go.",
+      "magicAsk": "<b>Now for the magic.</b> Switch on <b>Bullets</b> on the bar (or press {{keys}}).",
+      "magicOn": "<b>Bullets is on:</b> your next dictation comes out as a list. Now tell me what you have to do on Saturday.",
+      "magicDone": "<b>See?</b> Bullets lasts for one dictation, then switches itself off.",
+      "magicNeedsModel": "Tidying text takes the <b>text model</b>, which is off right now. Switch it on in Settings → Clean text; it works only here on your Mac.",
+      "magicDownloading": "The text model is still downloading ({{percent}}%): we'll try Bullets as soon as it's ready.",
+      "voiceAsk": "<b>You can also just say it.</b> Start with the command and I'll apply it to what you say next. Try saying:",
+      "voiceQuote": "“Translate into Italian: see you tomorrow at ten.”",
+      "voiceDone": "<b>There.</b> The other commands, always at the start:",
+      "voiceCommands": [
+        "Bullets, …",
+        "Outline: …",
+        "Summary: …",
+        "Clean up formal, …",
+        "Translate into French: …",
+        "Note: …"
+      ],
+      "voiceStop": "While you dictate: <b>“Orpheus, stop”</b> finishes and pastes, <b>“Orpheus, cancel”</b> throws it away. The command can also be the last sentence: “…Translate into Italian.”",
+      "voiceLocal": "I understand commands here on your Mac, like everything else.",
+      "wakeText": "<b>And if you'd rather not touch anything, call me.</b> Say “Hey Orpheus” and I start by myself, even with the bar hidden: I type, and stop when you stop talking. All in one go works too: “Hey Orpheus, bullets, buy bread…”.",
+      "wakeSwitch": "Listen for “Hey Orpheus”",
+      "wakeOff": "Off by default. To hear you call me I have to keep the microphone open: macOS shows the orange dot at the top, and I use a bit more battery. I step aside during dictations and calls.",
+      "wakeOn": "On: the orange dot at the top means the microphone is open. Switch it off here or in Settings → Voice commands.",
+      "wakeLocal": "I only listen to the start of what you say, to hear my name, here on your Mac. I record nothing until you call me.",
+      "appAsk": "<b>Now I'll close the notepad:</b> from here you dictate wherever you like. Click where you want to write, in any app, and use",
+      "appDone": "<b>Well done!</b> Your first dictation in an app. You just saved about <b>{{seconds}} seconds</b>.",
+      "byeTitle": "<b>All set!</b> From now on, dictate anywhere with {{keys}}.",
+      "byeLogin": "Open me when the Mac starts",
+      "byeLocal": "Remember: nothing you say leaves this Mac.",
+      "callIntro": "<b>Calls are half of what I do.</b> A real call can't happen here, so I'll show you with a pretend one.",
+      "callShow": "Show me",
+      "callAsk": "When a calling app uses the microphone, I notice and ask whether to transcribe it. <b>Click “Yes” up there.</b>",
+      "callHow": "I record you from the microphone and the others from the calling app, only that one. At the end I write the summary and the to-dos.",
+      "callLocal": "Audio, transcript and summary stay on your Mac.",
+      "callConsent": "Let the people on the call know you're recording it.",
+      "callNo": "All right, nothing. For each app choose Ask, Always or Never in Settings → Archive → Calls.",
+      "callPermission": "The first time, macOS asks your permission to record other apps' audio: it's how I hear the other side, only in the calling app.",
+      "callRecording": "Recording. When the call ends I stop by myself; to finish sooner, click <b>Stop</b>.",
+      "callAlways": "With “Always”, calls in that app are transcribed without asking.",
+      "callDone": "<b>Here it is.</b> The summary, what you talked about and the to-dos. <b>Transcript</b>, below, has it word for word, with who said what.",
+      "callWhere": "You'll find your calls in <b>Settings → Archive → Calls</b> and in <b>Documents/Popsicle/Calls</b>, with the audio. There you choose, for each app: Ask, Always or Never.",
+      "callAddKey": "Want a <b>Call</b> key on the bar, to start one by hand?",
+      "callAdd": "Add it",
+      "callAdded": "Done: the Call key is on the bar.",
+      "demoLabel": "Pretend call",
+      "bannerAsk": "Call in Meet: transcribe it?",
+      "bannerYes": "Yes",
+      "bannerAlways": "Always",
+      "bannerNo": "No",
+      "bannerRec": "Recording the call in Meet",
+      "bannerStop": "Stop",
+      "bannerWorking": "Transcribing the call…",
+      "bannerDone": "Call transcribed: it's in the notepad",
+      "callTitle": "Wednesday meeting · 3 people",
+      "callWaiting": "Waiting for others…",
+      "callYou": "You",
+      "noteTitle": "Pretend call in Meet",
+      "noteSummaryLabel": "Summary",
+      "noteSummary": "The launch moves to January 15; Sara and you split the website's pages.",
+      "noteTopicsLabel": "What you talked about",
+      "noteTopics": [
+        "The new launch date",
+        "The website pages still to do",
+        "The advertising budget"
+      ],
+      "noteTodosLabel": "To-dos",
+      "noteTodos": [
+        "You: send the page drafts by Friday",
+        "Sara: ask for a quote for the photos"
+      ],
+      "noteTranscript": "Transcript",
+      "noteLines": [
+        "[00:21] Sara · So, the launch date: we won't make the 3rd.",
+        "[00:32] You · Fine, I suggest January 15.",
+        "[00:41] Luca · Works for me, and we can wrap up the photos too.",
+        "[01:05] Sara · The website pages: I'll do pricing and contacts.",
+        "[01:12] You · I'll do the rest, drafts to you by Friday."
+      ],
+      "hubTitle": "<b>Last touches, if you like.</b> Pick what and in which order; you can also stop here.",
+      "hubFreezer": "Come into my home",
+      "hubFreezerSub": "The Freezer: the trophies you won today are already there.",
+      "hubNotes": "Tidy up a note",
+      "hubNotesSub": "The notepad puts what you write in order.",
+      "hubLook": "Pick style and keys",
+      "hubLookSub": "The bar the way you like it.",
+      "hubHot": "worth a look",
+      "hubDone": "I'm done",
+      "back": "Back",
+      "freezerText": "<b>Welcome to my home!</b> Here you listen to music while you work; next door, in the rewards room, are your trophies and the wardrobe with my clothes. Everything you click opens up close, and the «?» at the top explains it again.",
+      "freezerNoRoom": "The Freezer needs some room above the bar: move the bar lower and try again.",
+      "notesText": "<b>The notepad</b> is your sheet for ideas: jot your thoughts down, by voice too, then put them in order. While it's open, every dictation lands here, whatever app you're in.",
+      "notesTools": "The keys at the bottom tidy up what's already written, all of it or just the part you select: Bullets, Outline, Clean up, Summary, Translate. Try one. The note saves itself.",
+      "wifiAsk": "<b>Want proof it all stays here?</b> Turn Wi‑Fi off from the menu at the top right.",
+      "wifiOff": "<b>Wi‑Fi is off.</b> Now dictate something, anywhere, with",
+      "wifiDone": "<b>See?</b> No internet, and I work just the same: your voice becomes text here on your Mac and goes nowhere. You can turn Wi‑Fi back on.",
+      "wordsText": "<b>Your words.</b> Names of people, companies, products, acronyms: teach me and I'll write them right instead of guessing. For example “Marco Bellini of ACME” instead of “marco belly knee of acne”.",
+      "wordsOpen": "Add them",
+      "wordsOpened": "Write them in the notepad, one at a time, and press Return. They stay on your Mac; you'll find them in Settings → Dictate → Voice and in the notepad, under «Words to recognize».",
+      "lookText": "<b>The bar the way you like it.</b> Five styles, and the keys you want. You can change it later too: right-click the bar to move, add or remove keys.",
+      "lookStyle": "The style",
+      "lookKeys": "The keys",
+      "outAsk": "<b>I can also step out of the bar.</b> Click <b>‹</b> on the left.",
+      "outShown": "<b>Here I am!</b> Click me and my keys fan out: dictate, the modes, and <b>Back to the bar</b> at the end. You can pick me up and carry me anywhere, and if you give me a file or some text, I'll eat it.",
+      "outBack": "<b>Back in the bar.</b> The ‹ arrow is always there, and {{keys}} brings me back from anywhere.",
+      "byeInvite": "<b>Before you go:</b> you haven't seen {{what}} yet. Click it on the bar whenever you like.",
+      "inviteFreezer": "my home, the Freezer",
+      "inviteNotes": "the notepad",
+      "inviteBoth": "my home and the notepad",
+      "byeAgain": "From now on I'll give you a tip only when it helps, at the top; if you don't want them, «Don't show again». You can see this guide again whenever you like: from my icon at the top, «See the guide again».",
+      "moveTitle": "<b>Put me wherever suits you.</b> Try moving the bar, one of these ways:",
+      "moveHold": "<b>Hold a key</b> (not the mic) until the bar lifts, then drag.",
+      "moveSpace": "Or grab it by its <b>edge</b> or a free spot between the keys.",
+      "moveOption": "Holding <kbd>⌥</kbd>, you can grab it anywhere.",
+      "moveDone": "<b>Perfect!</b> I stay where you leave me, next time too.",
+      "hideAsk": "<b>When you want me out of the way, hide me.</b> Click <b>›</b> on the right, or press:",
+      "hideAway": "<b>I’m here at the edge, tucked away.</b> Call me back with the same shortcut, or click the tab. Even hidden, dictation works.",
+      "hideBring": "Bring me back",
+      "hideDone": "<b>Here I am.</b> Hiding me and calling me back: one shortcut.",
+      "outBring": "Put me back in the bar",
+      "wordsDone": "Done",
+      "wordsAdded": "<b>Got it.</b> Add more whenever you like, later too: every name you teach me comes out right.",
+      "lostTitle": "<b>Nothing is lost.</b> There was no field to write in: click where you want the text and press {{keys}}, later too.",
+      "lostHistory": "And every dictation stays in the <b>History</b>, with its audio: play it again, copy it, and with the ☆ keep it forever.",
+      "lostLocal": "Audio and text are files on your Mac, yours only.",
+      "lostShow": "Show me the History",
+      "lostNever": "No more tips",
+      "voiceList": "<b>Voice commands</b>, at the start of the sentence: «Translate into English: …», and also:"
+    },
+    "firsts": {
+      "title": "First times",
+      "count": "{{done}} of {{all}}",
+      "all": "You've tried them all. Well done!",
+      "showDone": "Show the {{count}} done",
+      "hideDone": "Hide the done ones",
+      "sub": "Things to try: they tick themselves off as you do them."
+    },
+    "favorites": {
+      "all": "All",
+      "tab": "☆ Favourites {{count}}",
+      "empty": "No favourites yet: click the ☆ of a dictation in «All».",
+      "hint": "Favourites are never deleted. Put them in the order you like: grab a row by the dots on its left and move it up or down.",
+      "move": "Move (drag, or the up and down arrows)"
+    }
+  }
+}

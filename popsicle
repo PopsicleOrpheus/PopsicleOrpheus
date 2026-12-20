@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# Popsicle dev helper. Run from anywhere: ./popsicle <command>
+#
+#   setup   check tools, install JS deps, download the VAD model
+#   dev     run with hot reload (permissions go to your terminal app)
+#   run     build PopsicleOrpheus.app (debug) and open it (permissions go to it)
+#   stop    quit any running Popsicle
+#   check   type-check, lint, format check, clippy
+#   release build the installer (DMG) for Apple Silicon; signed and notarized
+#           when ~/.popsicle-release.env has Apple's keys
+#   transcribe FILE   transcribe a WAV with the selected model, no app needed
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+cd "$ROOT"
+
+APP="src-tauri/target/debug/bundle/macos/PopsicleOrpheus.app"
+VAD_MODEL="src-tauri/resources/models/silero-vad-v6.2-F32.gguf"
+VAD_URL="https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/main/silero-vad-v6.2-F32.gguf"
+
+# rustup installed with Homebrew keeps cargo/rustc outside the default PATH.
+if ! command -v cargo >/dev/null 2>&1; then
+  for dir in /opt/homebrew/opt/rustup/bin /usr/local/opt/rustup/bin "$HOME/.cargo/bin"; do
+    if [ -x "$dir/cargo" ]; then PATH="$dir:$PATH"; break; fi
+  done
+fi
+export PATH
+
+die() { echo "popsicle: $*" >&2; exit 1; }
+
+need() {
+  command -v "$1" >/dev/null 2>&1 || die "$1 not found. $2"
+}
+
+# `cargo run` (so `tauri dev`) starts the app as plain `target/debug/handy`,
+# without the full path; match both.
+DEV_BIN_PATTERN="^($ROOT/src-tauri/)?target/(debug|release)/handy( |$)"
+# The app was Popsicle.app until 1 Dec 2026: an old copy still quits too.
+APP_BIN_PATTERN="Popsicle(Orpheus)?\.app/Contents/MacOS/handy"
+# A `tauri dev` left behind (its app quit, or its terminal closed) keeps
+# Vite on port 1420, and the next `dev` can't start.
+DEV_SERVER_PATTERN="$ROOT/node_modules/.bin/(tauri dev|vite)"
+
+stop_app() {
+  pkill -f "$DEV_SERVER_PATTERN" 2>/dev/null || true
+  # Quit before building: a build replaces the binary under a running app,
+  # whose transcription worker then refuses to start ("restart" error). And
+  # single-instance means a running copy would swallow the new launch.
+  pkill -f "$DEV_BIN_PATTERN" 2>/dev/null || true
+  pkill -f "$APP_BIN_PATTERN" 2>/dev/null || true
+  for _ in $(seq 1 50); do
+    if ! pgrep -f "$DEV_BIN_PATTERN" >/dev/null && ! pgrep -f "$APP_BIN_PATTERN" >/dev/null; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  pkill -9 -f "$DEV_BIN_PATTERN" 2>/dev/null || true
+  pkill -9 -f "$APP_BIN_PATTERN" 2>/dev/null || true
+}
+
+cmd_setup() {
+  xcode-select -p >/dev/null 2>&1 || die "Xcode command line tools missing. Run: xcode-select --install"
+  need cargo "Install Rust: brew install rustup && rustup default stable"
+  need bun "Install Bun: brew install oven-sh/bun/bun (or npm install -g bun)"
+  need cmake "Install CMake: brew install cmake"
+  echo "rust $(rustc --version | cut -d' ' -f2), bun $(bun --version), $(cmake --version | head -1)"
+
+  bun install
+
+  if [ ! -f "$VAD_MODEL" ]; then
+    echo "Downloading VAD model..."
+    mkdir -p "$(dirname "$VAD_MODEL")"
+    curl -fL --progress-bar -o "$VAD_MODEL.part" "$VAD_URL"
+    mv "$VAD_MODEL.part" "$VAD_MODEL"
+  fi
+  # The local model's server (llama.cpp), built from source the first time.
+  "$ROOT/scripts/build-llama-server.sh"
+  echo "Setup done. Next: ./popsicle dev"
+}
+
+cmd_dev() {
+  [ -f "$VAD_MODEL" ] || die "run ./popsicle setup first"
+  "$ROOT/scripts/build-llama-server.sh"
+  stop_app
+  bun run tauri dev
+}
+
+cmd_run() {
+  [ -f "$VAD_MODEL" ] || die "run ./popsicle setup first"
+  "$ROOT/scripts/build-llama-server.sh"
+  stop_app
+  bun run tauri build --debug --bundles app
+  open "$APP"
+  echo "Popsicle is running. If dictation stops pasting after a rebuild, toggle"
+  echo "Popsicle off and on in System Settings > Privacy & Security > Accessibility."
+}
+
+cmd_transcribe() {
+  [ -n "${1:-}" ] || die "usage: ./popsicle transcribe FILE.wav"
+  [ -f "$1" ] || die "no such file: $1"
+  [ -x "$APP/Contents/MacOS/handy" ] || die "build the app first: ./popsicle run"
+  local log
+  log="$(mktemp -t popsicle-transcribe)"
+  if "$APP/Contents/MacOS/handy" --transcribe-file "$1" 2>"$log"; then
+    rm -f "$log"
+  else
+    tail -5 "$log" >&2
+    rm -f "$log"
+    die "transcription failed"
+  fi
+}
+
+# The installer for people (release build: real rewards, no dev tools).
+# Built for Apple Silicon only, in its own folder, so a running dev app is
+# left alone. With Apple's keys in RELEASE_ENV (never in the repo) Tauri
+# signs the app and llama-server with our Developer ID, sends the DMG to
+# Apple to be notarized and staples the ticket; without, it's signed ad hoc,
+# for our own tests (macOS warns whoever downloads it).
+RELEASE_ENV="${POPSICLE_RELEASE_ENV:-$HOME/.popsicle-release.env}"
+RELEASE_DIR="src-tauri/target/aarch64-apple-darwin/release/bundle"
+
+cmd_release() {
+  [ -f "$VAD_MODEL" ] || die "run ./popsicle setup first"
+  "$ROOT/scripts/build-llama-server.sh"
+  local signed=0
+  if [ -f "$RELEASE_ENV" ]; then
+    set -a
+    # shellcheck disable=SC1090
+    . "$RELEASE_ENV"
+    set +a
+    [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || die "$RELEASE_ENV has no APPLE_SIGNING_IDENTITY"
+    signed=1
+    echo "Signing as $APPLE_SIGNING_IDENTITY, then notarizing (Apple takes a few minutes)..."
+  else
+    echo "No $RELEASE_ENV: signed ad hoc, for our own tests only."
+  fi
+  rm -rf "$RELEASE_DIR/dmg" "$RELEASE_DIR/macos"
+  bun run tauri build --target aarch64-apple-darwin --bundles app,dmg
+  local dmg
+  dmg="$(ls -t "$RELEASE_DIR"/dmg/*.dmg | head -1)"
+  echo "DMG: $ROOT/$dmg ($(du -h "$dmg" | cut -f1))"
+  if [ "$signed" = 1 ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+    # Tauri notarizes the app only with APPLE_ID/APPLE_PASSWORD in the
+    # environment, and never the DMG. With a notarytool profile (the password
+    # stays in the login keychain) we notarize the DMG, app included, here.
+    echo "Notarizing the DMG with Apple (a few minutes)..."
+    xcrun notarytool submit "$dmg" --keychain-profile "$NOTARY_PROFILE" --wait || die "notarization failed"
+    xcrun stapler staple "$dmg" || die "stapling failed"
+  fi
+  if [ "$signed" = 1 ]; then
+    # What Gatekeeper will say on someone else's Mac.
+    spctl -a -t open --context context:primary-signature -vv "$dmg" || die "Gatekeeper refuses the DMG"
+    xcrun stapler validate "$dmg" || die "no notarization ticket on the DMG"
+  fi
+}
+
+cmd_check() {
+  bun x tsc --noEmit
+  bun run lint
+  bun run format:check
+  (cd src-tauri && cargo clippy)
+}
+
+case "${1:-}" in
+  setup) cmd_setup ;;
+  dev) cmd_dev ;;
+  run) cmd_run ;;
+  stop) stop_app; echo "Stopped." ;;
+  check) cmd_check ;;
+  release) cmd_release ;;
+  transcribe) shift; cmd_transcribe "$@" ;;
+  *)
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac
