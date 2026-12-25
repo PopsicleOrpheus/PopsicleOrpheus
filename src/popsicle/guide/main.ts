@@ -27,12 +27,18 @@ type Bar = {
   width: number;
   height: number;
   note: boolean;
+  /** The notepad and the Freezer, when open: the bubble keeps clear of
+   * them. */
+  panels: Box[];
 };
 type Dictated = {
   notepad: boolean;
   mode: string;
   command: boolean;
   words: number;
+  /** Bullets was on, but no text model answered ("Pasted Without
+   * Notes"). */
+  notesFailed?: boolean;
 };
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -136,12 +142,15 @@ const GROWS = 110;
 let side: "right" | "left" | null = null;
 /** Where the bar's middle was when the side was picked. */
 let sideFor = 0;
+/** Whether the side was picked with a panel open (picked again when that
+ * changes). */
+let sideWide = false;
 let recording = false;
 /** How far into Popsicle's box (out of the bar) the bubble may come: the
  * box is wider than it, with room for its fan of keys above. */
 const BUDDY_PAD = 70;
-/** Extra room on the bubble's side (the Freezer is wider than the bar). */
-let gap = 22;
+/** Room between the bubble and the bar (or what's open out of it). */
+const GAP = 22;
 
 function place() {
   if (bubble.dataset.on !== "true") return;
@@ -150,13 +159,34 @@ function place() {
   let x: number;
   let y: number;
   if (bar) {
-    const middle = bar.x + bar.width / 2;
-    if (!side || (!recording && Math.abs(middle - sideFor) > 160)) {
-      side = bar.x - gap - w - GROWS >= 12 ? "right" : "left";
-      sideFor = middle;
-    }
-    x = side === "right" ? bar.x - w - gap : bar.x + bar.width + gap;
     y = Math.max(40, bar.y + bar.height - h);
+    // Beside the bar, and beside the notepad or the Freezer open out of it
+    // where they're as high as the bubble (they're wider than the bar, and
+    // covered it: Giacomo's video, 17 Dec).
+    let left = bar.x;
+    let right = bar.x + bar.width;
+    for (const p of bar.panels ?? []) {
+      if (p.y < y + h && p.y + p.height > y) {
+        left = Math.min(left, p.x);
+        right = Math.max(right, p.x + p.width);
+      }
+    }
+    const wide = right - left > bar.width + 4;
+    const middle = bar.x + bar.width / 2;
+    if (
+      !side ||
+      wide !== sideWide ||
+      (!recording && Math.abs(middle - sideFor) > 160)
+    ) {
+      const room = left - GAP - w - (wide ? 0 : GROWS);
+      side = room >= 12 ? "right" : "left";
+      // No room on that side either: the wider one.
+      if (side === "left" && right + GAP + w > window.innerWidth - 12)
+        side = left > window.innerWidth - right ? "right" : "left";
+      sideFor = middle;
+      sideWide = wide;
+    }
+    x = side === "right" ? left - w - GAP : right + GAP;
     bubble.dataset.tail = side;
   } else if (buddy) {
     // Popsicle out of the bar: beside it, toward the middle of the screen,
@@ -193,7 +223,22 @@ setInterval(() => {
 function tellHot() {
   const rects = [bubble, banner, callnote]
     .filter((el) => el.dataset.on === "true")
-    .map((el) => el.getBoundingClientRect())
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      if (el !== bubble) return r;
+      // While it glides, where it is and where it's going: a click on it
+      // mid-way passed through to what's under it (a «Skip» took several).
+      const x = parseFloat(el.style.left) || r.left;
+      const y = parseFloat(el.style.top) || r.top;
+      const left = Math.min(r.left, x);
+      const top = Math.min(r.top, y);
+      return new DOMRect(
+        left,
+        top,
+        Math.max(r.right, x + el.offsetWidth) - left,
+        Math.max(r.bottom, y + el.offsetHeight) - top,
+      );
+    })
     .filter((r) => r.width > 0)
     .map((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height }));
   invoke("popsicle_guide_hot", { rects }).catch(() => {});
@@ -447,12 +492,17 @@ async function magic(): Promise<void> {
     { id: "skip", label: t("skip"), kind: "link" },
   ]);
   const got = await Promise.race([
-    dictated((d) => d.mode === "bullets").then(() => "done"),
+    dictated((d) => d.mode === "bullets").then((d) =>
+      d.notesFailed ? "failed" : "done",
+    ),
     press(["skip"]),
   ]);
-  if (got !== "done") return;
+  if (got !== "done" && got !== "failed") return;
   turn++;
-  say(`<p>${t("magicDone")}</p>`, [{ id: "next", label: t("next") }]);
+  // It didn't work: said, not cheered (Giacomo's video, 17 Dec).
+  say(`<p>${t(got === "done" ? "magicDone" : "magicFailed")}</p>`, [
+    { id: "next", label: t("next") },
+  ]);
   await press(["next"]);
 }
 
@@ -570,10 +620,52 @@ let topInset = 0;
 function placeCallNote() {
   const w = Math.max(bar?.width ?? 480, 480);
   const x = bar ? bar.x + bar.width / 2 - w / 2 : window.innerWidth / 2 - w / 2;
-  const bottom = bar ? bar.y : window.innerHeight - 140;
+  const h = callnote.offsetHeight || 392;
   callnote.style.width = `${w}px`;
   callnote.style.left = `${Math.round(x)}px`;
-  callnote.style.top = `${Math.round(Math.max(topInset + 8, bottom - 400))}px`;
+  // Above the bar, as the notepad opens; with no room there (the bar high
+  // on the screen), below it, as the notepad does then: never over the bar.
+  const top =
+    !bar || bar.y - 8 - h >= topInset + 8
+      ? (bar ? bar.y - 8 : window.innerHeight - 140) - h
+      : Math.max(
+          bar.y + bar.height + 8,
+          // The capsule may be under the bar too, for a moment more.
+          banner.dataset.on === "true"
+            ? banner.getBoundingClientRect().bottom + 8
+            : 0,
+        );
+  callnote.style.top = `${Math.round(Math.min(top, window.innerHeight - h - 8))}px`;
+}
+
+/** The capsule at the top and the call's window under it, kept off the
+ * bar: with the bar high on the screen they covered it. */
+function placeCall() {
+  const bottom = bar ? bar.y + bar.height : 0;
+  // The capsule's band: with the bar in it, the capsule goes under the bar.
+  const mid = window.innerWidth / 2;
+  const inBand =
+    bar &&
+    bar.y < topInset + 64 &&
+    bar.x < mid + 240 &&
+    bar.x + bar.width > mid - 240;
+  const bannerTop = inBand ? bottom + 10 : topInset + 8;
+  banner.style.top = `${Math.round(bannerTop)}px`;
+  const h = callwin.offsetHeight || 340;
+  let top = bannerTop + 82;
+  const half = (callwin.offsetWidth || 520) / 2;
+  const across =
+    bar &&
+    bar.x < window.innerWidth / 2 + half &&
+    bar.x + bar.width > window.innerWidth / 2 - half;
+  if (bar && across && top < bottom + 16 && top + h > bar.y - 16) {
+    // In the way: below the bar if it's high, else above it.
+    top =
+      bar.y < window.innerHeight / 2
+        ? Math.max(top, bottom + 24)
+        : Math.max(bannerTop + 60, bar.y - 24 - h);
+  }
+  callwin.style.top = `${Math.round(top)}px`;
 }
 
 async function call(): Promise<void> {
@@ -587,9 +679,9 @@ async function call(): Promise<void> {
   // Below the menu bar and the camera's notch, as Popsicle's real capsule.
   const top = await invoke<number>("popsicle_guide_top").catch(() => 0);
   topInset = top;
-  banner.style.top = `${Math.round(top) + 8}px`;
-  callwin.style.top = `${Math.round(top) + 90}px`;
   drawCallWindow();
+  await readBar();
+  placeCall();
   on(callwin, true);
   await sleep(900);
   turn++;
@@ -613,9 +705,11 @@ async function call(): Promise<void> {
   turn++;
   const mine = turn;
   const started = performance.now();
-  banner.innerHTML = `<span class="rdot"></span><span>${t("bannerRec")}</span><span id="cTime">12:34</span><button id="cStop">${t("bannerStop")}</button>`;
+  banner.innerHTML = `<span class="rdot"></span><span>${t("bannerRec")}</span><span id="cTime">0:00</span><button id="cStop">${t("bannerStop")}</button>`;
+  // From 0:00, in real seconds, as the real one: it started at 12:34 and ran
+  // 37 times too fast, and read as a time of day (13:11).
   const clock = setInterval(() => {
-    const s = 754 + Math.floor((performance.now() - started) / 1000) * 37;
+    const s = Math.floor((performance.now() - started) / 1000);
     const el = document.getElementById("cTime");
     if (el)
       el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -734,19 +828,31 @@ async function freezerTouch() {
     await press(["back"]);
     return;
   }
+  const mine = turn;
   await invoke("popsicle_freezer_set_open", { open: true }).catch(() => {});
   void allow(["freezer"]);
-  // The Freezer is wider than the bar: the bubble keeps clear of it.
-  gap = 200;
-  side = null;
   await sleep(900);
   say(`<p>${t("freezerText")}</p>`, [{ id: "back", label: t("back") }]);
-  await press(["back"]);
+  // "Back", or the Freezer closed from its key or its ✕: before, the guide
+  // kept waiting for "Back" and never got to the end (Giacomo, 17 Dec).
+  const got = await Promise.race([press(["back"]), freezerClosed(mine)]);
   void allow([]);
-  await invoke("popsicle_freezer_set_open", { open: false }).catch(() => {});
-  gap = 22;
-  side = null;
+  if (got === "back")
+    await invoke("popsicle_freezer_set_open", { open: false }).catch(() => {});
   await sleep(600);
+}
+
+/** Once the Freezer is closed, some other way than "Back": `"closed"`;
+ * `null` when a new step took over. */
+async function freezerClosed(mine: number): Promise<"closed" | null> {
+  const open = () => invoke<boolean>("popsicle_freezer_open").catch(() => true);
+  // It opens after Settings slide away, if they were open.
+  for (let i = 0; i < 10 && !(await open()); i++) await sleep(300);
+  for (;;) {
+    if (turn !== mine) return null;
+    if (!(await open())) return "closed";
+    await sleep(400);
+  }
 }
 
 async function notesTouch() {

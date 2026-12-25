@@ -442,9 +442,9 @@
   max-width: min(300px, 80%);
   width: max-content;
   text-align: center;
-  display: flex;
-  gap: 7px;
-  align-items: center;
+  /* Text that flows: as a flex box, a bold start and the rest of the line
+     stood side by side in two columns (the first visit's welcome). */
+  display: block;
 }
 
 .hs-bubble::after {

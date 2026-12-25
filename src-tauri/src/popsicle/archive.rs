@@ -1,14 +1,17 @@
-//! Every saved note is also a Markdown file in `~/Documents/Popsicle/Notes`
-//! (`Note` in Italian), so
-//! notes are ordinary files the user can open, search and back up without
-//! Popsicle. The app's own copy (`popsicle-notes.json`) stays the source.
+//! Every saved note is also a Markdown file in
+//! `~/Documents/PopsicleOrpheus/Notes` (`Note` in Italian), so notes are
+//! ordinary files the user can open, search and back up without the app.
+//! The app's own copy (`popsicle-notes.json`) stays the source.
 
 use std::path::{Path, PathBuf};
 
 use chrono::{Local, TimeZone};
 use tauri::{AppHandle, Manager};
 
-const FOLDER: &str = "Popsicle";
+const FOLDER: &str = "PopsicleOrpheus";
+/// The folder's name until 17 Dec 2026: moved to `FOLDER` the first time
+/// one is needed (`move_old_folder`).
+const OLD_FOLDER: &str = "Popsicle";
 /// The notes' folder, in Italian and in English.
 const NOTES_FOLDER: (&str, &str) = ("Note", "Notes");
 /// Longest title kept in a file name, in characters.
@@ -18,15 +21,16 @@ fn notes_dir(app: &AppHandle) -> Result<PathBuf, String> {
     documents_folder(app, NOTES_FOLDER)
 }
 
-/// A folder in `~/Documents/Popsicle`, named in the app's language (`names`
-/// is Italian, English). One already there under the other name stays in
-/// use, so switching language doesn't split the archive in two.
+/// A folder in `~/Documents/PopsicleOrpheus`, named in the app's language
+/// (`names` is Italian, English). One already there under the other name
+/// stays in use, so switching language doesn't split the archive in two.
 pub fn documents_folder(app: &AppHandle, names: (&str, &str)) -> Result<PathBuf, String> {
-    let base = app
+    let documents = app
         .path()
         .document_dir()
-        .map_err(|e| format!("no Documents folder: {e}"))?
-        .join(FOLDER);
+        .map_err(|e| format!("no Documents folder: {e}"))?;
+    move_old_folder(&documents);
+    let base = documents.join(FOLDER);
     let language = crate::settings::get_settings(app).app_language;
     let (wanted, other) = if super::language::ui_language(&language) == "it" {
         names
@@ -37,6 +41,25 @@ pub fn documents_folder(app: &AppHandle, names: (&str, &str)) -> Result<PathBuf,
         return Ok(base.join(other));
     }
     Ok(base.join(wanted))
+}
+
+/// `~/Documents/Popsicle` becomes `~/Documents/PopsicleOrpheus`, notes and
+/// calls inside, once: only when the new one isn't there yet. A rename in
+/// the same folder, so nothing is copied and nothing can be half moved.
+fn move_old_folder(documents: &Path) {
+    let old = documents.join(OLD_FOLDER);
+    let new = documents.join(FOLDER);
+    if !old.is_dir() || new.exists() {
+        return;
+    }
+    match std::fs::rename(&old, &new) {
+        Ok(()) => log::info!(
+            "Popsicle archive: {} moved to {}",
+            old.display(),
+            new.display()
+        ),
+        Err(e) => log::warn!("Popsicle archive: couldn't move {}: {e}", old.display()),
+    }
 }
 
 /// "2026-11-11 14.30 Shopping list.md": when the note was started, then its
@@ -147,6 +170,24 @@ pub fn popsicle_note_write_md(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_old_folder_moves_once() {
+        let documents =
+            std::env::temp_dir().join(format!("popsicle-archive-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&documents);
+        std::fs::create_dir_all(documents.join("Popsicle/Note")).unwrap();
+        std::fs::write(documents.join("Popsicle/Note/a.md"), "a").unwrap();
+        move_old_folder(&documents);
+        assert!(documents.join("PopsicleOrpheus/Note/a.md").is_file());
+        assert!(!documents.join("Popsicle").exists());
+        // Both there (an old copy put back): the new one is left alone.
+        std::fs::create_dir_all(documents.join("Popsicle/Note")).unwrap();
+        move_old_folder(&documents);
+        assert!(documents.join("Popsicle/Note").is_dir());
+        assert!(documents.join("PopsicleOrpheus/Note/a.md").is_file());
+        let _ = std::fs::remove_dir_all(&documents);
+    }
 
     #[test]
     fn names_from_title_or_first_words() {

@@ -2146,7 +2146,12 @@ export type GuideBar = { x: number; y: number; width: number; height: number;
 /**
  * The notepad resting on the bar is open (it's above the pill).
  */
-note: boolean }
+note: boolean; 
+/**
+ * What's open out of the bar (notepad, Freezer), their windows: the
+ * bubble goes beside them, never under them (Giacomo, 17 Dec).
+ */
+panels: GuideRect[] }
 /**
  * A place on the guide's page (page points).
  */

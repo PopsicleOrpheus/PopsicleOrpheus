@@ -136,6 +136,10 @@ cmd_release() {
   fi
   rm -rf "$RELEASE_DIR/dmg" "$RELEASE_DIR/macos"
   bun run tauri build --target aarch64-apple-darwin --bundles app,dmg
+  # Every user of the Mac runs the app in /Applications: its llama-server must
+  # be executable by all of them, not only by whoever built it.
+  local server="$RELEASE_DIR/macos/PopsicleOrpheus.app/Contents/MacOS/llama-server"
+  [ "$(stat -f %Lp "$server")" = 755 ] || die "$server isn't executable by every user ($(stat -f %Lp "$server"))"
   local dmg
   dmg="$(ls -t "$RELEASE_DIR"/dmg/*.dmg | head -1)"
   echo "DMG: $ROOT/$dmg ($(du -h "$dmg" | cut -f1))"

@@ -34,7 +34,7 @@ fn create(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         TRAY_PANEL_LABEL,
         WebviewUrl::App("src/popsicle/tray/index.html".into()),
     )
-    .title("Popsicle")
+    .title("PopsicleOrpheus")
     .inner_size(WIDTH, HEIGHT)
     .resizable(false)
     .decorations(false)

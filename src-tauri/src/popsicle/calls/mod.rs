@@ -10,7 +10,7 @@
 //! - The result opens in the notepad as a new note: the summary, what was
 //!   discussed and the to-dos, with the timed transcript kept apart (the
 //!   notepad's Transcript key). The `.md` next to the two WAVs in
-//!   `~/Documents/Popsicle/Calls` (`Chiamate` in Italian) has it all.
+//!   `~/Documents/PopsicleOrpheus/Calls` (`Chiamate` in Italian) has it all.
 //! - Noticing calls (`detect`): when a call app uses the microphone, the bar
 //!   asks "transcribe it?" (or starts, or does nothing: per app, Settings →
 //!   Calls); when the call ends, the recording does too.
@@ -49,7 +49,7 @@ use super::BAR_LABEL;
 const CALL_EVENT: &str = "popsicle-call";
 const DETECT_KEY: &str = "callsDetect";
 const APPS_KEY: &str = "callApps";
-/// The calls' folder in `~/Documents/Popsicle`, in Italian and in English.
+/// The calls' folder in `~/Documents/PopsicleOrpheus`, in Italian and in English.
 const CALLS_FOLDER: (&str, &str) = ("Chiamate", "Calls");
 const CHECK_EVERY: Duration = Duration::from_secs(2);
 /// "Transcribed" stays this long above the bar.

@@ -493,14 +493,30 @@ async function waitForModels(
     "popsicle-llm-progress",
     (e) => {
       if (e.payload.total_mb > 0)
-        textPct = Math.round(
-          (e.payload.downloaded_mb / e.payload.total_mb) * 100,
+        textPct = Math.max(
+          textPct,
+          Math.round((e.payload.downloaded_mb / e.payload.total_mb) * 100),
         );
     },
   ).catch(() => null);
+  // The text model started downloading at «Let's go», before the
+  // permissions: it may be done already, with no progress left to hear.
+  const textCheck = async () => {
+    const llm = await invoke<LocalModelStatus>("popsicle_llm_status").catch(
+      () => null,
+    );
+    if (textModelOf(llm)?.downloaded) textPct = 100;
+  };
+  void textCheck();
+  // A finished download leaves the list of downloads: then it's 100%, not 0.
+  let speechSeen = 0;
+  let speechFinished = false;
   const speechPct = () => {
+    if (speechFinished) return 100;
     const progress = Object.values(useModelStore.getState().downloadProgress);
-    return progress.length ? Math.round(progress[0].percentage) : 0;
+    if (!progress.length) return speechSeen > 0 ? 100 : 0;
+    speechSeen = Math.max(speechSeen, Math.round(progress[0].percentage));
+    return speechSeen;
   };
   host.pose("think");
   const draw = () => {
@@ -529,14 +545,19 @@ async function waitForModels(
   let done = false;
   const attempt = async () => {
     const ok = await speechDone();
-    if (ok) done = true;
-    else speechOk = false;
+    if (ok) done = speechFinished = true;
+    else {
+      // Stopped: not 100%. A retry resumes and reports again.
+      speechOk = false;
+      speechSeen = 0;
+    }
     draw();
   };
   draw();
   void attempt();
-  while (!done) {
+  for (let tick = 1; !done; tick++) {
     await sleep(400);
+    if (textOn && textPct < 100 && tick % 5 === 0) await textCheck();
     if (speechOk !== false) draw();
   }
   off?.();

@@ -114,7 +114,7 @@ pub const ITALIAN: Labels = Labels {
     transcript: "Trascrizione",
     nothing_said: "Nella registrazione non si sente parlare nessuno.",
     minutes: "min",
-    so_far: "Trascrizione fino a qui. Se resta così, Popsicle si è chiuso prima della fine della chiamata: l'audio intero è nei due file .wav accanto.",
+    so_far: "Trascrizione fino a qui. Se resta così, PopsicleOrpheus si è chiuso prima della fine della chiamata: l'audio intero è nei due file .wav accanto.",
 };
 
 pub const ENGLISH: Labels = Labels {
@@ -129,7 +129,7 @@ pub const ENGLISH: Labels = Labels {
     transcript: "Transcript",
     nothing_said: "Nobody can be heard speaking in the recording.",
     minutes: "min",
-    so_far: "Transcript so far. If it stays like this, Popsicle closed before the call ended: the full audio is in the two .wav files next to it.",
+    so_far: "Transcript so far. If it stays like this, PopsicleOrpheus closed before the call ended: the full audio is in the two .wav files next to it.",
 };
 
 pub fn labels_for(app_language: &str) -> Labels {

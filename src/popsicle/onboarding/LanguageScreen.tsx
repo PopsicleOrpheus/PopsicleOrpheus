@@ -15,8 +15,8 @@ import "./onboarding.css";
 /** The languages Popsicle speaks, each written in itself (so not in i18n:
  *  whoever doesn't read the current one still finds theirs). */
 const CHOICES = [
-  { code: "en", name: "English", line: "Popsicle in English" },
-  { code: "it", name: "Italiano", line: "Popsicle in italiano" },
+  { code: "en", name: "English", line: "PopsicleOrpheus in English" },
+  { code: "it", name: "Italiano", line: "PopsicleOrpheus in italiano" },
 ] as const;
 
 // The mascot hops out of the logo on the first visit only.

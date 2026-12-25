@@ -32,7 +32,7 @@ export function PopsicleLogo({
       className={`inline-flex items-center ${className ?? ""}`}
       style={{ width, height: mascotH, gap: width * 0.035 }}
       role="img"
-      aria-label="Popsicle Orpheus"
+      aria-label="PopsicleOrpheus"
     >
       <span
         data-guide-origin

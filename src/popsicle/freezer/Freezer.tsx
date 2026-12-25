@@ -289,9 +289,15 @@ export default function Freezer() {
       .then(async (store) => {
         if (gone || (await store.get<boolean>(FIRST_VISIT_KEY))) return;
         await store.set(FIRST_VISIT_KEY, true);
+        // Opened by the guide on the bar: it welcomes you itself, so Orpheus
+        // doesn't say it again (two «Welcome to my home!» at once).
+        const toured = await invoke<boolean>("popsicle_guide_running").catch(
+          () => false,
+        );
         later(() => {
           if (gone) return;
           setGuide(true);
+          if (toured) return;
           const count = wonRef.current;
           setIntro({
             text: count

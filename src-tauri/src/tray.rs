@@ -653,9 +653,9 @@ pub fn tray_tooltip() -> String {
 
 fn version_label() -> String {
     if cfg!(debug_assertions) {
-        format!("Popsicle v{} (Dev)", env!("CARGO_PKG_VERSION"))
+        format!("PopsicleOrpheus v{} (Dev)", env!("CARGO_PKG_VERSION"))
     } else {
-        format!("Popsicle v{}", env!("CARGO_PKG_VERSION"))
+        format!("PopsicleOrpheus v{}", env!("CARGO_PKG_VERSION"))
     }
 }
 

@@ -209,6 +209,9 @@ pub struct Dictation {
     pub language: Option<String>,
     /// "Ghiacciolo" was said.
     pub brrr: bool,
+    /// A mode was on, but no text model answered: pasted as it was said
+    /// ("Pasted Without Notes"). The guide says so instead of cheering.
+    pub notes_failed: bool,
 }
 
 fn mode_key(mode: NoteMode) -> Option<&'static str> {
@@ -419,6 +422,7 @@ pub fn dictated(app: &AppHandle, dictation: Dictation) {
             "mode": dictation.mode,
             "command": dictation.command,
             "words": dictation.words,
+            "notesFailed": dictation.notes_failed,
         }),
     );
     let now = Local::now().naive_local();

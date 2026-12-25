@@ -25,28 +25,28 @@
     "prompts": "Prompts",
     "shortcuts": "Shortcuts",
     "descriptions": {
-      "shortcuts": "Every key combination Popsicle answers to: change it, turn it off or put it back.",
+      "shortcuts": "Every key combination PopsicleOrpheus answers to: change it, turn it off or put it back.",
       "bar": "The bar's style, colors and size, and the pill while you dictate.",
       "buttons": "Which keys sit on the bar, and in what order.",
       "notes": "The notes you wrote or dictated in the notepad.",
       "history": "Your latest dictations: listen again, copy or transcribe again.",
       "models": "The model that turns your voice into text, right on your Mac.",
       "localModel": "The model that cleans up, summarizes and makes lists, offline.",
-      "prompts": "The instructions the text model follows for each key: read them, change them or put Popsicle's back.",
+      "prompts": "The instructions the text model follows for each key: read them, change them or put the originals back.",
       "postprocessing": "Text processing with an online service or your own server.",
       "debug": "Tools for developers.",
       "about": "App language, version and credits.",
       "calls": "Transcribe calls and video calls: you and the others, with a summary and the to-dos.",
-      "appearance": "Popsicle's logo and colors, light or dark.",
-      "voice": "Tell Popsicle what to do: commands at the start of a dictation, and \"Hey Orpheus\".",
+      "appearance": "Orpheus's colors and the app's logo, light or dark.",
+      "voice": "Tell Orpheus what to do: commands at the start of a dictation, and \"Hey Orpheus\".",
       "dictate": "The shortcut, your languages, the microphone and the words to expect.",
       "paste": "How the text gets to where your cursor is.",
       "mascot": "Your numbers, the Freezer with your rewards, and what the mascot does on its own.",
-      "system": "How Popsicle starts, and the technical options.",
-      "home": "Whether Popsicle is ready, and what to fix if it isn't."
+      "system": "How PopsicleOrpheus starts, and the technical options.",
+      "home": "Whether PopsicleOrpheus is ready, and what to fix if it isn't."
     },
     "calls": "Calls",
-    "appearance": "Popsicle",
+    "appearance": "Orpheus",
     "voice": "Voice commands",
     "dictate": "Dictate",
     "look": "Bar and look",
@@ -66,7 +66,7 @@
     "customModelDescription": "Not officially supported",
     "migration": {
       "title": "Your models need an update",
-      "description": "Popsicle now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
+      "description": "PopsicleOrpheus now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
       "replaces": "Replaces {{name}}",
       "oldFormat": "Old format",
       "failed": "Download failed",
@@ -103,11 +103,11 @@
     "permissions": {
       "microphone": {
         "name": "Microphone",
-        "why": "So Popsicle can hear you. Audio is turned into text on this computer and never uploaded."
+        "why": "So PopsicleOrpheus can hear you. Audio is turned into text on this computer and never uploaded."
       },
       "accessibility": {
         "name": "Accessibility",
-        "why": "So your shortcut works in every app, and Popsicle can type the text where your cursor is."
+        "why": "So your shortcut works in every app, and PopsicleOrpheus can type the text where your cursor is."
       },
       "errors": {
         "checkFailed": "Failed to check permissions. Please try again.",
@@ -136,7 +136,7 @@
       "skip": "Skip"
     },
     "language": {
-      "title": "Which language should Popsicle speak?",
+      "title": "Which language should Orpheus speak?",
       "sub": "Everything follows it: settings, the bar, the notepad. You can change it later in Settings → System → About.",
       "label": "App language"
     },
@@ -144,9 +144,9 @@
       "title": "Speak instead of typing, in any app",
       "subtitle": "Pick the languages you will dictate in",
       "languagesLabel": "Languages",
-      "noMatch": "No language matches “{{query}}”. Popsicle's models cover about 100 languages; more are in settings.",
+      "noMatch": "No language matches “{{query}}”. The models cover about 100 languages; more are in settings.",
       "chinese": {
-        "question": "You speak {{languages}}. Which characters should Popsicle write?",
+        "question": "You speak {{languages}}. Which characters should PopsicleOrpheus write?",
         "label": "Chinese characters",
         "zh-Hans": "Simplified",
         "zh-Hant": "Taiwan",
@@ -217,7 +217,7 @@
     },
     "try": {
       "title": "Give it a try!",
-      "subtitle": "Popsicle is in the corner to walk you through it",
+      "subtitle": "Orpheus is in the corner to walk you through it",
       "noteLabel": "Note",
       "placeholder": "New note",
       "hold": "Hold <keys/> and talk.",
@@ -412,7 +412,7 @@
       },
       "preferredLanguages": {
         "title": "Preferred languages",
-        "description": "The languages you speak. Popsicle uses them to recommend models, and Automatic only picks among them.",
+        "description": "The languages you speak. PopsicleOrpheus uses them to recommend models, and Automatic only picks among them.",
         "noMatch": "No language matches “{{query}}”",
         "weak": "No model recognizes {{languages}} well yet."
       }
@@ -424,17 +424,17 @@
         "fits": "For your languages",
         "untested": "Untested"
       },
-      "untestedNote": "Not tested with Popsicle. They may be slower or make more mistakes.",
+      "untestedNote": "Not tested with PopsicleOrpheus. They may be slower or make more mistakes.",
       "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
       "untestedHidden_other": "{{count}} more models aren’t tuned for dictation. Search to find one.",
-      "emptyYours": "No models yet. Pick one below: it downloads, then Popsicle starts using it.",
+      "emptyYours": "No models yet. Pick one below: it downloads, then PopsicleOrpheus starts using it.",
       "showMore": "Show {{count}} more",
       "showFewer": "Show fewer",
       "download": "Download and use",
-      "downloadingThenUse": "{{percent}}% of {{total}}, then Popsicle switches to it",
+      "downloadingThenUse": "{{percent}}% of {{total}}, then PopsicleOrpheus switches to it",
       "loading": "Loading…",
       "deleteAsk": "Delete {{name}}? It frees {{size}}.",
-      "deleteAskActive": "Delete {{name}}? Popsicle can’t transcribe until you pick another.",
+      "deleteAskActive": "Delete {{name}}? PopsicleOrpheus can’t transcribe until you pick another.",
       "cancel": "Cancel",
       "deleteModel": "Delete {{name}}",
       "cancelDownload": "Stop downloading {{name}}",
@@ -448,13 +448,13 @@
         "marks": "? hasn’t been measured yet. — doesn’t understand that language."
       },
       "retiredNotice": {
-        "title": "Old models no longer work with Popsicle",
+        "title": "Old models no longer work with PopsicleOrpheus",
         "description": "They're taking up {{size}} on your computer.",
         "delete": "Delete models",
         "deleteFailed": "Some old models couldn't be deleted. Check the log for details."
       },
       "rescan": {
-        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside Popsicle"
+        "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside PopsicleOrpheus"
       }
     },
     "languages": {
@@ -464,7 +464,7 @@
       "title": "Sound",
       "microphone": {
         "title": "Microphone",
-        "description": "The microphone Popsicle listens to.",
+        "description": "The microphone PopsicleOrpheus listens to.",
         "placeholder": "Select microphone...",
         "loading": "Loading..."
       },
@@ -480,13 +480,13 @@
       },
       "outputDevice": {
         "title": "Where sounds play",
-        "description": "The speakers or headphones Popsicle's sounds come out of.",
+        "description": "The speakers or headphones PopsicleOrpheus's sounds come out of.",
         "placeholder": "Choose where…",
         "loading": "Loading..."
       },
       "volume": {
         "title": "Volume",
-        "description": "How loud Popsicle's sounds are."
+        "description": "How loud PopsicleOrpheus's sounds are."
       }
     },
     "advanced": {
@@ -672,7 +672,7 @@
         },
         "baseUrl": {
           "title": "Server address",
-          "description": "For your own server only: where Popsicle sends the text.",
+          "description": "For your own server only: where PopsicleOrpheus sends the text.",
           "placeholder": "https://api.openai.com/v1",
           "placeholderAnthropic": "https://api.anthropic.com/v1"
         },
@@ -872,7 +872,7 @@
       },
       "keyboardDiagnostic": {
         "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Popsicle. Only event counts are recorded — never which keys you press.",
+        "description": "Checks whether keyboard events reach PopsicleOrpheus. Only event counts are recorded — never which keys you press.",
         "run": "Run 10s diagnostic",
         "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
@@ -886,7 +886,7 @@
         "mouse": "Mouse",
         "verdictBlocked": "Secure Input is blocking key events — keyed shortcuts cannot work until it is resolved.",
         "verdictSuspicious": "Modifier events arrived but no key events — something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
-        "verdictOk": "Key events are reaching Popsicle normally.",
+        "verdictOk": "Key events are reaching PopsicleOrpheus normally.",
         "verdictNoEvents": "No events captured — did you press any keys during the test?",
         "failed": "Diagnostic failed: {{error}}"
       }
@@ -973,7 +973,7 @@
     "microphoneSilentTitle": "Microphone Is Silent",
     "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose another one in Settings → Dictate → Voice.",
     "recordingFailedTitle": "Failed to Start Recording",
-    "modelLoadFailed": "Popsicle couldn't load this model. Try again or choose a different one.",
+    "modelLoadFailed": "PopsicleOrpheus couldn't load this model. Try again or choose a different one.",
     "modelLoadFailedTitle": "Failed to Load Model",
     "noModelSelected": "Download or choose one in Settings → Speech models.",
     "noModelSelectedTitle": "No Speech Model Chosen",
@@ -981,7 +981,7 @@
     "pasteFailedTitle": "Failed to Paste Text",
     "pasteFailed": "Text could not be pasted into the active application.",
     "pasteBlockedElevatedTitle": "Can't Paste into an Admin App",
-    "pasteBlockedElevated": "The app in front runs as administrator, so Popsicle can't paste into it. The text is in History.",
+    "pasteBlockedElevated": "The app in front runs as administrator, so PopsicleOrpheus can't paste into it. The text is in History.",
     "postProcessFailedTitle": "Pasted Without Post-Processing",
     "postProcessFailed": "Post-processing didn't finish, so the transcript was pasted as is.",
     "notesFailedTitle": "Pasted Without Notes",
@@ -992,7 +992,7 @@
     "filePostProcessFailed": "Post-processing didn't finish, so the transcript was saved as is.",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
     "transcriptionFailedTitle": "Transcription Failed",
-    "nothingHeard": "There were no words in this recording. Speak closer to the microphone, or check which microphone Popsicle uses in Settings → Dictate → Voice.",
+    "nothingHeard": "There were no words in this recording. Speak closer to the microphone, or check which microphone PopsicleOrpheus uses in Settings → Dictate → Voice.",
     "notPasted": "No text field was active: click where you want the text and press ⌃⌥V to paste it."
   },
   "notices": {
@@ -1034,7 +1034,7 @@
   },
   "popsicle": {
     "bar": {
-      "mini": "Show only the mic",
+      "mini": "Put Orpheus on the screen",
       "full": "Show all buttons",
       "mic": "Dictate",
       "micStop": "Stop and paste",
@@ -1140,8 +1140,8 @@
       "extras": {
         "group": "Mascot rewards",
         "hats": "Hats",
-        "hatsHint_one": "Hats unlock as you use Popsicle: so far {{count}} day.",
-        "hatsHint_other": "Hats unlock as you use Popsicle: so far {{count}} days.",
+        "hatsHint_one": "Hats unlock as you use PopsicleOrpheus: so far {{count}} day.",
+        "hatsHint_other": "Hats unlock as you use PopsicleOrpheus: so far {{count}} days.",
         "days_one": "{{count}} day",
         "days_other": "{{count}} days",
         "hat": {
@@ -1169,8 +1169,8 @@
         "seasonalHint": "New Year's fireworks, a Carnival mask and confetti, a crown of flowers in spring, sunglasses in summer (and the popsicle drips), the witch's hat at Halloween, snow and Santa in December, and a cake on your anniversary.",
         "seasonalNow": "On now: the season's hat (it replaces the one above while it lasts).",
         "buddySize": {
-          "title": "Size of Popsicle on the screen",
-          "description": "When the bar steps aside for the 3D Popsicle (the key at the left end of the bar).",
+          "title": "Size of Orpheus on the screen",
+          "description": "When the bar steps aside for Orpheus in 3D (the key at the left end of the bar).",
           "small": "Small",
           "medium": "Medium",
           "large": "Large"
@@ -1180,16 +1180,16 @@
           "description": "How big the Freezer's rooms are when you open it from the bar."
         },
         "freezerPopsicleSize": {
-          "title": "Size of Popsicle in the Freezer",
-          "description": "How big Popsicle is in the Freezer's rooms."
+          "title": "Size of Orpheus in the Freezer",
+          "description": "How big Orpheus is in the Freezer's rooms."
         },
         "buddyHelps": {
-          "title": "Popsicle gets grumpy when you type",
-          "description": "While you type on the keyboard, Popsicle on the screen gets grumpier and grumpier; when you stop, it tells you how much time dictating would have saved. It only counts key presses, it never reads what you type."
+          "title": "Orpheus gets grumpy when you type",
+          "description": "While you type on the keyboard, Orpheus on the screen gets grumpier and grumpier; when you stop, it tells you how much time dictating would have saved. It only counts key presses, it never reads what you type."
         },
         "intro": {
           "title": "Opening animation",
-          "description": "When you open Popsicle it comes out of the fridge and becomes the bar; meanwhile the speech model gets ready, so the first dictation is quick. Not when the Mac starts. A click skips it.",
+          "description": "When you open PopsicleOrpheus, Orpheus comes out of the fridge and becomes the bar; meanwhile the speech model gets ready, so the first dictation is quick. Not when the Mac starts. A click skips it.",
           "replay": "Watch it again"
         },
         "tips": {
@@ -1216,7 +1216,7 @@
       },
       "settingsFollowBar": {
         "title": "Settings in the bar's style",
-        "description": "Over the bar, Settings are always a sheet of paper in its colors. When there's no room and they sit beside the bar, or in a window of their own, they take the bar's style and colors (black for Island, glass, ivory and real keys for Hardware…). Off, there: Popsicle's own light or dark look."
+        "description": "Over the bar, Settings are always a sheet of paper in its colors. When there's no room and they sit beside the bar, or in a window of their own, they take the bar's style and colors (black for Island, glass, ivory and real keys for Hardware…). Off, there: PopsicleOrpheus's own light or dark look."
       },
       "pillStyle": {
         "title": "Recording pill",
@@ -1385,7 +1385,7 @@
         "ideas": "It's the page for ideas: jot your thoughts down, by voice too, then put them in order.",
         "here": "While it's open, every dictation lands here, whatever app is in front. Closed, you dictate where you're writing, as always.",
         "keys": "The keys at the bottom tidy the text: a list, an outline, a clean copy, a summary. Select a part to do it to that part only.",
-        "saved": "It saves itself, also as a file in Documents/Popsicle/Notes. All your notes are in Settings → Archive → Saved notes.",
+        "saved": "It saves itself, also as a file in Documents/PopsicleOrpheus/Notes. All your notes are in Settings → Archive → Saved notes.",
         "ok": "Got it"
       }
     },
@@ -1407,10 +1407,10 @@
         "auto": {
           "title_one": "Delete notes left untouched for {{count}} day",
           "title_other": "Delete notes left untouched for {{count}} days",
-          "description_one": "A note you haven't changed for {{count}} day is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/Popsicle/Note stays. Off: notes stay forever.",
-          "description_other": "A note you haven't changed for {{count}} days is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/Popsicle/Note stays. Off: notes stay forever."
+          "description_one": "A note you haven't changed for {{count}} day is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/PopsicleOrpheus/Notes stays. Off: notes stay forever.",
+          "description_other": "A note you haven't changed for {{count}} days is deleted automatically, unless it's open in the notepad. Its .md copy in Documents/PopsicleOrpheus/Notes stays. Off: notes stay forever."
         },
-        "deleteAllHint": "Delete every saved note at once. The .md copies in Documents/Popsicle/Notes stay.",
+        "deleteAllHint": "Delete every saved note at once. The .md copies in Documents/PopsicleOrpheus/Notes stay.",
         "deleteAll": "Delete all",
         "deleteAllTitle_one": "Delete {{count}} saved note?",
         "deleteAllTitle_other": "Delete all {{count}} saved notes?",
@@ -1464,7 +1464,7 @@
       "noField": "Not pasted: click where you want the text, then press",
       "pinClean": "Always: Clean up stays on for every dictation, not just the next",
       "call": "Records the call and transcribes it: you and the others",
-      "lookUnlocked": "New look unlocked: {{name}}. Pick it in Settings → Bar and look → Popsicle",
+      "lookUnlocked": "New look unlocked: {{name}}. Pick it in Settings → Bar and look → Orpheus",
       "hatUnlocked": "New hat for the mascot: {{name}}!",
       "trophy": "New trophy: {{name}}!",
       "freezerNoRoom": "Move the bar down for the Freezer",
@@ -1474,9 +1474,9 @@
       "rewardsWelcome_other": "Welcome back! You already have {{count}} trophies: see them in the Freezer",
       "freezer": "The Freezer: the mascot's home, with the rewards you've won",
       "diaryReady": "This week's diary is ready: open it in the Freezer, on the nightstand",
-      "anniversary_one": "Happy birthday to us! {{count}} year of Popsicle today",
-      "anniversary_other": "Happy birthday to us! {{count}} years of Popsicle today",
-      "yearReady": "Your year with Popsicle is ready: open it in the Freezer, in the diary",
+      "anniversary_one": "Happy birthday to us! {{count}} year of PopsicleOrpheus today",
+      "anniversary_other": "Happy birthday to us! {{count}} years of PopsicleOrpheus today",
+      "yearReady": "Your year with PopsicleOrpheus is ready: open it in the Freezer, in the diary",
       "tap": "Tap {{keys}} once: dictate hands-free.",
       "commands": "Start with «Translate into French:» and I'll translate.",
       "notepad": "Click Notes: spoken ideas land there.",
@@ -1489,7 +1489,7 @@
       "title": "Local model",
       "switch": {
         "title": "Use the local model",
-        "description": "Bullet points, Outline, Clean up and Summary run on your Mac, even offline: no account, no keys, nothing leaves your computer. When it's off, Popsicle uses an online service or Apple Intelligence."
+        "description": "Bullet points, Outline, Clean up and Summary run on your Mac, even offline: no account, no keys, nothing leaves your computer. When it's off, PopsicleOrpheus uses an online service or Apple Intelligence."
       },
       "choose": "Which model",
       "kind": {
@@ -1511,7 +1511,7 @@
       "progress": "{{done}} of {{total}} GB · {{percent}}%",
       "downloadFailed": "The download didn't finish. Try again: it picks up where it stopped.",
       "running": "On, using {{memory}} GB of memory",
-      "sleeping": "Off: it starts by itself when needed and stops after 10 minutes without use",
+      "sleeping": "Off: it starts by itself when needed and stops after 15 minutes without use",
       "lastRun": "last run: {{speed}} tokens/s, {{seconds}} s in total",
       "try": "Try it",
       "trying": "Writing…",
@@ -1645,7 +1645,7 @@
     },
     "welcomeAgain": {
       "title": "See the guide again",
-      "description": "Popsicle explains the bar, voice commands and calls again, on the real bar. Nothing you chose changes.",
+      "description": "Orpheus explains the bar, voice commands and calls again, on the real bar. Nothing you chose changes.",
       "button": "Watch"
     },
     "tray": {
@@ -1684,10 +1684,10 @@
       "title": "Calls",
       "detect": {
         "title": "Notice when you're on a call",
-        "description": "When a call app (Zoom, Meet, FaceTime, WhatsApp…) uses the microphone, “Transcribe it?” shows above the bar. It all stays on your Mac."
+        "description": "When a call app (Zoom, Meet, FaceTime, WhatsApp…) uses the microphone, “Transcribe it?” shows at the top of the screen. It all stays on your Mac."
       },
       "apps": "For each app",
-      "appsHint": "Ask: the bar asks each time. Always: recording starts by itself. Never: Popsicle stays quiet.",
+      "appsHint": "Ask: the bar asks each time. Always: recording starts by itself. Never: PopsicleOrpheus stays quiet.",
       "choice": {
         "ask": "Ask",
         "always": "Always",
@@ -1695,9 +1695,9 @@
       },
       "how": {
         "title": "How it works",
-        "sides": "Popsicle records two voices: “You” from the microphone and “Others” from the call app (only that app, not the screen). You can also add the Call key to the bar and start it yourself.",
+        "sides": "PopsicleOrpheus records two voices: “You” from the microphone and “Others” from the call app (only that app, not the screen). You can also add the Call key to the bar and start it yourself.",
         "result": "When the call ends, the notepad has the transcript with who said what, a summary and the to-dos (if the local model is on). The files stay in the folder below.",
-        "headphones": "Headphones work best: without them the microphone also hears the others from the speakers (Popsicle drops those repeated lines).",
+        "headphones": "Headphones work best: without them the microphone also hears the others from the speakers (PopsicleOrpheus drops those repeated lines).",
         "consent": "Tell the people on the call that you're recording it."
       },
       "openFolder": "Open folder",
@@ -1707,7 +1707,7 @@
     "appearance": {
       "logo": {
         "title": "Look",
-        "description": "One choice for the whole app: the mascot's color (logo, welcome, Dock while Popsicle runs) and the colors of Settings, the welcome and the menu bar panel. Original is the black popsicle of the app icon."
+        "description": "One choice for the whole app: the mascot's color (logo, welcome, Dock while PopsicleOrpheus runs) and the colors of Settings, the welcome and the menu bar panel. Original is the black popsicle of the app icon."
       },
       "playful": "More playful",
       "mode": "Light or dark",
@@ -1733,8 +1733,8 @@
         "orpheus": "Orpheus"
       },
       "prizes": "To unlock",
-      "prizesHint_one": "They unlock as you use Popsicle, day by day, like the hats: {{count}} day so far.",
-      "prizesHint_other": "They unlock as you use Popsicle, day by day, like the hats: {{count}} days so far."
+      "prizesHint_one": "They unlock as you use PopsicleOrpheus, day by day, like the hats: {{count}} day so far.",
+      "prizesHint_other": "They unlock as you use PopsicleOrpheus, day by day, like the hats: {{count}} days so far."
     },
     "sectionFailed": {
       "title": "This section didn't load.",
@@ -1743,7 +1743,7 @@
     },
     "prompts": {
       "title": "Instructions for the model",
-      "intro": "When you tap Clean up, Bullet points or another key, Popsicle sends the text model these instructions along with what you said. Rewrite them as you like: your changes only affect you, and “Reset to original” puts Popsicle's back.",
+      "intro": "When you tap Clean up, Bullet points or another key, PopsicleOrpheus sends the text model these instructions along with what you said. Rewrite them as you like: your changes only affect you, and “Reset to original” puts the originals back.",
       "custom": "Customized",
       "edit": "Edit",
       "close": "Close",
@@ -1751,7 +1751,7 @@
       "saved": "Saved",
       "discard": "Discard changes",
       "reset": "Reset to original",
-      "resetDone": "Popsicle's original is back.",
+      "resetDone": "The original is back.",
       "undo": "Undo",
       "how": "The instructions are in English because small models follow them better that way; the text still comes out in your language. What you said reaches the model after the instructions, between <transcript> and </transcript>.",
       "items": {
@@ -1764,11 +1764,11 @@
       },
       "notes": {
         "clean": "The chosen tone (Formal, Friendly) is added at the end automatically.",
-        "bullets": "Popsicle redraws the list from the reply: ask for one line per bullet starting with “- ”, and two spaces in front for sub-bullets.",
-        "map": "Popsicle redraws the outline from the reply: ask for the topic on the first line, then the branches with “- ” and two more spaces for each level.",
+        "bullets": "PopsicleOrpheus redraws the list from the reply: ask for one line per bullet starting with “- ”, and two spaces in front for sub-bullets.",
+        "map": "PopsicleOrpheus redraws the outline from the reply: ask for the topic on the first line, then the branches with “- ” and two more spaces for each level.",
         "summary": "The summary is shown exactly as the model writes it.",
         "translate": "{lang} becomes the language picked in Buttons → Translate (or said: “Translate into French: …”).",
-        "call": "The model gets the call line by line, each with who spoke (“You: …”, “Others: …”). Popsicle reads the reply like this: the summary first, then the points with “- ”, then a line with only “---”, then the to-dos."
+        "call": "The model gets the call line by line, each with who spoke (“You: …”, “Others: …”). PopsicleOrpheus reads the reply like this: the summary first, then the points with “- ”, then a line with only “---”, then the to-dos."
       }
     },
     "cozy": {
@@ -1779,7 +1779,7 @@
         "placeholder": "Type or dictate…",
         "send": "Send",
         "hello": "Hi! I'm right here. How's your day going?",
-        "thinking": "Popsicle is thinking…",
+        "thinking": "Orpheus is thinking…",
         "noModel": "To chat with me you need the local model: turn it on in Settings → Clean text. It all runs on your Mac.",
         "openModel": "Open Local model",
         "failed": "Nothing's coming to me. Try again in a moment."
@@ -1805,7 +1805,7 @@
     "voice": {
       "commands": {
         "title": "Commands at the start of a dictation",
-        "description": "Dictate as usual, but start with a command: Popsicle applies it to what you say next. Bullets, Outline, Summary, Note to self, Translate to… (with the language) and Clean up formal/friendly work just by saying them. Write, Note, Clean up and Translate on their own are also everyday words: pause briefly after them, or they stay as text. You can also say it at the end, as a last sentence of its own: \"…see you tomorrow. Translate to Italian.\" (Translate with the language, Clean up with the tone). They work in English whatever language you dictate in (and in Italian).",
+        "description": "Dictate as usual, but start with a command: Orpheus applies it to what you say next. Bullets, Outline, Summary, Note to self, Translate to… (with the language) and Clean up formal/friendly work just by saying them. Write, Note, Clean up and Translate on their own are also everyday words: pause briefly after them, or they stay as text. You can also say it at the end, as a last sentence of its own: \"…see you tomorrow. Translate to Italian.\" (Translate with the language, Clean up with the tone). They work in English whatever language you dictate in (and in Italian).",
         "items": {
           "write": {
             "say": "Write",
@@ -1846,10 +1846,10 @@
       },
       "wake": {
         "title": "\"Hey Orpheus\"",
-        "description": "Call Popsicle by voice, without touching anything. Say \"Hey Orpheus\", pause a moment, then dictate: the bar comes out, writes, and stops by itself when you stop talking. Or say it all in one go: \"Hey Orpheus, bullets, buy bread…\".",
+        "description": "Call Orpheus by voice, without touching anything. Say \"Hey Orpheus\", pause a moment, then dictate: the bar comes out, writes, and stops by itself when you stop talking. Or say it all in one go: \"Hey Orpheus, bullets, buy bread…\".",
         "toggle": "Listen for \"Hey Orpheus\"",
         "toggleHint": "Off by default. Works with the bar hidden too; it pauses during dictations and calls.",
-        "costs": "To hear you, Popsicle keeps the microphone open: macOS shows the orange microphone dot while it's on, and it uses a little more battery. Everything stays on your Mac: it only listens to the start of what you say to recognize \"Hey Orpheus\", saves nothing, and nothing goes online. With AirPods or other Bluetooth headphones as the microphone, keeping it open lowers the sound quality (music too), so it's better to pick the Mac's built-in microphone in Settings → Dictate."
+        "costs": "To hear you, PopsicleOrpheus keeps the microphone open: macOS shows the orange microphone dot while it's on, and it uses a little more battery. Everything stays on your Mac: it only listens to the start of what you say to recognize \"Hey Orpheus\", saves nothing, and nothing goes online. With AirPods or other Bluetooth headphones as the microphone, keeping it open lowers the sound quality (music too), so it's better to pick the Mac's built-in microphone in Settings → Dictate."
       },
       "end": {
         "title": "While you dictate",
@@ -1896,7 +1896,7 @@
       "trophies": {
         "first_words": {
           "name": "First word",
-          "hint": "Dictate something and let Popsicle paste it."
+          "hint": "Dictate something and let PopsicleOrpheus paste it."
         },
         "bullets": {
           "name": "Bullet points",
@@ -2032,7 +2032,7 @@
         },
         "faithful": {
           "name": "Faithful",
-          "hint": "Use Popsicle every day for a week."
+          "hint": "Use PopsicleOrpheus every day for a week."
         }
       },
       "openFreezer": "Open the Freezer",
@@ -2147,9 +2147,9 @@
         }
       },
       "year": {
-        "open": "✨ Your year with Popsicle",
+        "open": "✨ Your year with PopsicleOrpheus",
         "title": "Your {{year}}",
-        "cover": "Your {{year}} with Popsicle",
+        "cover": "Your {{year}} with PopsicleOrpheus",
         "coverSub": "Flip through: a few numbers from our year together.",
         "back": "Previous page",
         "forward": "Next page",
@@ -2165,8 +2165,8 @@
         "coffees_one": "One coffee, taken slowly.",
         "coffees_other": "{{count}} coffees, taken slowly.",
         "bestMonth": "The month with the most words: {{month}}.",
-        "days_one": "day with Popsicle, {{dictations}} dictations",
-        "days_other": "days with Popsicle, {{dictations}} dictations",
+        "days_one": "day with PopsicleOrpheus, {{dictations}} dictations",
+        "days_other": "days with PopsicleOrpheus, {{dictations}} dictations",
         "topMode": "The key you used most: {{mode}}.",
         "trophies_one": "{{count}} trophy won this year.",
         "trophies_other": "{{count}} trophies won this year.",
@@ -2228,7 +2228,7 @@
       }
     },
     "home": {
-      "checks": "How Popsicle is doing",
+      "checks": "How PopsicleOrpheus is doing",
       "sofar": "So far",
       "allow": "Allow",
       "chooseModel": "Choose a model",
@@ -2265,7 +2265,7 @@
     },
     "resize": "Drag to make Settings smaller or bigger; double-click to go back to the previous size",
     "buddy": {
-      "label": "Popsicle",
+      "label": "Orpheus",
       "listening": "I'm listening…",
       "done": "Done!",
       "bar": "Bring the bar back",
@@ -2311,14 +2311,14 @@
       "wonDays_other": "Unlocks with {{count}} days of use",
       "wonTrophy": "Unlocks with the \"{{name}}\" trophy",
       "pick": "Choose the room",
-      "touchMe": "Popsicle: click it",
-      "popsicle": "Popsicle",
+      "touchMe": "Orpheus: click it",
+      "popsicle": "Orpheus",
       "hello": "Hi! A little chat?",
       "talk": "Let's talk",
       "cocoa": "Mmm, hot chocolate!",
       "keys": {
         "back": "Cozy room",
-        "talk": "Talk to Popsicle",
+        "talk": "Talk to Orpheus",
         "room": "Room",
         "games": "Games",
         "rewards": "Rewards",
@@ -2384,9 +2384,9 @@
       "chatLater": "Hi! Soon we'll be able to chat too: it's coming in the next version."
     },
     "intro": {
-      "waking": "Popsicle is waking up…",
+      "waking": "Orpheus is waking up…",
       "sheet": {
-        "title": "Hi! I'm Popsicle.",
+        "title": "Hi! I'm Orpheus.",
         "sub": "I type what you say, in any app.",
         "privateTitle": "Everything stays on your Mac.",
         "privateText": "Your voice, your texts and your calls never leave this computer: no cloud, no account, nobody listening. After the first download I work without internet too.",
@@ -2397,7 +2397,7 @@
         "textName": "Tidying, summarizing, translating",
         "textDetail": "Text model · {{size}} · right for your Mac",
         "textSwitch": "Text model",
-        "skipGuide": "I already know Popsicle",
+        "skipGuide": "I already know PopsicleOrpheus",
         "go": "Let's go",
         "permTitle": "I need two permissions",
         "permTitleOne": "I need one permission",
@@ -2458,6 +2458,7 @@
       "magicAsk": "<b>Now for the magic.</b> Switch on <b>Bullets</b> on the bar (or press {{keys}}).",
       "magicOn": "<b>Bullets is on:</b> your next dictation comes out as a list. Now tell me what you have to do on Saturday.",
       "magicDone": "<b>See?</b> Bullets lasts for one dictation, then switches itself off.",
+      "magicFailed": "<b>The text model didn't answer</b>, so your words went in as you said them: nothing is lost. If it happens again, look in Settings → Clean text → Local model.",
       "magicNeedsModel": "Tidying text takes the <b>text model</b>, which is off right now. Switch it on in Settings → Clean text; it works only here on your Mac.",
       "magicDownloading": "The text model is still downloading ({{percent}}%): we'll try Bullets as soon as it's ready.",
       "voiceAsk": "<b>You can also just say it.</b> Start with the command and I'll apply it to what you say next. Try saying:",
@@ -2494,7 +2495,7 @@
       "callRecording": "Recording. When the call ends I stop by myself; to finish sooner, click <b>Stop</b>.",
       "callAlways": "With “Always”, calls in that app are transcribed without asking.",
       "callDone": "<b>Here it is.</b> The summary, what you talked about and the to-dos. <b>Transcript</b>, below, has it word for word, with who said what.",
-      "callWhere": "You'll find your calls in <b>Settings → Archive → Calls</b> and in <b>Documents/Popsicle/Calls</b>, with the audio. There you choose, for each app: Ask, Always or Never.",
+      "callWhere": "You'll find your calls in <b>Settings → Archive → Calls</b> and in <b>Documents/PopsicleOrpheus/Calls</b>, with the audio. There you choose, for each app: Ask, Always or Never.",
       "callAddKey": "Want a <b>Call</b> key on the bar, to start one by hand?",
       "callAdd": "Add it",
       "callAdded": "Done: the Call key is on the bar.",

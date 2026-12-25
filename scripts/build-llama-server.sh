@@ -11,7 +11,11 @@ SRC="$ROOT/.build/llama.cpp-$TAG"
 TARGET="$(rustc -vV | sed -n 's/^host: //p')"
 OUT="$ROOT/src-tauri/binaries/llama-server-$TARGET"
 
+# Executable by every user of the Mac, not only by whoever built it: the
+# bundle keeps these bits, and an app in /Applications is shared (with
+# rwx------ the local model failed with "Permission denied" for the others).
 if [ -x "$OUT" ] && [ "${1:-}" != "--force" ]; then
+  chmod 755 "$OUT"
   exit 0
 fi
 
@@ -43,4 +47,5 @@ cmake --build "$SRC/build" --target llama-server -j "$(sysctl -n hw.ncpu)" >/dev
 
 mkdir -p "$(dirname "$OUT")"
 cp "$SRC/build/bin/llama-server" "$OUT"
+chmod 755 "$OUT"
 echo "llama-server ready: $OUT"

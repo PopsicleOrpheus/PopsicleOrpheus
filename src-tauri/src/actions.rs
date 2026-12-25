@@ -993,6 +993,7 @@ impl ShortcutAction for TranscribeAction {
                                 command: spoken.is_some(),
                                 language: language.as_ref().and_then(|l| l.language.clone()),
                                 brrr: crate::popsicle::rewards::says_ghiacciolo(&transcription),
+                                notes_failed: processed.notes_failed,
                             };
 
                             // Save to history if WAV was saved

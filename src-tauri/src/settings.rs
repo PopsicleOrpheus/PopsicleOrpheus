@@ -1062,8 +1062,7 @@ pub fn get_default_settings() -> AppSettings {
         ShortcutBinding {
             id: crate::popsicle::RESET_BAR_BINDING.to_string(),
             name: "Bar Back Home".to_string(),
-            description: "Brings the Popsicle bar back to the bottom center of the screen."
-                .to_string(),
+            description: "Brings the bar back to the bottom center of the screen.".to_string(),
             default_binding: "ctrl+option+b".to_string(),
             current_binding: "ctrl+option+b".to_string(),
         },
@@ -1073,7 +1072,7 @@ pub fn get_default_settings() -> AppSettings {
         ShortcutBinding {
             id: crate::popsicle::OPEN_SETTINGS_BINDING.to_string(),
             name: "Open Settings".to_string(),
-            description: "Opens Popsicle's settings, out of the bar.".to_string(),
+            description: "Opens the settings, out of the bar.".to_string(),
             default_binding: "ctrl+option+i".to_string(),
             current_binding: "ctrl+option+i".to_string(),
         },
@@ -1083,7 +1082,7 @@ pub fn get_default_settings() -> AppSettings {
         ShortcutBinding {
             id: crate::popsicle::TOGGLE_BAR_BINDING.to_string(),
             name: "Show/Hide Bar".to_string(),
-            description: "Slides the Popsicle bar to the screen edge and back.".to_string(),
+            description: "Slides the bar to the screen edge and back.".to_string(),
             default_binding: "ctrl+option+space".to_string(),
             current_binding: "ctrl+option+space".to_string(),
         },

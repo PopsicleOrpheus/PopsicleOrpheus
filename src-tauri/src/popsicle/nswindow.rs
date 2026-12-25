@@ -46,7 +46,7 @@ pub(crate) fn panel<'a, T: FromWindow<Wry> + 'static>(
 ) -> PanelBuilder<'a, Wry, T> {
     PanelBuilder::<_, T>::new(app, label)
         .url(WebviewUrl::App(page.into()))
-        .title("Popsicle")
+        .title("PopsicleOrpheus")
         .size(tauri::Size::Logical(tauri::LogicalSize { width, height }))
         .level(PanelLevel::ScreenSaver)
         .has_shadow(false)

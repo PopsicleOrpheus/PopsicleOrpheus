@@ -26,7 +26,7 @@ export interface SavedNote {
   text: string;
   createdAt: number;
   updatedAt: number;
-  /** Its Markdown copy in ~/Documents/Popsicle/Note (file name). */
+  /** Its Markdown copy in ~/Documents/PopsicleOrpheus/Notes (file name). */
   file?: string;
   /** A call's transcript with times, kept apart from the text. */
   transcript?: string;

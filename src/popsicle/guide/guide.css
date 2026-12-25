@@ -20,6 +20,8 @@ body {
   --muted: #7d818b;
   --edge: #ebe7df;
   position: fixed;
+  /* Over the pretend call's window, capsule and note. */
+  z-index: 2;
   left: -9999px;
   top: 0;
   width: 330px;
@@ -146,8 +148,11 @@ body {
 #bubble .link {
   border: 0;
   background: none;
-  padding: 0;
-  color: var(--muted);
+  /* A bigger place to click than its few letters (a «Skip» took several
+     clicks), the same place on the page. */
+  padding: 6px 8px;
+  margin: -6px -8px;
+  color: #6a6e78;
   font-size: 12.5px;
   text-decoration: underline;
   text-underline-offset: 2px;

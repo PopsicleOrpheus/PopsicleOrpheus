@@ -230,7 +230,7 @@ pub fn popsicle_guide_replay(app: AppHandle) {
 }
 
 /// The bar's pill, in the guide's page points: the bubble sits beside it.
-#[derive(Clone, Copy, Debug, Serialize, specta::Type)]
+#[derive(Clone, Debug, Serialize, specta::Type)]
 pub struct GuideBar {
     pub x: f64,
     pub y: f64,
@@ -238,6 +238,9 @@ pub struct GuideBar {
     pub height: f64,
     /// The notepad resting on the bar is open (it's above the pill).
     pub note: bool,
+    /// What's open out of the bar (notepad, Freezer), their windows: the
+    /// bubble goes beside them, never under them (Giacomo, 17 Dec).
+    pub panels: Vec<GuideRect>,
 }
 
 #[tauri::command]
@@ -489,6 +492,11 @@ mod mac {
             }
         }
         crate::popsicle::space::join(ns);
+        // One above the bar's level: the notepad and the Freezer open as the
+        // bar's children at its level, ordered over the guide, and covered
+        // its bubble (Giacomo's video, 17 Dec). Clicks pass through all but
+        // the bubble, so nothing under it is lost.
+        ns.setLevel(1001);
         ns.setIgnoresMouseEvents(true);
         true
     }
@@ -560,19 +568,24 @@ mod mac {
         menu.max(notch).max(0.0)
     }
 
-    pub(super) fn buddy(app: &AppHandle) -> Option<GuideRect> {
-        let guide = ns_window(app, GUIDE_LABEL)?.frame();
-        let buddy = ns_window(app, crate::popsicle::buddy::BUDDY_LABEL)?;
-        if !buddy.isVisible() {
+    /// A window of ours, if it's on screen, in the guide's page points.
+    fn on_page(app: &AppHandle, guide: NSRect, label: &str) -> Option<GuideRect> {
+        let window = ns_window(app, label)?;
+        if !window.isVisible() {
             return None;
         }
-        let f = buddy.frame();
+        let f = window.frame();
         Some(GuideRect {
             x: f.origin.x - guide.origin.x,
             y: guide.origin.y + guide.size.height - (f.origin.y + f.size.height),
             width: f.size.width,
             height: f.size.height,
         })
+    }
+
+    pub(super) fn buddy(app: &AppHandle) -> Option<GuideRect> {
+        let guide = ns_window(app, GUIDE_LABEL)?.frame();
+        on_page(app, guide, crate::popsicle::buddy::BUDDY_LABEL)
     }
 
     pub(super) fn bar(app: &AppHandle) -> Option<GuideBar> {
@@ -595,6 +608,13 @@ mod mac {
             width,
             height,
             note: crate::popsicle::notepad::is_open(),
+            panels: [
+                crate::popsicle::notepad::NOTE_LABEL,
+                crate::popsicle::freezer::FREEZER_LABEL,
+            ]
+            .iter()
+            .filter_map(|label| on_page(app, guide, label))
+            .collect(),
         })
     }
 }
