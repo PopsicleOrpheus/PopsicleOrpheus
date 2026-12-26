@@ -6,7 +6,7 @@
   <img src=".github/media/logo.png" width="560" alt="PopsicleOrpheus: Orpheus, a black ice pop, singing into a microphone">
 </p>
 
-<p align="center"><b>You talk, Orpheus writes down.</b><br>PopsicleOrpheus is a completely free, open-source system for private dictation, text cleanup and recordings for your Mac. Your voice and everything Orpheus produces stay locally on your device, never on the Internet.</p>
+<p align="center"><b>You talk, Orpheus writes down.</b><br>PopsicleOrpheus is a completely free, source-available system for private dictation, text cleanup and recordings for your Mac. Your voice and everything Orpheus produces stay locally on your device, never on the Internet.</p>
 
 <p align="center">
   <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/button-video-dark.svg"><img src=".github/media/button-video.svg" height="48" alt="Watch the video"></picture></a>&nbsp;&nbsp;

@@ -4,7 +4,7 @@
   <img src=".github/media/logo.png" width="560" alt="PopsicleOrpheus: Orpheus, un ghiacciolo nero, che canta in un microfono">
 </p>
 
-<p align="center"><b>Tu detta, Orpheus scrive.</b><br>PopsicleOrpheus è un sistema open-source completamente gratuito, di dettatura privata, pulizia del testo e registrazioni per il tuo Mac. La tua voce e tutti gli output prodotti da Orpheus restano localmente sul tuo dispositivo, mai su Internet.</p>
+<p align="center"><b>Tu detta, Orpheus scrive.</b><br>PopsicleOrpheus è un sistema source-available completamente gratuito, di dettatura privata, pulizia del testo e registrazioni per il tuo Mac. La tua voce e tutti gli output prodotti da Orpheus restano localmente sul tuo dispositivo, mai su Internet.</p>
 
 <p align="center">
   <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/button-video-dark.svg"><img src=".github/media/button-video.svg" height="48" alt="Guarda il video"></picture></a>&nbsp;&nbsp;
