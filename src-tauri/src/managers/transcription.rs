@@ -985,7 +985,15 @@ impl TranscriptionManager {
     /// Transcribe a whole clip in batch: a re-transcribed history entry, or
     /// a file from the CLI.
     pub fn transcribe(&self, audio: Vec<f32>) -> Result<String> {
-        Ok(self.complete(Instant::now(), audio, None)?.text)
+        Ok(self.complete(Instant::now(), audio, None, None)?.text)
+    }
+
+    /// Like `transcribe`, with the language it ran in. With `language` (a
+    /// code of the loaded model) set, Auto doesn't detect: a call's pieces,
+    /// once the call's language is known, all run in it (detection on a
+    /// second of call audio picked English for a third of an Italian call).
+    pub fn transcribe_in(&self, audio: Vec<f32>, language: Option<&str>) -> Result<Transcription> {
+        self.complete(Instant::now(), audio, None, language)
     }
 
     /// Transcribe a finished recording: what its live decode produced, or a
@@ -993,7 +1001,7 @@ impl TranscriptionManager {
     pub fn transcribe_recording(&self, samples: Vec<f32>) -> Result<Transcription> {
         let started = Instant::now();
         let live = self.finalize_live(samples.len())?;
-        self.complete(started, samples, live)
+        self.complete(started, samples, live, None)
     }
 
     /// The final text of one transcription, from its live result or else a
@@ -1003,6 +1011,7 @@ impl TranscriptionManager {
         started: Instant,
         audio: Vec<f32>,
         live: Option<RunOutcome>,
+        language: Option<&str>,
     ) -> Result<Transcription> {
         #[cfg(debug_assertions)]
         if std::env::var("HANDY_FORCE_TRANSCRIPTION_FAILURE").is_ok() {
@@ -1024,7 +1033,7 @@ impl TranscriptionManager {
 
         let outcome = match live {
             Some(outcome) => outcome,
-            None => self.decode_batch(audio)?,
+            None => self.decode_batch(audio, language)?,
         };
         let settings = get_settings(&self.app_handle);
         let language = outcome
@@ -1067,19 +1076,19 @@ impl TranscriptionManager {
 
     /// Decode a whole clip with the loaded model, loading it first if a load
     /// is under way.
-    fn decode_batch(&self, audio: Vec<f32>) -> Result<RunOutcome> {
+    fn decode_batch(&self, audio: Vec<f32>, language: Option<&str>) -> Result<RunOutcome> {
         // A cancel from here on (during the model-load wait or chunk planning
         // included) stops every run of this transcription.
         let mark = self.engine.cancel_mark();
         self.touch_activity();
-        let batch = self.batch_context(&audio)?;
+        let batch = self.batch_context(&audio, language)?;
         self.transcribe_cpp(mark, batch, audio)
     }
 
     /// Waits out any model load, then reads what a batch transcription of
     /// `audio` runs with: the loaded model, the settings, and the language
     /// resolved for it.
-    fn batch_context(&self, audio: &[f32]) -> Result<BatchContext> {
+    fn batch_context(&self, audio: &[f32], language: Option<&str>) -> Result<BatchContext> {
         {
             let mut is_loading = self.is_loading.lock().unwrap();
             while *is_loading {
@@ -1098,7 +1107,15 @@ impl TranscriptionManager {
         let active_model = self
             .get_current_model()
             .unwrap_or_else(|| settings.selected_model.clone());
-        let plan = self.language_plan(&settings, &active_model, &info);
+        let mut plan = self.language_plan(&settings, &active_model, &info);
+        if let (Some(language), Plan::Detect { languages, .. }) = (language, &plan) {
+            if languages.iter().any(|l| l == language) {
+                plan = Plan::Fixed {
+                    language: language.to_string(),
+                    source: LanguageSource::Selected,
+                };
+            }
+        }
         let setup = self.setup_for(&info, &settings, &plan, audio);
         Ok(BatchContext {
             info,

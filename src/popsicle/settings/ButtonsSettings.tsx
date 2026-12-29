@@ -267,7 +267,7 @@ function BarPreview({
  * what order. The same can be done on the bar itself (right-click it).
  */
 export function ButtonsSettings() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [buttons, setButtons] = useBarButtons();
   const [hot, setHot] = useState<BarButtonId | null>(null);
 
@@ -284,8 +284,7 @@ export function ButtonsSettings() {
 
   // Pulisci's tone and Traduci's language (also set from the bar/notepad).
   const [prefs, setPrefs] = useNotePrefs();
-  const translateTo =
-    prefs.translateTo ?? (i18n.language.startsWith("en") ? "it" : "en");
+  const translateTo = prefs.translateTo ?? "en";
 
   const row = (id: BarButtonId) => {
     const on = buttons.includes(id);

@@ -1758,7 +1758,7 @@
         "clean": "Toglie gli ehm e le ripetizioni e sistema la punteggiatura, con le tue parole. Lo usa anche la post-elaborazione sul modello locale.",
         "bullets": "Trasforma quello che detti in un elenco puntato, un'idea per punto.",
         "map": "Trasforma quello che detti in uno schema: l'argomento centrale e i suoi rami.",
-        "summary": "Riduce quello che detti a poche frasi con i punti chiave. Unisce anche i pezzi delle chiamate lunghe.",
+        "summary": "Riduce quello che detti a poche frasi con i punti chiave.",
         "translate": "Traduce quello che detti nella lingua scelta in Pulsanti.",
         "call": "Dalla trascrizione di una chiamata scrive il riassunto, di cosa avete parlato e le cose da fare."
       },

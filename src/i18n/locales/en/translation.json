@@ -1758,7 +1758,7 @@
         "clean": "Takes out the ums and repetitions and fixes the punctuation, in your own words. Post-processing on the local model uses it too.",
         "bullets": "Turns what you dictate into a bulleted list, one idea per bullet.",
         "map": "Turns what you dictate into an outline: the main topic and its branches.",
-        "summary": "Boils what you dictate down to a few sentences with the key points. It also joins the parts of a long call.",
+        "summary": "Boils what you dictate down to a few sentences with the key points.",
         "translate": "Translates what you dictate into the language picked in Buttons.",
         "call": "From a call's transcript, writes the summary, what you talked about and the to-dos."
       },
