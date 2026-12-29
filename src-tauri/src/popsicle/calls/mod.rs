@@ -238,8 +238,7 @@ fn labels(app: &AppHandle) -> transcript::Labels {
     transcript::labels_for(&get_settings(app).app_language)
 }
 
-fn title(app: &AppHandle, name: Option<&str>) -> String {
-    let labels = labels(app);
+fn title(labels: &transcript::Labels, name: Option<&str>) -> String {
     match name {
         Some(name) => format!("{} {name}", labels.call_with),
         None => labels.call.to_string(),
@@ -493,7 +492,7 @@ pub fn start(app: &AppHandle, name: Option<&'static str>) -> Result<(), String> 
         done.clone(),
         SoFar {
             md: PathBuf::from(format!("{}.md", base.display())),
-            title: title(app, name),
+            title: title(&labels, name),
             clock: Instant::now(),
         },
     )
@@ -689,22 +688,37 @@ struct CallNote {
 }
 
 /// The conversation in order, with the summary, what was discussed and the
-/// to-dos when a model answers.
+/// to-dos when a model answers: all in the language the call was mostly in.
 fn finish_note(
     app: &AppHandle,
     name: Option<&str>,
     duration_ms: u64,
     said: Vec<Utterance>,
 ) -> CallNote {
-    let labels = labels(app);
     let turns = transcript::conversation(said);
+    // From the words alone: "You:" and "Others:" aren't part of them.
+    let words = turns
+        .iter()
+        .map(|u| u.text.as_str())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let language = super::notes::written_language(app, &words);
+    // The note's own words come in Italian and English.
+    let labels = match language.as_deref() {
+        Some(code @ ("it" | "en")) => transcript::labels_for(code),
+        _ => labels(app),
+    };
     let summary = if turns.is_empty() {
         None
     } else {
         let lines = transcript::as_lines(&turns, &labels);
-        tauri::async_runtime::block_on(super::notes::summarize_call(app, &lines))
+        tauri::async_runtime::block_on(super::notes::summarize_call(
+            app,
+            &lines,
+            language.as_deref(),
+        ))
     };
-    let title = title(app, name);
+    let title = title(&labels, name);
     let markdown = transcript::note(&title, duration_ms, &turns, summary.as_ref(), &labels, true);
     let short = summary.as_ref().filter(|s| s.says_something());
     let (text, transcript) = match short {

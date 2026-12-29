@@ -256,18 +256,21 @@ Reply with the summary, the points, the \"---\" line and the list only. No title
 const CALL_CHUNK_CHARS: usize = 14_000;
 
 /// The summary and to-dos of a call's transcript (lines "Tu: …"), from the
-/// same model the note keys use. A long call is summarized in parts, then
+/// same model the note keys use, in `language` (the ISO code of the one the
+/// call was mostly in, when it's known). A long call is summarized in parts, then
 /// the parts summarized together. None when no model answers.
 pub async fn summarize_call(
     app: &AppHandle,
     lines: &str,
+    language: Option<&str>,
 ) -> Option<super::calls::transcript::Summary> {
+    let aside = language.and_then(write_in);
     let settings = get_settings(app);
     let call_prompt =
         super::prompts::custom(app, PromptId::Call).unwrap_or_else(|| CALL_PROMPT.to_string());
     let mut parts = Vec::new();
     for chunk in chunk_lines(lines, CALL_CHUNK_CHARS) {
-        match ask_model(app, &settings, &call_prompt, &chunk, false, None).await {
+        match ask_model(app, &settings, &call_prompt, &chunk, false, aside.as_ref()).await {
             Ok(reply) => parts.push(parse_call_summary(&reply)),
             Err(e) => {
                 warn!("Popsicle call: no summary: {e}");
@@ -296,7 +299,7 @@ pub async fn summarize_call(
             .collect::<Vec<_>>()
             .join("\n\n");
         let prompt = build(app, NoteMode::Summary, "English", None, 0);
-        match ask_model(app, &settings, &prompt, &joined, false, None).await {
+        match ask_model(app, &settings, &prompt, &joined, false, aside.as_ref()).await {
             Ok(reply) => strip_wrapping(&reply).to_string(),
             Err(_) => joined,
         }
@@ -371,14 +374,57 @@ fn wrap_transcript(transcript: &str) -> String {
     format!("<transcript>\n{}\n</transcript>", transcript.trim())
 }
 
-/// Said to the model right before the text, for Traduci: "Translate into
-/// French. …". In the instructions alone, the small local models (2B)
-/// often gave the Italian back, or half translated it (Giacomo, 30 Nov:
-/// English worked, the other languages didn't); next to the text they
-/// translate.
-fn lead_for(mode: NoteMode, language: &str) -> Option<String> {
-    (mode == NoteMode::Translate)
-        .then(|| format!("Translate into {language}. Reply with the {language} translation only."))
+/// The ISO code of the language `text` is mostly in, if it can be told.
+pub(super) fn written_language(app: &AppHandle, text: &str) -> Option<String> {
+    crate::audio_toolkit::detect_main_language(text, &get_settings(app).spoken_languages)
+}
+
+/// What's said to the model next to the text, and on which side of it: in
+/// the instructions alone, the small local models often miss it.
+#[derive(Debug, PartialEq)]
+enum Aside {
+    Before(String),
+    After(String),
+}
+
+/// Which language to write in, said right after the text. The rule in the
+/// instructions ("the same language as the transcript") wasn't enough: their
+/// examples are in Italian, and English calls came out summarized in Italian
+/// every time, even with the rule repeated in capitals at the end (29 Dec).
+/// After the text rather than before: a call in two languages then keeps its
+/// to-dos in the right one too. None for a language we have no name for.
+fn write_in(code: &str) -> Option<Aside> {
+    let language = match code {
+        // Simplified or Traditional: as the transcript has it.
+        "zh" => "Chinese",
+        _ => known_language(code)?,
+    };
+    Some(Aside::After(format!(
+        "The transcript is in {language}. Write everything in {language}."
+    )))
+}
+
+/// For Traduci, "Translate into French. …" right before the text: in the
+/// instructions alone, the small local models (2B) often gave the Italian
+/// back, or half translated it (Giacomo, 30 Nov: English worked, the other
+/// languages didn't). For the others, the language the text is `written` in.
+fn aside_for(mode: NoteMode, translate_to: &str, written: Option<&str>) -> Option<Aside> {
+    if mode == NoteMode::Translate {
+        return Some(Aside::Before(format!(
+            "Translate into {translate_to}. Reply with the {translate_to} translation only."
+        )));
+    }
+    written.and_then(write_in)
+}
+
+/// The request: the text marked off, with what's said next to it.
+fn request(transcript: &str, aside: Option<&Aside>) -> String {
+    let text = wrap_transcript(transcript);
+    match aside {
+        Some(Aside::Before(said)) => format!("{said}\n\n{text}"),
+        Some(Aside::After(said)) => format!("{text}\n\n{said}"),
+        None => text,
+    }
 }
 
 /// What the notepad's buttons turn its text into.
@@ -413,17 +459,12 @@ pub async fn popsicle_note_reshape(
     };
     let variant = variant.unwrap_or(0);
     let settings = get_settings(&app);
-    let prompt = prompt_for(&app, mode, variant);
-    let lead = lead_for(mode, translate_target(&app));
-    let reply = ask_model(
-        &app,
-        &settings,
-        &prompt,
-        &text,
-        variant > 0,
-        lead.as_deref(),
-    )
-    .await?;
+    let written = written_language(&app, &text);
+    let language = translate_target(&app, written.as_deref());
+    let tone = stored(&app, TONE_KEY);
+    let prompt = build(&app, mode, language, tone.as_deref(), variant);
+    let aside = aside_for(mode, language, written.as_deref());
+    let reply = ask_model(&app, &settings, &prompt, &text, variant > 0, aside.as_ref()).await?;
     let result = shape(mode, &reply);
     if result.trim().is_empty() {
         return Err("the model's reply was empty".into());
@@ -449,21 +490,47 @@ fn stored(app: &AppHandle, key: &str) -> Option<String> {
 }
 
 /// The language Traduci writes in: the chosen one, or English (Italian for
-/// someone whose Popsicle is in English).
-fn translate_target(app: &AppHandle) -> &'static str {
-    let code = stored(app, TRANSLATE_KEY).unwrap_or_else(|| {
-        if get_settings(app).app_language.starts_with("en") {
+/// someone whose Popsicle is in English). A text already `written` in it
+/// goes the other way, into the person's other language: it used to come
+/// back untranslated.
+fn translate_target(app: &AppHandle, written: Option<&str>) -> &'static str {
+    let settings = get_settings(app);
+    let chosen = stored(app, TRANSLATE_KEY).unwrap_or_else(|| {
+        if settings.app_language.starts_with("en") {
             "it".into()
         } else {
             "en".into()
         }
     });
-    language_name(&code)
+    if written == Some(chosen.as_str()) {
+        other_language(&chosen, &settings.spoken_languages, &settings.app_language)
+    } else {
+        language_name(&chosen)
+    }
+}
+
+/// Where a text already in `chosen` is translated: another language the
+/// person speaks, else the app's, else English (Italian from English).
+fn other_language(chosen: &str, spoken: &[String], app_language: &str) -> &'static str {
+    spoken
+        .iter()
+        .map(String::as_str)
+        .chain([app_language])
+        .map(|code| code.split(['-', '_']).next().unwrap_or(code))
+        .filter(|code| *code != chosen)
+        .find_map(known_language)
+        .unwrap_or(if chosen == "en" { "Italian" } else { "English" })
 }
 
 /// A language's name for the model, from its ISO code (English otherwise).
 fn language_name(code: &str) -> &'static str {
-    match code {
+    known_language(code).unwrap_or("English")
+}
+
+/// A language's name for the model, for the ones Popsicle knows.
+fn known_language(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "en" => "English",
         "it" => "Italian",
         "fr" => "French",
         "es" => "Spanish",
@@ -479,7 +546,7 @@ fn language_name(code: &str) -> &'static str {
         "el" => "Greek",
         "tr" => "Turkish",
         "sv" => "Swedish",
-        "no" => "Norwegian",
+        "no" | "nb" => "Norwegian",
         "da" => "Danish",
         "fi" => "Finnish",
         "cs" => "Czech",
@@ -494,8 +561,8 @@ fn language_name(code: &str) -> &'static str {
         "th" => "Thai",
         "ca" => "Catalan",
         "la" => "Latin",
-        _ => "English",
-    }
+        _ => return None,
+    })
 }
 
 /// The instructions for `mode`: Pulisci in the chosen register, Traduci into
@@ -503,7 +570,13 @@ fn language_name(code: &str) -> &'static str {
 /// away from the previous wording.
 fn prompt_for(app: &AppHandle, mode: NoteMode, variant: u32) -> String {
     let tone = stored(app, TONE_KEY);
-    build(app, mode, translate_target(app), tone.as_deref(), variant)
+    build(
+        app,
+        mode,
+        translate_target(app, None),
+        tone.as_deref(),
+        variant,
+    )
 }
 
 /// The instructions, from the mode, the language Traduci writes in,
@@ -644,16 +717,13 @@ pub async fn apply_spoken(
         None
     } else {
         let settings = get_settings(app);
-        let language = translate_to.map_or_else(|| translate_target(app), language_name);
-        let prompt = match (tone, translate_to) {
-            (None, None) => prompt_for(app, mode, 0),
-            _ => {
-                let stored_tone = stored(app, TONE_KEY);
-                build(app, mode, language, tone.or(stored_tone.as_deref()), 0)
-            }
-        };
-        let lead = lead_for(mode, language);
-        match ask_model(app, &settings, &prompt, transcript, false, lead.as_deref()).await {
+        let written = written_language(app, transcript);
+        let language =
+            translate_to.map_or_else(|| translate_target(app, written.as_deref()), language_name);
+        let stored_tone = stored(app, TONE_KEY);
+        let prompt = build(app, mode, language, tone.or(stored_tone.as_deref()), 0);
+        let aside = aside_for(mode, language, written.as_deref());
+        match ask_model(app, &settings, &prompt, transcript, false, aside.as_ref()).await {
             Ok(reply) => Some(shape(mode, &reply)),
             Err(e) => {
                 warn!("Popsicle notes: {e}");
@@ -696,10 +766,12 @@ pub async fn reshape_spoken(
     }
     let settings = get_settings(app);
     let stored_tone = stored(app, TONE_KEY);
-    let language = translate_to.map_or_else(|| translate_target(app), language_name);
+    let written = written_language(app, text);
+    let language =
+        translate_to.map_or_else(|| translate_target(app, written.as_deref()), language_name);
     let prompt = build(app, mode, language, tone.or(stored_tone.as_deref()), 0);
-    let lead = lead_for(mode, language);
-    match ask_model(app, &settings, &prompt, text, false, lead.as_deref()).await {
+    let aside = aside_for(mode, language, written.as_deref());
+    match ask_model(app, &settings, &prompt, text, false, aside.as_ref()).await {
         Ok(reply) if !reply.trim().is_empty() => shape(mode, &reply),
         Ok(_) => text.to_string(),
         Err(e) => {
@@ -739,8 +811,10 @@ pub async fn local_post_process(
     {
         debug!("Popsicle: Post Process as Clean up, on the local model");
         let prompt = prompt_for(app, NoteMode::Clean, 0);
+        let written = written_language(app, transcription);
+        let aside = aside_for(NoteMode::Clean, "", written.as_deref());
         return Some(
-            super::llm::ask_with(app, &prompt, &wrap_transcript(transcription), 0.3)
+            super::llm::ask_with(app, &prompt, &request(transcription, aside.as_ref()), 0.3)
                 .await
                 .map(|reply| strip_wrapping(&reply).to_string()),
         );
@@ -797,14 +871,11 @@ async fn ask_model(
     prompt: &str,
     transcript: &str,
     vary: bool,
-    lead: Option<&str>,
+    aside: Option<&Aside>,
 ) -> Result<String, String> {
     // Popsicle's own local model, when it's on and downloaded. A second try
     // runs warmer, so it really comes out different.
-    let wrapped = match lead {
-        Some(lead) => format!("{lead}\n\n{}", wrap_transcript(transcript)),
-        None => wrap_transcript(transcript),
-    };
+    let wrapped = request(transcript, aside);
     if super::llm::is_ready(app) {
         let temperature = if vary { 0.8 } else { 0.3 };
         let reply = super::llm::ask_with(app, prompt, &wrapped, temperature).await;
@@ -1148,13 +1219,49 @@ mod tests {
 
     #[test]
     fn the_language_is_said_next_to_the_text() {
+        let translate = aside_for(NoteMode::Translate, "French", Some("it"));
         assert_eq!(
-            lead_for(NoteMode::Translate, "French").as_deref(),
-            Some("Translate into French. Reply with the French translation only.")
+            request("Ciao.", translate.as_ref()),
+            "Translate into French. Reply with the French translation only.\n\n<transcript>\nCiao.\n</transcript>"
         );
-        assert_eq!(lead_for(NoteMode::Bullets, "French"), None);
+        for mode in [
+            NoteMode::Clean,
+            NoteMode::Bullets,
+            NoteMode::Map,
+            NoteMode::Summary,
+        ] {
+            let aside = aside_for(mode, "French", Some("en"));
+            assert_eq!(
+                request("Hello.", aside.as_ref()),
+                "<transcript>\nHello.\n</transcript>\n\nThe transcript is in English. Write everything in English.",
+                "{mode:?}"
+            );
+            assert_eq!(aside_for(mode, "French", None), None);
+        }
+        // Never a guess for a language without a name here.
+        assert_eq!(write_in("xx"), None);
         let prompt = compose(NoteMode::Translate, "French", None, 0);
         assert!(!prompt.contains("reply with the transcript itself"));
+    }
+
+    #[test]
+    fn a_text_already_in_the_target_goes_the_other_way() {
+        let spoken = |codes: &[&str]| codes.iter().map(|c| c.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            other_language("it", &spoken(&["it", "en"]), "en"),
+            "English"
+        );
+        assert_eq!(
+            other_language("en", &spoken(&["it", "en"]), "en"),
+            "Italian"
+        );
+        assert_eq!(
+            other_language("en", &spoken(&["en", "pt-BR"]), "en"),
+            "Portuguese"
+        );
+        assert_eq!(other_language("en", &spoken(&["en"]), "de"), "German");
+        assert_eq!(other_language("en", &[], "en"), "Italian");
+        assert_eq!(other_language("fr", &spoken(&["fr"]), "fr"), "English");
     }
 
     #[test]

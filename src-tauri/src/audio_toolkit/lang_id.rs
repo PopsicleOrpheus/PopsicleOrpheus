@@ -84,9 +84,63 @@ pub fn detect_output_language(text: &str, supported_languages: &[String]) -> Opt
     iso639_1_for_whatlang(info.lang()).map(str::to_string)
 }
 
+/// The language a text is mostly written in, for telling a language model
+/// which one to write: a confident detection first, whatever the language;
+/// when in doubt (a short or mixed text), the likeliest of the languages the
+/// person speaks. `None` when they speak fewer than two and it's in doubt.
+pub fn detect_main_language(text: &str, spoken_languages: &[String]) -> Option<String> {
+    if let Some(language) = detect_output_language(text, &[]) {
+        return Some(language);
+    }
+    let spoken: Vec<Lang> = spoken_languages
+        .iter()
+        .filter_map(|code| whatlang_lang_for_model_code(code))
+        .collect();
+    if spoken.len() < 2 {
+        return None;
+    }
+    let lang = Detector::with_allowlist(spoken).detect_lang(text)?;
+    iso639_1_for_whatlang(lang).map(str::to_string)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_main_language_is_the_one_most_of_the_text_is_in() {
+        let spoken = langs(&["it", "en"]);
+        for (text, expected) in [
+            ("So I'm just testing the recording of the call.", "en"),
+            ("Ricordati di comprare il latte e il pane.", "it"),
+            ("Let me know if the notes look right.", "en"),
+            (
+                "Allora, dobbiamo sistemare la pagina dei pagamenti entro venerdì. The budget is still ten thousand. Poi domani mando il documento a Giulia e lei lo controlla.",
+                "it",
+            ),
+            (
+                "So we have to fix the payment page by Friday. Il budget è ancora diecimila. Then tomorrow I send the document to Julia and she checks it.",
+                "en",
+            ),
+        ] {
+            assert_eq!(
+                detect_main_language(text, &spoken).as_deref(),
+                Some(expected),
+                "{text}"
+            );
+        }
+        // Not one of theirs, but clear.
+        assert_eq!(
+            detect_main_language(
+                "Nous avons décidé de repousser le lancement à la semaine prochaine parce que la page de paiement ne fonctionne pas encore.",
+                &spoken
+            )
+            .as_deref(),
+            Some("fr")
+        );
+        // In doubt, with nothing to choose between.
+        assert_eq!(detect_main_language("ok", &langs(&["it"])), None);
+    }
 
     fn langs(codes: &[&str]) -> Vec<String> {
         codes.iter().map(|c| c.to_string()).collect()

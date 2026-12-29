@@ -11,7 +11,7 @@ pub use audio::{
     decode_audio_file, list_output_devices, read_wav_samples, save_wav_file, verify_wav_file,
     CaptureSink, CaptureVad, VadPolicy, CAPTURE_PAUSED,
 };
-pub use lang_id::detect_output_language;
+pub use lang_id::{detect_main_language, detect_output_language};
 pub use text::{
     apply_custom_words, normalize_transcription_output, remove_filler_words, OutputLanguageEvidence,
 };
