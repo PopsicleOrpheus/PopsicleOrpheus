@@ -599,14 +599,43 @@ export default function Bar() {
       // shown again. Measured when it's whole (the buddy effect below).
       if (root.dataset.buddy) return;
       const r = root.getBoundingClientRect();
-      const p = pill.getBoundingClientRect();
+      // Where the pill sits in the bar's own box, its transforms left out.
+      // Measured on screen, a pill caught moving (hidden in its tab, still
+      // 18 points to the side) told Rust it sat 18 points off; Rust kept
+      // that until the bar changed size again, and put the notepad and the
+      // clicks there (28 Dec, after a call).
+      let x = 0;
+      let y = 0;
+      let el: HTMLElement | null = pill;
+      while (el && el !== root) {
+        x += el.offsetLeft;
+        y += el.offsetTop;
+        el = el.offsetParent as HTMLElement | null;
+      }
+      const p =
+        el === root
+          ? {
+              left: x,
+              top: y,
+              width: pill.offsetWidth,
+              height: pill.offsetHeight,
+            }
+          : (() => {
+              const b = pill.getBoundingClientRect();
+              return {
+                left: b.left - r.left,
+                top: b.top - r.top,
+                width: b.width,
+                height: b.height,
+              };
+            })();
       const layout = {
         width: Math.ceil(r.width),
         height: Math.ceil(r.height),
-        insetTop: p.top - r.top,
-        insetRight: r.right - p.right,
-        insetBottom: r.bottom - p.bottom,
-        insetLeft: p.left - r.left,
+        insetTop: p.top,
+        insetRight: Math.max(0, r.width - p.left - p.width),
+        insetBottom: Math.max(0, r.height - p.top - p.height),
+        insetLeft: p.left,
         tabHeight: tabRef.current?.offsetHeight ?? 0,
         anchorLeft:
           editingRef.current || performance.now() < anchorUntil.current,
@@ -627,7 +656,8 @@ export default function Bar() {
         anchorLeft || root.dataset.collapsed === "true"
           ? 0
           : (window.innerWidth - root.offsetWidth) / 2;
-      root.style.translate = Math.abs(off) >= 0.5 ? `${off}px 0` : "";
+      const want = Math.abs(off) >= 0.5 ? `${off}px 0` : "";
+      if (root.style.translate !== want) root.style.translate = want;
     };
     const onResize = () => center();
     window.addEventListener("resize", onResize);
@@ -635,9 +665,23 @@ export default function Bar() {
     observer.observe(root);
     observer.observe(pill);
     reportLayout.current = report;
+    // A shift left behind is put right within a second: after a call the
+    // bar was once drawn 180 points to the right of its window, cut off by
+    // it, until it changed size again.
+    const check = window.setInterval(() => {
+      const was = parseFloat(root.style.translate) || 0;
+      center();
+      const now = parseFloat(root.style.translate) || 0;
+      if (Math.abs(now - was) > 20) {
+        invoke("popsicle_log_error", {
+          message: `bar re-centered from ${was} to ${now} (window ${window.innerWidth}, bar ${root.offsetWidth})`,
+        }).catch(() => {});
+      }
+    }, 1000);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", onResize);
+      window.clearInterval(check);
     };
   }, []);
   // At rest the width of the other buttons is set here: 0 in mini mode,
@@ -717,6 +761,12 @@ export default function Bar() {
   useEffect(() => {
     if (buddy === null) reportLayout.current?.();
   }, [buddy]);
+  // Back out of the tab, under the notepad or out of a call, the bar may
+  // keep its size: measured again anyway, once it has settled.
+  useEffect(() => {
+    const id = window.setTimeout(() => reportLayout.current?.(), 400);
+    return () => window.clearTimeout(id);
+  }, [collapsed, inNote, call.kind]);
 
   // Mini mode: the mic hops up, the other buttons slide under it and get
   // eaten (or spat back out). Each button gets the distance to the mic, and

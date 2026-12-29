@@ -18,6 +18,7 @@
 pub mod capture;
 pub mod convert;
 pub mod detect;
+pub mod language;
 pub mod segment;
 pub mod transcript;
 
@@ -141,7 +142,10 @@ struct Session {
     others: Option<OthersCapture>,
     mic: Option<MicCapture>,
     tracks: Vec<(Speaker, JoinHandle<TrackEnd>)>,
-    transcriber: JoinHandle<Vec<Utterance>>,
+    transcriber: JoinHandle<Heard>,
+    /// Pieces handed to the transcriber, and those it has done.
+    sent: Arc<AtomicUsize>,
+    done: Arc<AtomicUsize>,
     /// The files' path, without " - Tu.wav", ".md".
     base: PathBuf,
 }
@@ -236,6 +240,33 @@ fn calls_dir(app: &AppHandle) -> Result<PathBuf, String> {
 
 fn labels(app: &AppHandle) -> transcript::Labels {
     transcript::labels_for(&get_settings(app).app_language)
+}
+
+/// The note's words in the call's language when Popsicle has them, else in
+/// the app's.
+fn note_labels(app: &AppHandle, language: Option<&str>) -> transcript::Labels {
+    match language {
+        Some(code) if code.starts_with("it") || code.starts_with("en") => {
+            transcript::labels_for(code)
+        }
+        _ => labels(app),
+    }
+}
+
+/// The user's first name, as macOS has it ("Giacomo" of "Giacomo Rossi").
+fn user_first_name() -> Option<String> {
+    #[cfg(target_os = "macos")]
+    {
+        let full = objc2_foundation::NSFullUserName().to_string();
+        full.split_whitespace()
+            .next()
+            .filter(|n| n.chars().any(char::is_alphabetic))
+            .map(str::to_string)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
 }
 
 fn title(app: &AppHandle, name: Option<&str>) -> String {
@@ -361,75 +392,167 @@ struct SoFar {
     clock: Instant,
 }
 
+/// What the transcriber heard: every piece in the order it came, and the
+/// language most of the call was in.
+#[derive(Default)]
+struct Heard {
+    said: Vec<Utterance>,
+    language: Option<String>,
+}
+
+/// One piece through the speech model, in `language` when the call has
+/// one. Esc on a dictation cancels every transcription running or waiting,
+/// a piece of the call included: that piece goes again (the user cancelled
+/// their dictation, not the call).
+fn transcribe_piece(
+    tm: &TranscriptionManager,
+    samples: &[f32],
+    language: Option<&str>,
+) -> anyhow::Result<crate::managers::transcription::Transcription> {
+    tm.initiate_model_load(false);
+    let mut tries = 0;
+    loop {
+        tries += 1;
+        match tm.transcribe_in(samples.to_vec(), language) {
+            Err(e) if tries < CANCELLED_TRIES && was_cancelled(&e) => {
+                info!("Popsicle call: a piece was cancelled with a dictation, again");
+            }
+            other => break other,
+        }
+    }
+}
+
+/// The pieces done before the call's language was known, kept to go again
+/// in it: where they are in `said`, their audio and the language they ran in.
+struct Pending {
+    index: usize,
+    samples: Vec<f32>,
+    language: Option<String>,
+}
+
+/// The call's language is known: the pieces done in another one go again.
+fn redo_pending(
+    tm: &TranscriptionManager,
+    said: &mut [Utterance],
+    pending: &mut Vec<Pending>,
+    language: &str,
+) {
+    let redo: Vec<Pending> = pending
+        .drain(..)
+        .filter(|p| p.language.as_deref() != Some(language))
+        .collect();
+    if redo.is_empty() {
+        info!("Popsicle call: in {language}");
+        return;
+    }
+    info!(
+        "Popsicle call: in {language}, {} piece(s) again in it",
+        redo.len()
+    );
+    for piece in redo {
+        match transcribe_piece(tm, &piece.samples, Some(language)) {
+            Ok(t) => said[piece.index].text = t.text,
+            Err(e) => warn!("Popsicle call: a piece wasn't transcribed again: {e}"),
+        }
+    }
+}
+
 fn transcriber_thread(
     app: AppHandle,
     jobs: Receiver<Job>,
     sent: Arc<AtomicUsize>,
     done: Arc<AtomicUsize>,
     so_far: SoFar,
-) -> Result<JoinHandle<Vec<Utterance>>, String> {
+) -> Result<JoinHandle<Heard>, String> {
     std::thread::Builder::new()
         .name("popsicle-call-transcriber".into())
         .spawn(move || {
             let tm = Arc::clone(&app.state::<Arc<TranscriptionManager>>());
-            let mut said = Vec::new();
+            let mut said: Vec<Utterance> = Vec::new();
+            let mut call = language::CallLanguage::default();
+            let mut pending: Vec<Pending> = Vec::new();
+            let write_so_far = |said: &[Utterance]| {
+                let labels = labels(&app);
+                let turns = transcript::conversation(said.to_vec());
+                let markdown = format!(
+                    "{}\n\n_{}_\n",
+                    transcript::note(
+                        &so_far.title,
+                        so_far.clock.elapsed().as_millis() as u64,
+                        &turns,
+                        None,
+                        &labels,
+                        true,
+                    )
+                    .trim_end(),
+                    labels.so_far
+                );
+                if let Err(e) = std::fs::write(&so_far.md, markdown) {
+                    warn!("Popsicle call: can't write {}: {e}", so_far.md.display());
+                }
+            };
             for job in jobs {
                 let (start_ms, end_ms) = (job.segment.start_ms(), job.segment.end_ms());
-                tm.initiate_model_load(false);
-                // Esc on a dictation cancels every transcription running or
-                // waiting, a piece of the call included: that piece goes
-                // again (the user cancelled their dictation, not the call).
-                let mut tries = 0;
-                let result = loop {
-                    tries += 1;
-                    match tm.transcribe(job.segment.samples.clone()) {
-                        Err(e) if tries < CANCELLED_TRIES && was_cancelled(&e) => {
-                            info!("Popsicle call: a piece was cancelled with a dictation, again");
-                        }
-                        other => break other,
-                    }
-                };
-                match result {
-                    Ok(text) if !text.trim().is_empty() => {
+                let seconds = job.segment.samples.len() as f64 / convert::RATE as f64;
+                match transcribe_piece(&tm, &job.segment.samples, call.locked()) {
+                    Ok(t) => {
+                        let decision = t.language.clone();
+                        let heard = !t.text.trim().is_empty();
+                        // Empty ones are kept too: in the call's language
+                        // they may say something.
                         said.push(Utterance {
                             speaker: job.speaker,
                             start_ms,
                             end_ms,
-                            text,
+                            text: t.text,
                         });
-                        let labels = labels(&app);
-                        let turns = transcript::conversation(said.clone());
-                        let markdown = format!(
-                            "{}\n\n_{}_\n",
-                            transcript::note(
-                                &so_far.title,
-                                so_far.clock.elapsed().as_millis() as u64,
-                                &turns,
-                                None,
-                                &labels,
-                                true,
-                            )
-                            .trim_end(),
-                            labels.so_far
-                        );
-                        if let Err(e) = std::fs::write(&so_far.md, markdown) {
-                            warn!("Popsicle call: can't write {}: {e}", so_far.md.display());
+                        if call.deciding() {
+                            pending.push(Pending {
+                                index: said.len() - 1,
+                                samples: job.segment.samples,
+                                language: decision.as_ref().and_then(|d| d.language.clone()),
+                            });
+                        }
+                        let mut changed = heard;
+                        if let Some(locked) = call.vote(decision.as_ref(), seconds) {
+                            redo_pending(&tm, &mut said, &mut pending, &locked);
+                            changed = true;
+                        } else if !call.deciding() {
+                            // Mixed: each piece keeps its own language.
+                            pending.clear();
+                        }
+                        if changed {
+                            write_so_far(&said);
                         }
                     }
-                    Ok(_) => {}
                     Err(e) => warn!("Popsicle call: a piece wasn't transcribed: {e}"),
                 }
                 let done = done.fetch_add(1, Ordering::SeqCst) + 1;
-                if let CallView::Processing { .. } = view() {
+                if let CallView::Processing { percent: was } = view() {
                     let total = sent.load(Ordering::SeqCst).max(done);
-                    // The summary is the last tenth.
-                    let percent = (done * 90 / total.max(1)) as u8;
-                    set_view(&app, CallView::Processing { percent });
+                    let percent = transcribing_percent(done, total).max(was);
+                    if percent != was {
+                        set_view(&app, CallView::Processing { percent });
+                    }
                 }
             }
-            said
+            if let Some(locked) = call.finish() {
+                redo_pending(&tm, &mut said, &mut pending, &locked);
+            }
+            Heard {
+                language: call.main().map(str::to_string),
+                said,
+            }
         })
         .map_err(|e| format!("can't start the transcriber: {e}"))
+}
+
+/// The progress shown while a call is finished: the pieces still to
+/// transcribe take it to `TRANSCRIBED`, the summary the rest of the way.
+const TRANSCRIBED: u8 = 60;
+
+fn transcribing_percent(done: usize, total: usize) -> u8 {
+    (done.min(total) * TRANSCRIBED as usize / total.max(1)) as u8
 }
 
 /// "2026-11-12 15.30 Zoom": the files' common name.
@@ -577,6 +700,8 @@ pub fn start(app: &AppHandle, name: Option<&'static str>) -> Result<(), String> 
             mic,
             tracks,
             transcriber,
+            sent,
+            done,
             base,
         })
     });
@@ -596,7 +721,15 @@ pub fn stop(app: &AppHandle) {
     let Some(mut session) = with_state(|s| s.session.take()) else {
         return;
     };
-    set_view(app, CallView::Processing { percent: 0 });
+    // What's transcribed so far shows at once (it stayed at 0% through the
+    // whole summary when nothing was left to transcribe), and the text
+    // model starts loading while the last pieces are transcribed.
+    let percent = transcribing_percent(
+        session.done.load(Ordering::SeqCst),
+        session.sent.load(Ordering::SeqCst),
+    );
+    set_view(app, CallView::Processing { percent });
+    super::llm::warm(app);
     let app = app.clone();
     let spawned = std::thread::Builder::new()
         .name("popsicle-call-finish".into())
@@ -616,8 +749,23 @@ pub fn stop(app: &AppHandle) {
                     heard_others = end.peak > 0.0;
                 }
             }
-            let said = session.transcriber.join().unwrap_or_default();
-            let note = finish_note(&app, session.app, duration_ms, said);
+            let heard = session.transcriber.join().unwrap_or_default();
+            if matches!(view(), CallView::Processing { .. }) {
+                set_view(
+                    &app,
+                    CallView::Processing {
+                        percent: TRANSCRIBED,
+                    },
+                );
+            }
+            let progress = |done: f32| {
+                if matches!(view(), CallView::Processing { .. }) {
+                    let rest = f32::from(100 - TRANSCRIBED) * done.clamp(0.0, 1.0);
+                    let percent = (TRANSCRIBED + rest as u8).min(99);
+                    set_view(&app, CallView::Processing { percent });
+                }
+            };
+            let note = finish_note(&app, session.app, duration_ms, heard, &progress);
             let md = PathBuf::from(format!("{}.md", session.base.display()));
             if let Err(e) = std::fs::write(&md, &note.markdown) {
                 warn!("Popsicle call: can't write {}: {e}", md.display());
@@ -694,17 +842,33 @@ fn finish_note(
     app: &AppHandle,
     name: Option<&str>,
     duration_ms: u64,
-    said: Vec<Utterance>,
+    heard: Heard,
+    progress: &(dyn Fn(f32) + Sync),
 ) -> CallNote {
-    let labels = labels(app);
-    let turns = transcript::conversation(said);
+    // In the call's language: an Italian call's note had English headings
+    // and "You:"/"Others:" lines with an English Popsicle, and the model
+    // mixed the two.
+    let turns = transcript::conversation(heard.said);
+    let language = heard.language;
+    let labels = note_labels(app, language.as_deref());
     let summary = if turns.is_empty() {
         None
     } else {
         let lines = transcript::as_lines(&turns, &labels);
-        tauri::async_runtime::block_on(super::notes::summarize_call(app, &lines))
+        let context = super::notes::CallContext {
+            me: labels.me,
+            others: labels.others,
+            user: user_first_name(),
+            language: language.clone(),
+        };
+        tauri::async_runtime::block_on(super::notes::summarize_call(
+            app, &lines, &context, progress,
+        ))
     };
-    let title = title(app, name);
+    let title = match name {
+        Some(name) => format!("{} {name}", labels.call_with),
+        None => labels.call.to_string(),
+    };
     let markdown = transcript::note(&title, duration_ms, &turns, summary.as_ref(), &labels, true);
     let short = summary.as_ref().filter(|s| s.says_something());
     let (text, transcript) = match short {
@@ -945,6 +1109,8 @@ pub fn transcribe_files(app: &AppHandle, mine: &Path, theirs: &Path) -> Result<S
         .unwrap_or(0);
     let tm = Arc::clone(&app.state::<Arc<TranscriptionManager>>());
     let mut said = Vec::new();
+    let mut call = language::CallLanguage::default();
+    let mut pending: Vec<Pending> = Vec::new();
     for (speaker, samples) in tracks {
         let mut vad = EarshotVad::new(VOICE_THRESHOLD).map_err(|e| e.to_string())?;
         let frame = vad.frame_samples();
@@ -954,17 +1120,36 @@ pub fn transcribe_files(app: &AppHandle, mine: &Path, theirs: &Path) -> Result<S
         segments.extend(segmenter.finish());
         for segment in segments {
             let (start_ms, end_ms) = (segment.start_ms(), segment.end_ms());
-            let text = tm.transcribe(segment.samples).map_err(|e| e.to_string())?;
-            eprintln!("{speaker:?} {start_ms}–{end_ms} ms: {text}");
+            let seconds = segment.samples.len() as f64 / convert::RATE as f64;
+            let t = transcribe_piece(&tm, &segment.samples, call.locked())
+                .map_err(|e| e.to_string())?;
+            eprintln!("{speaker:?} {start_ms}–{end_ms} ms: {}", t.text);
             said.push(Utterance {
                 speaker,
                 start_ms,
                 end_ms,
-                text,
+                text: t.text,
             });
+            if call.deciding() {
+                pending.push(Pending {
+                    index: said.len() - 1,
+                    samples: segment.samples,
+                    language: t.language.as_ref().and_then(|d| d.language.clone()),
+                });
+            }
+            if let Some(locked) = call.vote(t.language.as_ref(), seconds) {
+                redo_pending(&tm, &mut said, &mut pending, &locked);
+            }
         }
     }
-    let note = finish_note(app, Some("Test"), duration_ms, said);
+    if let Some(locked) = call.finish() {
+        redo_pending(&tm, &mut said, &mut pending, &locked);
+    }
+    let heard = Heard {
+        language: call.main().map(str::to_string),
+        said,
+    };
+    let note = finish_note(app, Some("Test"), duration_ms, heard, &|_| {});
     super::llm::shutdown();
     Ok(note.markdown)
 }
