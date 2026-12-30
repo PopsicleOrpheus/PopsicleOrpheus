@@ -1327,7 +1327,7 @@
         "history": "Dalla cronologia: porta nella nota una dettatura passata",
         "transcript": "Trascrizione: la chiamata parola per parola, con gli orari e chi parla",
         "save": "Salva: la nota si salva già da sola mentre scrivi; questo la salva subito",
-        "translate": "Traduci: la nota (o il testo selezionato) nella lingua scelta in Impostazioni → Barra e aspetto → Pulsanti",
+        "translate": "Traduci: la nota (o il testo selezionato) nella lingua che scegli",
         "again": "Rifai diverso: ripete l'ultima riorganizzazione con altre parole"
       },
       "working": {
@@ -1337,6 +1337,7 @@
         "summary": "Sto riassumendo…",
         "translate": "Sto traducendo…"
       },
+      "translateInto": "Traduci in",
       "reshaped": "Nota riorganizzata.",
       "reshapedPart": "Selezione riorganizzata.",
       "undo": "Annulla",

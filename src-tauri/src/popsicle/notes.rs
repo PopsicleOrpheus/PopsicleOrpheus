@@ -547,6 +547,8 @@ pub enum NoteStyle {
 }
 
 /// Reorganizes the notepad's text (all of it, or what the user selected).
+/// `language` is the one just picked for Traduci in the notepad's menu; None
+/// is the one chosen in Settings.
 #[tauri::command]
 #[specta::specta]
 pub async fn popsicle_note_reshape(
@@ -554,6 +556,7 @@ pub async fn popsicle_note_reshape(
     text: String,
     style: NoteStyle,
     variant: Option<u32>,
+    language: Option<String>,
 ) -> Result<String, String> {
     if text.trim().is_empty() {
         return Ok(text);
@@ -568,7 +571,8 @@ pub async fn popsicle_note_reshape(
     let variant = variant.unwrap_or(0);
     let settings = get_settings(&app);
     let written = written_language(&app, &text);
-    let language = translate_target(&app, written.as_deref());
+    let language = picked_language(language.as_deref())
+        .unwrap_or_else(|| translate_target(&app, written.as_deref()));
     let tone = stored(&app, TONE_KEY);
     let prompt = build(&app, mode, language, tone.as_deref(), variant);
     let aside = aside_for(mode, language, written.as_deref());
@@ -595,6 +599,12 @@ fn stored(app: &AppHandle, key: &str) -> Option<String> {
         .get(key)?
         .as_str()
         .map(str::to_string)
+}
+
+/// The language picked for this one translation, as it is: it never goes the
+/// other way (`target_for`), like one said aloud.
+fn picked_language(code: Option<&str>) -> Option<&'static str> {
+    code.and_then(known_language)
 }
 
 /// The language Traduci writes in a text `written` in another: the chosen
@@ -1491,6 +1501,15 @@ mod tests {
         assert_eq!(target_for(Some("en"), Some("en"), &both, "en"), "Italian");
         assert_eq!(target_for(Some("fr"), Some("it"), &both, "it"), "French");
         assert_eq!(target_for(Some("fr"), Some("fr"), &[], "fr"), "English");
+    }
+
+    #[test]
+    fn a_language_picked_in_the_notepad_is_taken_as_it_is() {
+        assert_eq!(picked_language(Some("ja")), Some("Japanese"));
+        assert_eq!(picked_language(Some("en")), Some("English"));
+        // None picked, or one Popsicle doesn't know: Settings decide.
+        assert_eq!(picked_language(None), None);
+        assert_eq!(picked_language(Some("xx")), None);
     }
 
     #[test]

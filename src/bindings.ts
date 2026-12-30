@@ -1150,10 +1150,12 @@ async popsicleSetNotePinned(mode: NoteMode | null) : Promise<void> {
 },
 /**
  * Reorganizes the notepad's text (all of it, or what the user selected).
+ * `language` is the one just picked for Traduci in the notepad's menu; None
+ * is the one chosen in Settings.
  */
-async popsicleNoteReshape(text: string, style: NoteStyle, variant: number | null) : Promise<Result<string, string>> {
+async popsicleNoteReshape(text: string, style: NoteStyle, variant: number | null, language: string | null) : Promise<Result<string, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("popsicle_note_reshape", { text, style, variant }) };
+    return { status: "ok", data: await TAURI_INVOKE("popsicle_note_reshape", { text, style, variant, language }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };

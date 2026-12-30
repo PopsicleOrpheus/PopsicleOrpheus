@@ -1327,7 +1327,7 @@
         "history": "From history: bring a past dictation into the note",
         "transcript": "Transcript: the call word for word, with times and who spoke",
         "save": "Save: notes save themselves as you write; this saves right now",
-        "translate": "Translate: puts the note (or the selected text) into the language chosen in Settings → Bar and look → Buttons",
+        "translate": "Translate: puts the note (or the selected text) into the language you pick",
         "again": "Do it differently: redo the last reorganization with other wording"
       },
       "working": {
@@ -1337,6 +1337,7 @@
         "summary": "Summarizing…",
         "translate": "Translating…"
       },
+      "translateInto": "Translate into",
       "reshaped": "Note reorganized.",
       "reshapedPart": "Selection reorganized.",
       "undo": "Undo",

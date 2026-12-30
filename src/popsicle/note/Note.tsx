@@ -52,6 +52,7 @@ import {
   type NoteDraft,
   type NoteTab,
 } from "./store";
+import { TRANSLATE_LANGUAGES, useNotePrefs } from "@/popsicle/bar/buttons";
 import { playPress } from "@/popsicle/bar/sound";
 import { prefs } from "@/popsicle/prefs";
 
@@ -70,6 +71,8 @@ interface KeyProps {
   accent?: boolean;
   active?: boolean;
   disabled?: boolean;
+  /** It opens a menu: whether that's open now. */
+  menuOpen?: boolean;
   onPress: () => void;
   onHint: (hint: string | null) => void;
   children: ReactNode;
@@ -82,6 +85,7 @@ function Key({
   accent,
   active,
   disabled,
+  menuOpen,
   onPress,
   onHint,
   children,
@@ -93,12 +97,16 @@ function Key({
       data-accent={accent}
       data-active={active}
       disabled={disabled}
+      aria-haspopup={menuOpen === undefined ? undefined : "menu"}
+      aria-expanded={menuOpen}
       aria-label={label}
       title={label}
       onPointerEnter={() => onHint(hint ?? label)}
       onPointerLeave={() => onHint(null)}
       onClick={() => {
-        playPress("default");
+        playPress(
+          menuOpen === undefined ? "default" : menuOpen ? "shrink" : "grow",
+        );
         onPress();
       }}
     >
@@ -364,6 +372,11 @@ export default function Note() {
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   /** The words the model should recognize (the tab under the page). */
   const [wordsOpen, setWordsOpen] = useState(false);
+  /** Traduci's menu: the language to translate into. */
+  const [langsOpen, setLangsOpen] = useState(false);
+  const [{ translateTo }] = useNotePrefs();
+  /** The language last picked in it; until then, the one in Settings. */
+  const [pickedLang, setPickedLang] = useState<string | null>(null);
   // The first time it opens (not inside the guide, which explains it): what
   // it's for, once (TODO.md «Il primo minuto», fase 3).
   const [welcome, setWelcome] = useState(false);
@@ -384,6 +397,7 @@ export default function Note() {
   // drop it in again and put the caret back.
   useEffect(() => {
     const stop = listen<boolean>("popsicle-note-open", ({ payload }) => {
+      setLangsOpen(false);
       const page = pageRef.current;
       if (!payload || !page) return;
       void firstVisit().then((first) => first && setWelcome(true));
@@ -404,6 +418,7 @@ export default function Note() {
     // The guide on the bar, at «your words»: the panel to add them.
     const words = listen("popsicle-note-words", () => {
       setWelcome(false);
+      setLangsOpen(false);
       setWordsOpen(true);
     });
     return () => {
@@ -792,6 +807,7 @@ export default function Note() {
     result: string;
     variant: number;
     partial: boolean;
+    language: string | null;
   } | null>(null);
   const lastStillThere = () => {
     const l = last.current;
@@ -799,7 +815,12 @@ export default function Note() {
     return !!l && value.slice(l.start, l.start + l.result.length) === l.result;
   };
 
-  const reshape = async (style: NoteStyle, again = false) => {
+  /** `picked`: Traduci's language, from its menu. */
+  const reshape = async (
+    style: NoteStyle,
+    again = false,
+    picked: string | null = null,
+  ) => {
     const el = textRef.current;
     if (!el || busy) return;
     const prev = again && lastStillThere() ? last.current : null;
@@ -819,6 +840,7 @@ export default function Note() {
       return;
     }
     const variant = prev ? prev.variant + 1 : 0;
+    const language = prev ? prev.language : picked;
     // The model takes seconds, and the user may move to another tab: the
     // result goes back to this one, where this text still is.
     const fromTab = activeRef.current;
@@ -829,6 +851,7 @@ export default function Note() {
       source,
       style,
       variant || null,
+      language,
     );
     setBusy(null);
     if (result.status === "error") {
@@ -873,6 +896,7 @@ export default function Note() {
       result: result.data,
       variant,
       partial,
+      language,
     };
     setStatus({
       text: t(
@@ -882,6 +906,39 @@ export default function Note() {
       tone: "ok",
     });
   };
+
+  /** A reorganizing key: right away, except Traduci, which first asks into
+   * which language. */
+  const pressReshape = (style: NoteStyle) => {
+    if (style !== "translate") {
+      void reshape(style);
+      return;
+    }
+    if (langsOpen) {
+      setLangsOpen(false);
+      return;
+    }
+    if (!draftRef.current.text.trim()) {
+      setStatus({ text: t("popsicle.note.nothing") });
+      return;
+    }
+    setHistoryOpen(false);
+    setTranscriptOpen(false);
+    setWordsOpen(false);
+    setLangsOpen(true);
+  };
+
+  const translateInto = (code: string) => {
+    setLangsOpen(false);
+    setPickedLang(code);
+    void reshape("translate", false, code);
+  };
+
+  // The menu is about the text as it was: typing, a dictation or another
+  // tab closes it.
+  useEffect(() => {
+    setLangsOpen(false);
+  }, [activeTab, draft.text]);
 
   const undo = () => {
     textRef.current?.focus();
@@ -1001,6 +1058,19 @@ export default function Note() {
     return () => document.removeEventListener("pointerdown", away, true);
   }, [selMenu]);
 
+  // So does the languages' menu. Its own key closes it by itself.
+  useEffect(() => {
+    if (!langsOpen) return;
+    const away = (e: PointerEvent) => {
+      const el = e.target as Element | null;
+      if (!el?.closest('.pn-langs, .pn-key[aria-haspopup="menu"]')) {
+        setLangsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [langsOpen]);
+
   // esc: closes what's on top (the selection menu, the history), else the
   // notepad itself. ctrl+option+n also opens and closes it from anywhere.
   useEffect(() => {
@@ -1018,6 +1088,7 @@ export default function Note() {
       if (e.key !== "Escape") return;
       e.preventDefault();
       if (selMenu) setSelMenu(null);
+      else if (langsOpen) setLangsOpen(false);
       else if (historyOpen) setHistoryOpen(false);
       else if (transcriptOpen) setTranscriptOpen(false);
       else if (wordsOpen) setWordsOpen(false);
@@ -1322,9 +1393,10 @@ export default function Note() {
                   role="menuitem"
                   title={t(`popsicle.note.keys.${style}`)}
                   aria-label={t(`popsicle.note.keys.${style}`)}
+                  aria-haspopup={style === "translate" ? "menu" : undefined}
                   onClick={() => {
                     setSelMenu(null);
-                    void reshape(style);
+                    pressReshape(style);
                   }}
                 >
                   {icon}
@@ -1337,7 +1409,7 @@ export default function Note() {
               <Mascot />
             </div>
           )}
-          {welcome && !wordsOpen && (
+          {welcome && !wordsOpen && !langsOpen && (
             <div className="pn-pop pn-welcome" role="dialog">
               <div className="pn-pop-head">
                 <span>{t("popsicle.note.welcome.title")}</span>
@@ -1423,6 +1495,35 @@ export default function Note() {
                     );
                   })}
               </ul>
+            </div>
+          )}
+          {langsOpen && !busy && (
+            <div
+              className="pn-pop pn-langs"
+              role="menu"
+              aria-label={t("popsicle.note.translateInto")}
+              // Keep the text selected while a language is pressed.
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              <div className="pn-pop-head">
+                {t("popsicle.note.translateInto")}
+              </div>
+              <div className="pn-langs-list">
+                {TRANSLATE_LANGUAGES.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={code === (pickedLang ?? translateTo ?? "en")}
+                    onClick={() => {
+                      playPress("default");
+                      translateInto(code);
+                    }}
+                  >
+                    {t(`popsicle.languages.${code}`)}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {historyOpen && (
@@ -1522,7 +1623,8 @@ export default function Note() {
                   hint={t(`popsicle.note.hints.${style}`)}
                   active={busy === style}
                   disabled={busy !== null}
-                  onPress={() => reshape(style)}
+                  menuOpen={style === "translate" ? langsOpen : undefined}
+                  onPress={() => pressReshape(style)}
                   onHint={setHint}
                 >
                   {icon}

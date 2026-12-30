@@ -1201,7 +1201,7 @@ export default function Buddy() {
               act("think", 60_000);
               talk(t("popsicle.buddy.working"), 0);
               const result = await commands
-                .popsicleNoteReshape(text, style, null)
+                .popsicleNoteReshape(text, style, null, null)
                 .catch(() => null);
               L.poseUntil = 0;
               if (result?.status !== "ok")
