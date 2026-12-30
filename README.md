@@ -14,13 +14,9 @@
 </p>
 
 <p align="center">
-  <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/hero.webp"><img src=".github/media/hero.webp" width="800" alt="PopsicleOrpheus opens: Orpheus climbs out of the fridge and melts into the bar. Then, in quick cuts: a simulated call turned into a note with a summary and to-dos, Clean up tidying a rambling sentence, a list becoming bullet points, a sentence typed into an email with Wi-Fi off, and Orpheus saying Done"></picture></a>
+  <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/teaser-calls.webp"><img src=".github/media/teaser-calls.webp" width="49%" alt="PopsicleOrpheus opens: Orpheus climbs out of the fridge and melts into the bar. Then a FaceTime call: it offers to transcribe it, and afterwards the notepad holds a summary, the topics, the to-dos and the transcript"></picture></a>
+  <a href=".github/media/video/tour.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/teaser-settings.webp"><img src=".github/media/teaser-settings.webp" width="49%" alt="Clean up tidying a rambling sentence, a list becoming bullet points, Orpheus on the desktop with his ring of keys, the local model in Settings, and the bar switched to a colorful style"></picture></a>
   <br><sub>The clips shown above are real recordings, with Wi-Fi off. The opening is at 1.5×. Click for the video.</sub>
-</p>
-
-<p align="center">
-  <a href=".github/media/video/tour.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/tour.webp"><img src=".github/media/tour.webp" width="800" alt="A tour of PopsicleOrpheus: the bar on the desktop, hiding it, dictating into the notepad, Orpheus on screen with the bar's keys around him, and the settings: status and stats, dictation, bar and look, clean text with local models and prompts, the history, speech models and system"></picture></a>
-  <br><sub>A tour of the app, 1 min 41 s, no sound. Click for the video.</sub>
 </p>
 
 The app works through a horizontal bar that stays on screen whatever app you're in, and you can hide it when it gets in the way, as the video shows. There's also a notepad, among other features, and the bar can turn into a little avatar. You can customize everything: shortcuts, look and colors, the zoom and size of the bar and of the notes, the avatar. You get stats on how much time you save, your own prompts for the local models, which you can edit, your whole history neatly organized, and your pick of speech models and text models.

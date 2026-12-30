@@ -12,13 +12,9 @@
 </p>
 
 <p align="center">
-  <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/hero.webp"><img src=".github/media/hero.webp" width="800" alt="PopsicleOrpheus si apre: Orpheus esce dal frigo e si scioglie nella barra. Poi, a stacchi veloci: una chiamata simulata che diventa una nota con riassunto e cose da fare, Pulisci che mette in ordine una frase confusa, un elenco che diventa bullet point, una frase scritta in una mail col Wi-Fi spento e Orpheus che dice Done"></picture></a>
+  <a href=".github/media/video/hero.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/teaser-calls.webp"><img src=".github/media/teaser-calls.webp" width="49%" alt="PopsicleOrpheus si apre: Orpheus esce dal frigo e si scioglie nella barra. Poi una chiamata FaceTime: propone di trascriverla e alla fine nel blocco note ci sono il riassunto, gli argomenti, le cose da fare e la trascrizione"></picture></a>
+  <a href=".github/media/video/tour.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/teaser-settings.webp"><img src=".github/media/teaser-settings.webp" width="49%" alt="Pulisci che mette in ordine una frase confusa, un elenco che diventa bullet point, Orpheus sulla scrivania con il suo cerchio di tasti, il modello locale nelle Impostazioni e la barra con uno stile colorato"></picture></a>
   <br><sub>Queste mostrate sopra sono registrazioni vere, con il Wi-Fi spento. L'apertura è a 1,5×. Clicca per il video.</sub>
-</p>
-
-<p align="center">
-  <a href=".github/media/video/tour.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/media/posters/tour.webp"><img src=".github/media/tour.webp" width="800" alt="Un giro di PopsicleOrpheus: la barra sulla scrivania, la barra nascosta, una dettatura nel blocco note, Orpheus sullo schermo con i tasti della barra intorno, e le impostazioni: stato e statistiche, dettatura, barra e aspetto, testo pulito con i modelli locali e i prompt, la cronologia, i modelli vocali e il sistema"></picture></a>
-  <br><sub>Un giro dell'app, 1 min 41 s, senza audio. Clicca per il video.</sub>
 </p>
 
 L'app funziona con una barra orizzontale che resta sullo schermo in qualunque app tu sia, e la puoi nascondere quando ti dà fastidio, come si vede nel video. Ci sono anche il blocco note e altre funzionalità, e la barra si può trasformare in un piccolo avatar. Puoi personalizzare tutto: scorciatoie, aspetto e colori, zoom e dimensioni della barra e delle note, l'avatar. Hai le statistiche su quanto tempo risparmi, i tuoi prompt per i modelli locali, che puoi modificare, tutta la cronologia in ordine, e puoi scegliere i modelli vocali e quelli di testo.
